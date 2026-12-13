@@ -20,7 +20,8 @@ def _load_dotenv(env_path: Path) -> None:
 
 _load_dotenv(PROJECT_ROOT / ".env")
 
-SECRET_KEY = os.environ.get("SECRET_KEY", "dev-insecure-fallback-change-in-env")
+DEV_FALLBACK_SECRET_KEY = "dev-insecure-fallback-change-in-env"
+SECRET_KEY = os.environ.get("SECRET_KEY", DEV_FALLBACK_SECRET_KEY)
 DEBUG = os.environ.get("DEBUG", "False").lower() == "true"
 
 ALLOWED_HOSTS = [
@@ -138,6 +139,11 @@ REST_FRAMEWORK = {
     ),
     "DEFAULT_PAGINATION_CLASS": "apps.accounts.pagination.StandardResultsPagination",
     "PAGE_SIZE": 10,
+    "DEFAULT_THROTTLE_RATES": {
+        "login": "10/min",
+        "forgot_password": "5/hour",
+        "reset_password": "10/hour",
+    },
     "DEFAULT_FILTER_BACKENDS": (
         "django_filters.rest_framework.DjangoFilterBackend",
         "rest_framework.filters.SearchFilter",

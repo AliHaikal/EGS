@@ -4,6 +4,7 @@ from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
 from .models import User
@@ -56,6 +57,8 @@ class LoginView(APIView):
     """
 
     permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "login"
 
     def post(self, request):
         serializer = LoginSerializer(data=request.data)
@@ -139,6 +142,8 @@ class ForgotPasswordView(APIView):
     """Send password reset OTP to registered email (SRS-29..SRS-30, UC-08)."""
 
     permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "forgot_password"
 
     def post(self, request):
         serializer = ForgotPasswordSerializer(data=request.data)
@@ -154,6 +159,8 @@ class ResetPasswordView(APIView):
     """Reset password using email + OTP (SRS-31..SRS-32, UC-08)."""
 
     permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "reset_password"
 
     def post(self, request):
         serializer = ResetPasswordSerializer(data=request.data)
@@ -210,6 +217,10 @@ class UserViewSet(viewsets.ModelViewSet):
     def update(self, request, *args, **kwargs):
         partial = kwargs.pop("partial", False)
         instance = self.get_object()
+        # Stop the last admin from locking everyone out by demoting themselves.
+        new_role = request.data.get("role")
+        if instance.pk == request.user.pk and new_role and new_role != instance.role:
+            raise ValidationError({"role": ["Administrators cannot change their own role."]})
         serializer = self.get_serializer(instance, data=request.data, partial=partial)
         serializer.is_valid(raise_exception=True)
         user = serializer.save()

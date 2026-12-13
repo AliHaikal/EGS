@@ -13,6 +13,8 @@ from rest_framework_simplejwt.tokens import RefreshToken
 
 from .models import PasswordResetOTP, User
 
+MAX_OTP_ATTEMPTS = 5
+
 ROLE_DASHBOARD_MAP = {
     User.Role.ADMIN: "/admin/dashboard",
     User.Role.ORGANIZER: "/organizer/dashboard",
@@ -134,17 +136,22 @@ def reset_password_with_otp(email: str, otp_code: str, new_password: str) -> Non
     if user is None:
         raise ValidationError({"email": ["No registered account found with this email address."]})
 
+    # Always check against the newest unused OTP so wrong guesses can be counted.
     otp_record = (
-        PasswordResetOTP.objects.filter(
-            user=user,
-            otp_code=otp_code.strip(),
-            is_used=False,
-        )
+        PasswordResetOTP.objects.filter(user=user, is_used=False)
         .order_by("-created_at")
         .first()
     )
 
     if otp_record is None or otp_record.expires_at < timezone.now():
+        raise ValidationError({"otp_code": ["Invalid or expired OTP code."]})
+
+    if not secrets.compare_digest(otp_record.otp_code, otp_code.strip()):
+        # Brute-force protection: burn the OTP after too many wrong guesses.
+        otp_record.attempts += 1
+        if otp_record.attempts >= MAX_OTP_ATTEMPTS:
+            otp_record.is_used = True
+        otp_record.save(update_fields=["attempts", "is_used"])
         raise ValidationError({"otp_code": ["Invalid or expired OTP code."]})
 
     validate_password_complexity(new_password, user=user)

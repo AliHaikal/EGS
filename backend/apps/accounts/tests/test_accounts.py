@@ -296,3 +296,45 @@ class TestSecurityAndRBAC:
             format="json",
         )
         assert refresh_res.status_code == 401  # SRS-34
+
+
+@pytest.mark.django_db
+class TestPhase2Hardening:
+    """Extra security rules added after the Phase 2 review."""
+
+    def test_otp_burns_after_five_wrong_guesses(self, create_user, api_client):
+        user = create_user(email="otp@egs.local", username="otpuser")
+        api_client.post(reverse("auth-forgot-password"), {"email": user.email}, format="json")
+        real = PasswordResetOTP.objects.get(user=user).otp_code
+        wrong = "000000" if real != "000000" else "111111"
+        payload = {
+            "email": user.email, "otp_code": wrong,
+            "new_password": "NewPass123", "confirm_password": "NewPass123",
+        }
+        for _ in range(5):
+            assert api_client.post(reverse("auth-reset-password"), payload, format="json").status_code == 400
+        # Even the correct code no longer works once burned.
+        payload["otp_code"] = real
+        res = api_client.post(reverse("auth-reset-password"), payload, format="json")
+        assert res.status_code == 400
+
+    def test_login_is_throttled(self, create_user, api_client):
+        create_user()
+        codes = []
+        for _ in range(12):
+            r = api_client.post(
+                reverse("auth-login"),
+                {"identifier": "player1", "password": "wrong-pass-1"}, format="json",
+            )
+            codes.append(r.status_code)
+        assert 429 in codes
+
+    def test_admin_cannot_change_own_role(self, create_user):
+        admin = create_user(username="boss", email="boss@egs.local", role=User.Role.ADMIN)
+        client, _ = auth_client(admin)
+        res = client.patch(
+            reverse("user-detail", args=[admin.id]), {"role": "PLAYER"}, format="json"
+        )
+        assert res.status_code == 400
+        admin.refresh_from_db()
+        assert admin.role == User.Role.ADMIN

@@ -68,6 +68,7 @@ class PasswordResetOTP(models.Model):
     reset_token = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     expires_at = models.DateTimeField()
     is_used = models.BooleanField(default=False)
+    attempts = models.PositiveSmallIntegerField(default=0)  # wrong-guess counter
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
