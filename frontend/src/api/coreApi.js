@@ -1,0 +1,44 @@
+import apiClient from "./client";
+
+const data = (r) => r.data;
+
+export const tournamentsApi = {
+  list: (params) => apiClient.get("/tournaments/", { params }).then(data),
+  get: (id) => apiClient.get(`/tournaments/${id}/`).then(data),
+  create: (payload) => apiClient.post("/tournaments/", payload).then(data),
+  update: (id, payload) => apiClient.patch(`/tournaments/${id}/`, payload).then(data),
+  cancel: (id) => apiClient.post(`/tournaments/${id}/cancel/`, { confirm: true }).then(data),
+  register: (id, teamId) =>
+    apiClient.post(`/tournaments/${id}/register/`, teamId ? { team_id: teamId } : {}).then(data),
+  registrations: (id) => apiClient.get(`/tournaments/${id}/registrations/`).then(data),
+};
+
+export const teamsApi = {
+  list: (params) => apiClient.get("/teams/", { params }).then(data),
+  get: (id) => apiClient.get(`/teams/${id}/`).then(data),
+  create: (payload) => apiClient.post("/teams/", payload).then(data),
+  invite: (id, username) => apiClient.post(`/teams/${id}/invite/`, { username }).then(data),
+  removeMember: (id, playerId) => apiClient.delete(`/teams/${id}/members/${playerId}/`).then(data),
+  disband: (id) => apiClient.post(`/teams/${id}/disband/`).then(data),
+  myInvitations: () => apiClient.get("/teams/invitations/mine/").then(data),
+  respond: (invId, action) =>
+    apiClient.post(`/teams/invitations/${invId}/respond/`, { action }).then(data),
+};
+
+export const playersApi = {
+  me: () => apiClient.get("/players/me/").then(data),
+  updateMe: (payload) => apiClient.patch("/players/me/", payload).then(data),
+  list: (params) => apiClient.get("/players/", { params }).then(data),
+  register: (payload) => apiClient.post("/players/", payload).then(data),
+};
+
+export const GAMES = ["PUBG Mobile", "Free Fire", "Valorant", "COD Mobile"];
+export const FORMATS = [
+  ["SINGLE_ELIMINATION", "Single Elimination"],
+  ["DOUBLE_ELIMINATION", "Double Elimination"],
+  ["ROUND_ROBIN", "Round Robin"],
+];
+export const formatLabel = (v) => FORMATS.find(([k]) => k === v)?.[1] || v;
+export const fmtDate = (iso) =>
+  iso ? new Date(iso).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }) : "—";
+export const fmtMoney = (v) => `Rs. ${Number(v || 0).toLocaleString()}`;

@@ -1,6 +1,8 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Gamepad2, ShieldCheck, Trophy, Tv } from "lucide-react";
+import { tournamentsApi } from "../../api/coreApi";
+import TournamentCard from "../../components/TournamentCard";
 import { useAuth } from "../../context/AuthContext";
 
 const GAMES = [
@@ -12,6 +14,11 @@ const GAMES = [
 
 export default function HomePage() {
   const { isAuthenticated, user, dashboardRoute } = useAuth();
+  const [upcoming, setUpcoming] = useState([]);
+
+  useEffect(() => {
+    tournamentsApi.list({ status: "UPCOMING", page_size: 3 }).then((d) => setUpcoming(d.results)).catch(() => {});
+  }, []);
 
   return (
     <div className="form-stack" style={{ gap: 24 }}>
@@ -44,6 +51,16 @@ export default function HomePage() {
         </div>
       </section>
 
+      {upcoming.length > 0 && (
+        <section>
+          <div className="row-gap" style={{ justifyContent: "space-between", marginBottom: 12 }}>
+            <h2 style={{ margin: 0 }}>Upcoming tournaments</h2>
+            <Link to="/tournaments">View all →</Link>
+          </div>
+          <div className="cards">{upcoming.map((t) => <TournamentCard key={t.id} t={t} />)}</div>
+        </section>
+      )}
+
       <section className="grid-4">
         {GAMES.map((g) => (
           <div key={g.name} className="card">
@@ -62,7 +79,7 @@ export default function HomePage() {
           <h3 style={{ margin: "10px 0 6px" }}>Automated Brackets &amp; Standings</h3>
           <p className="muted" style={{ margin: 0, fontSize: "0.9rem" }}>
             Single Elimination, Double Elimination, and Round Robin brackets with live leaderboard
-            recalculation coming in Phase 3 &amp; 4.
+            recalculation are on the way.
           </p>
         </div>
         <div className="card">

@@ -41,44 +41,44 @@ Maps every requirement `SRS-01..SRS-120` (and Use Cases `UC-01..UC-26`) to its b
 | SRS-33 | UC-09 | Security Management | `accounts` | `LogoutView`, `Navbar.jsx` Logout button | Done |
 | SRS-34 | UC-09 | Security Management | `accounts` | `services.blacklist_refresh_token`, `test_logout_blacklists_refresh_token` | Done |
 | SRS-35 | UC-09 | Security Management | `accounts` | `AuthContext.logout` + `Navbar.jsx` navigate `/login` | Done |
-| SRS-36 | UC-10 | Tournament Management | `tournaments` | Planned (Phase 3): `POST /api/tournaments/` | Planned |
-| SRS-37 | UC-10 | Tournament Management | `tournaments` | Planned (Phase 3): Tournament field validation | Planned |
-| SRS-38 | UC-10 | Tournament Management | `tournaments` | Planned (Phase 3): Unique `Tournament.name` | Planned |
-| SRS-39 | UC-10 | Tournament Management | `tournaments` | Planned (Phase 3): Public visibility after creation | Planned |
-| SRS-40 | UC-10 | Tournament Management | `tournaments` | Planned (Phase 3): Creation confirmation | Planned |
-| SRS-41 | — | Tournament Management | `tournaments` | Planned (Phase 3): `GET /api/tournaments/{id}/` | Planned |
-| SRS-42 | — | Tournament Management | `tournaments` | Planned (Phase 3): Status `UPCOMING/ONGOING/COMPLETED/CANCELLED` | Planned |
-| SRS-43 | — | Tournament Management | `tournaments` | Planned (Phase 3): `PATCH /api/tournaments/{id}/` before start | Planned |
-| SRS-44 | — | Tournament Management | `tournaments` | Planned (Phase 3): Reject no-change tournament updates | Planned |
-| SRS-45 | — | Tournament Management | `tournaments` | Planned (Phase 3): Update save + confirmation | Planned |
-| SRS-46 | UC-11 | Tournament Management | `tournaments` | Planned (Phase 3): `POST /api/tournaments/{id}/cancel/` | Planned |
-| SRS-47 | UC-11 | Tournament Management | `tournaments` | Planned (Phase 3): Frontend cancel confirmation modal | Planned |
-| SRS-48 | UC-11 | Tournament Management | `tournaments` | Planned (Phase 3/5): Notify registered participants | Planned |
-| SRS-49 | — | Tournament Management | `tournaments` | Planned (Phase 3): `GET /api/tournaments/` | Planned |
-| SRS-50 | — | Tournament Management | `tournaments` | Planned (Phase 3): Filters `game, status, date_from, date_to, format` | Planned |
-| SRS-51 | — | Tournament Management | `tournaments` | Planned (Phase 3): Live DB query reflection | Planned |
-| SRS-52 | UC-12 | Player Profile | `players` | Planned (Phase 3): `POST /api/players/` / register as Player | Planned |
-| SRS-53 | UC-12 | Player Profile | `players` | Planned (Phase 3): Auto unique `player_code` | Planned |
-| SRS-54 | UC-12 | Player Profile | `players` | Planned (Phase 3): Validation + unique username check | Planned |
-| SRS-55 | UC-12 | Player Profile | `players` | Planned (Phase 3): Accessible to Admins & Organizers | Planned |
-| SRS-56 | — | Player Profile | `players` | Planned (Phase 3): `GET /api/players/{id}/` profile + stats | Planned |
-| SRS-57 | — | Player Profile | `players` | Planned (Phase 3): `GET /api/players/me/` | Planned |
-| SRS-58 | — | Player Profile | `players` | Planned (Phase 3): `PATCH /api/players/me/` | Planned |
-| SRS-59 | — | Player Profile | `players` | Planned (Phase 3): Validation + confirmation | Planned |
-| SRS-60 | — | Player Profile | `players` | Planned (Phase 3): `GET /api/players/` (Admin/Organizer) | Planned |
-| SRS-61 | — | Player Profile | `players` | Planned (Phase 3): Filters `game, team, status, rank` | Planned |
-| SRS-62 | UC-13 | Team Management | `teams` | Planned (Phase 3): `POST /api/teams/` | Planned |
-| SRS-63 | UC-13 | Team Management | `teams` | Planned (Phase 3): Unique team name per game | Planned |
-| SRS-64 | UC-13 | Team Management | `teams` | Planned (Phase 3): Creator assigned `CAPTAIN` | Planned |
-| SRS-65 | UC-13 | Team Management | `teams` | Planned (Phase 3): Team creation confirmation | Planned |
-| SRS-66 | UC-14 | Team Management | `teams` | Planned (Phase 3): `POST /api/teams/{id}/invite/` | Planned |
-| SRS-67 | UC-14 | Team Management | `teams` | Planned (Phase 3): `POST /api/teams/invitations/{id}/respond/` | Planned |
-| SRS-68 | UC-14 | Team Management | `teams` | Planned (Phase 3): `DELETE /api/teams/{id}/members/{player_id}/` | Planned |
-| SRS-69 | UC-14 | Team Management | `teams` | Planned (Phase 3): Enforce max team size | Planned |
-| SRS-70 | — | Team Management | `teams` | Planned (Phase 3): `GET /api/teams/{id}/` | Planned |
-| SRS-71 | — | Team Management | `teams` | Planned (Phase 3): Team status `ACTIVE/DISBANDED` | Planned |
-| SRS-72 | — | Team Management | `teams` | Planned (Phase 3): `POST /api/teams/{id}/disband/` | Planned |
-| SRS-73 | — | Team Management | `teams` | Planned (Phase 3/5): Notify members on disbandment | Planned |
+| SRS-36 | UC-10 | Tournament Management | `tournaments` | `POST /api/tournaments/` — `apps/tournaments/{serializers,services,views}.py`, `TournamentsPage/TournamentDetailPage/TournamentFormPage.jsx`, `test_tournaments.py` | Done |
+| SRS-37 | UC-10 | Tournament Management | `tournaments` | Tournament field validation — `apps/tournaments/{serializers,services,views}.py`, `TournamentsPage/TournamentDetailPage/TournamentFormPage.jsx`, `test_tournaments.py` | Done |
+| SRS-38 | UC-10 | Tournament Management | `tournaments` | Unique `Tournament.name` — `apps/tournaments/{serializers,services,views}.py`, `TournamentsPage/TournamentDetailPage/TournamentFormPage.jsx`, `test_tournaments.py` | Done |
+| SRS-39 | UC-10 | Tournament Management | `tournaments` | Public visibility after creation — `apps/tournaments/{serializers,services,views}.py`, `TournamentsPage/TournamentDetailPage/TournamentFormPage.jsx`, `test_tournaments.py` | Done |
+| SRS-40 | UC-10 | Tournament Management | `tournaments` | Creation confirmation — `apps/tournaments/{serializers,services,views}.py`, `TournamentsPage/TournamentDetailPage/TournamentFormPage.jsx`, `test_tournaments.py` | Done |
+| SRS-41 | — | Tournament Management | `tournaments` | `GET /api/tournaments/{id}/` — `apps/tournaments/{serializers,services,views}.py`, `TournamentsPage/TournamentDetailPage/TournamentFormPage.jsx`, `test_tournaments.py` | Done |
+| SRS-42 | — | Tournament Management | `tournaments` | Status `UPCOMING/ONGOING/COMPLETED/CANCELLED` — `apps/tournaments/{serializers,services,views}.py`, `TournamentsPage/TournamentDetailPage/TournamentFormPage.jsx`, `test_tournaments.py` | Done |
+| SRS-43 | — | Tournament Management | `tournaments` | `PATCH /api/tournaments/{id}/` before start — `apps/tournaments/{serializers,services,views}.py`, `TournamentsPage/TournamentDetailPage/TournamentFormPage.jsx`, `test_tournaments.py` | Done |
+| SRS-44 | — | Tournament Management | `tournaments` | Reject no-change tournament updates — `apps/tournaments/{serializers,services,views}.py`, `TournamentsPage/TournamentDetailPage/TournamentFormPage.jsx`, `test_tournaments.py` | Done |
+| SRS-45 | — | Tournament Management | `tournaments` | Update save + confirmation — `apps/tournaments/{serializers,services,views}.py`, `TournamentsPage/TournamentDetailPage/TournamentFormPage.jsx`, `test_tournaments.py` | Done |
+| SRS-46 | UC-11 | Tournament Management | `tournaments` | `POST /api/tournaments/{id}/cancel/` — `apps/tournaments/{serializers,services,views}.py`, `TournamentsPage/TournamentDetailPage/TournamentFormPage.jsx`, `test_tournaments.py` | Done |
+| SRS-47 | UC-11 | Tournament Management | `tournaments` | Frontend cancel confirmation modal — `apps/tournaments/{serializers,services,views}.py`, `TournamentsPage/TournamentDetailPage/TournamentFormPage.jsx`, `test_tournaments.py` | Done |
+| SRS-48 | UC-11 | Tournament Management | `tournaments` | Notify registered participants — Participants are collected and `notify_many` is called; the notification hook only logs until Phase 5 (DB + WebSocket delivery). `apps/tournaments/{serializers,services,views}.py`, `TournamentsPage/TournamentDetailPage/TournamentFormPage.jsx`, `test_tournaments.py` | Partial |
+| SRS-49 | — | Tournament Management | `tournaments` | `GET /api/tournaments/` — `apps/tournaments/{serializers,services,views}.py`, `TournamentsPage/TournamentDetailPage/TournamentFormPage.jsx`, `test_tournaments.py` | Done |
+| SRS-50 | — | Tournament Management | `tournaments` | Filters `game, status, date_from, date_to, format` — `apps/tournaments/{serializers,services,views}.py`, `TournamentsPage/TournamentDetailPage/TournamentFormPage.jsx`, `test_tournaments.py` | Done |
+| SRS-51 | — | Tournament Management | `tournaments` | Live DB query reflection — `apps/tournaments/{serializers,services,views}.py`, `TournamentsPage/TournamentDetailPage/TournamentFormPage.jsx`, `test_tournaments.py` | Done |
+| SRS-52 | UC-12 | Player Profile | `players` | `POST /api/players/` / register as Player — `apps/players/*`, `PlayerDashboardPage.jsx`, `test_players.py` | Done |
+| SRS-53 | UC-12 | Player Profile | `players` | Auto unique `player_code` — `apps/players/*`, `PlayerDashboardPage.jsx`, `test_players.py` | Done |
+| SRS-54 | UC-12 | Player Profile | `players` | Validation + unique username check — `apps/players/*`, `PlayerDashboardPage.jsx`, `test_players.py` | Done |
+| SRS-55 | UC-12 | Player Profile | `players` | Accessible to Admins & Organizers — Admin/Organizer register players via `POST /api/players/` (API + tests); no dedicated UI form yet. `apps/players/*`, `PlayerDashboardPage.jsx`, `test_players.py` | Partial |
+| SRS-56 | — | Player Profile | `players` | `GET /api/players/{id}/` profile + stats — Profile and win/loss stats done; match history arrives with Phase 4 matches. `apps/players/*`, `PlayerDashboardPage.jsx`, `test_players.py` | Partial |
+| SRS-57 | — | Player Profile | `players` | `GET /api/players/me/` — `apps/players/*`, `PlayerDashboardPage.jsx`, `test_players.py` | Done |
+| SRS-58 | — | Player Profile | `players` | `PATCH /api/players/me/` — `apps/players/*`, `PlayerDashboardPage.jsx`, `test_players.py` | Done |
+| SRS-59 | — | Player Profile | `players` | Validation + confirmation — `apps/players/*`, `PlayerDashboardPage.jsx`, `test_players.py` | Done |
+| SRS-60 | — | Player Profile | `players` | `GET /api/players/` (Admin/Organizer) — `GET /api/players/` for Admin/Organizer (API + tests); no dedicated UI table yet. `apps/players/*`, `PlayerDashboardPage.jsx`, `test_players.py` | Partial |
+| SRS-61 | — | Player Profile | `players` | Filters `game, team, status, rank` — Filters `game, team, status, rank` + search (API + tests); no dedicated UI yet. `apps/players/*`, `PlayerDashboardPage.jsx`, `test_players.py` | Partial |
+| SRS-62 | UC-13 | Team Management | `teams` | `POST /api/teams/` — `apps/teams/{services,views}.py`, `TeamsPage/TeamDetailPage.jsx`, `test_teams.py` | Done |
+| SRS-63 | UC-13 | Team Management | `teams` | Unique team name per game — `apps/teams/{services,views}.py`, `TeamsPage/TeamDetailPage.jsx`, `test_teams.py` | Done |
+| SRS-64 | UC-13 | Team Management | `teams` | Creator assigned `CAPTAIN` — `apps/teams/{services,views}.py`, `TeamsPage/TeamDetailPage.jsx`, `test_teams.py` | Done |
+| SRS-65 | UC-13 | Team Management | `teams` | Team creation confirmation — `apps/teams/{services,views}.py`, `TeamsPage/TeamDetailPage.jsx`, `test_teams.py` | Done |
+| SRS-66 | UC-14 | Team Management | `teams` | `POST /api/teams/{id}/invite/` — `apps/teams/{services,views}.py`, `TeamsPage/TeamDetailPage.jsx`, `test_teams.py` | Done |
+| SRS-67 | UC-14 | Team Management | `teams` | `POST /api/teams/invitations/{id}/respond/` — `apps/teams/{services,views}.py`, `TeamsPage/TeamDetailPage.jsx`, `test_teams.py` | Done |
+| SRS-68 | UC-14 | Team Management | `teams` | `DELETE /api/teams/{id}/members/{player_id}/` — `apps/teams/{services,views}.py`, `TeamsPage/TeamDetailPage.jsx`, `test_teams.py` | Done |
+| SRS-69 | UC-14 | Team Management | `teams` | Enforce max team size — `apps/teams/{services,views}.py`, `TeamsPage/TeamDetailPage.jsx`, `test_teams.py` | Done |
+| SRS-70 | — | Team Management | `teams` | `GET /api/teams/{id}/` — `apps/teams/{services,views}.py`, `TeamsPage/TeamDetailPage.jsx`, `test_teams.py` | Done |
+| SRS-71 | — | Team Management | `teams` | Team status `ACTIVE/DISBANDED` — `apps/teams/{services,views}.py`, `TeamsPage/TeamDetailPage.jsx`, `test_teams.py` | Done |
+| SRS-72 | — | Team Management | `teams` | `POST /api/teams/{id}/disband/` — `apps/teams/{services,views}.py`, `TeamsPage/TeamDetailPage.jsx`, `test_teams.py` | Done |
+| SRS-73 | — | Team Management | `teams` | Notify members on disbandment — Members are collected and `notify_many` is called; the hook only logs until Phase 5. `apps/teams/{services,views}.py`, `TeamsPage/TeamDetailPage.jsx`, `test_teams.py` | Partial |
 | SRS-74 | UC-15 | Bracket & Matches | `matches` | Planned (Phase 4): `POST /api/tournaments/{id}/generate-bracket/` | Planned |
 | SRS-75 | UC-15 | Bracket & Matches | `matches` | Planned (Phase 4): Single Elim, Double Elim, Round Robin | Planned |
 | SRS-76 | UC-15 | Bracket & Matches | `matches` | Planned (Phase 4): Random & Ranked seeding + Byes | Planned |

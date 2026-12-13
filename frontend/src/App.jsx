@@ -6,10 +6,15 @@ import { AuthProvider } from "./context/AuthContext";
 import AdminDashboardPage from "./pages/admin/AdminDashboardPage";
 import OrganizerDashboardPage from "./pages/organizer/OrganizerDashboardPage";
 import PlayerDashboardPage from "./pages/player/PlayerDashboardPage";
+import TournamentFormPage from "./pages/organizer/TournamentFormPage";
 import ForgotPasswordPage from "./pages/viewer/ForgotPasswordPage";
 import HomePage from "./pages/viewer/HomePage";
 import LoginPage from "./pages/viewer/LoginPage";
 import RegisterPage from "./pages/viewer/RegisterPage";
+import TeamDetailPage from "./pages/viewer/TeamDetailPage";
+import TeamsPage from "./pages/viewer/TeamsPage";
+import TournamentDetailPage from "./pages/viewer/TournamentDetailPage";
+import TournamentsPage from "./pages/viewer/TournamentsPage";
 
 export default function App() {
   return (
@@ -22,6 +27,29 @@ export default function App() {
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
             <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+
+            {/* Public read-only pages: viewers do not need to log in (UC-21) */}
+            <Route path="/tournaments" element={<TournamentsPage />} />
+            <Route path="/tournaments/:id" element={<TournamentDetailPage />} />
+            <Route path="/teams" element={<TeamsPage />} />
+            <Route path="/teams/:id" element={<TeamDetailPage />} />
+
+            <Route
+              path="/organizer/tournaments/new"
+              element={
+                <ProtectedRoute allowedRoles={["ORGANIZER", "ADMIN"]}>
+                  <TournamentFormPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/organizer/tournaments/:id/edit"
+              element={
+                <ProtectedRoute allowedRoles={["ORGANIZER", "ADMIN"]}>
+                  <TournamentFormPage />
+                </ProtectedRoute>
+              }
+            />
 
             <Route
               path="/admin/dashboard"

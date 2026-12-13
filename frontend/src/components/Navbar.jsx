@@ -26,6 +26,9 @@ export default function Navbar() {
             Home
           </NavLink>
 
+          <NavLink to="/tournaments" className="nav-link">Tournaments</NavLink>
+          <NavLink to="/teams" className="nav-link">Teams</NavLink>
+
           {isAuthenticated ? (
             <>
               {user.role !== "VIEWER" && (

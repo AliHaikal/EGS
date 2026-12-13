@@ -52,6 +52,7 @@ erDiagram
         string reset_token UK
         datetime expires_at
         boolean is_used
+        int attempts "wrong guesses; OTP burns at 5"
     }
 
     PlayerProfile {

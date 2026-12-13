@@ -69,3 +69,17 @@ A web platform to digitalize esports tournaments for the Pakistani gaming commun
 Copy-Item .env.example .env
 docker compose up --build
 ```
+
+## Build Status
+
+| Phase | Scope | Status |
+|---|---|---|
+| 1 Inception | Docs, ER, Docker, skeleton | Done |
+| 2 Foundation | Auth, JWT, RBAC, user management (SRS-01..35) | Done |
+| 3 Core | Players, teams, tournaments (SRS-36..73) | Done (notifications are a stub until Phase 5) |
+| 4 Competition | Brackets, matches, leaderboard, prizes | Next |
+| 5 Live | WebSockets, streaming, notifications | Planned |
+| 6-7 | Admin polish, onboarding, final tests | Planned |
+
+Run the backend tests with `cd backend && pytest` (60 tests at the end of Phase 3).
+See `docs/TRACEABILITY.md` for the SRS-to-code map.

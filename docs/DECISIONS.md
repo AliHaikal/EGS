@@ -75,3 +75,18 @@ This document records conflicts between the Project Proposal (`EGS_FYP_Proposal.
 
 11. **Frontend Build Strategy:**
     - `/egs-frontend` was not present in the workspace, and per user instruction we are building the dark-gaming-themed React (Vite) frontend directly inside `/frontend` wired to the live Django REST API and WebSockets (no mock-only frontend copy).
+
+---
+
+## 3. Phase 2 Review Fixes & Phase 3 Choices
+
+12. **Brute-force protection (Phase 2 review):** login is limited to 10/min, forgot-password to 5/hour and reset-password to 10/hour (DRF scoped throttling). A reset OTP is burned after 5 wrong guesses (`PasswordResetOTP.attempts`).
+13. **Admin lock-out guard:** an admin cannot change their own role (they already could not block themselves). Production settings refuse to start with a missing or default `SECRET_KEY`.
+14. **Open Organizer sign-up (known trade-off):** public registration allows `ORGANIZER` accounts so a new organizer can start in under 5 minutes (NFR 3.2). The risk is that anyone can create tournaments. A future change could add admin approval before an organizer can publish; it is out of the SRS scope.
+15. **Player profiles are created by a signal:** every user with role `PLAYER` gets exactly one `PlayerProfile` (`EGS-P-<id>` code, unique by construction). A data migration backfills existing players.
+16. **Team size rule in two places, one source of truth:** `Tournament.max_team_size` decides whether a team may register. Because no tournament exists at invitation time, rosters are capped at `MAX_ROSTER_SIZE = 10` (the largest allowed tournament team size).
+17. **Registration:** the tournament row is locked (`select_for_update`) while registering so two people cannot take the last slot. Only a team captain can register a team, and the team's game must match the tournament's game. A database check constraint makes every registration either a team or a player, never both.
+18. **Notifications are a stub in Phase 3:** `apps/notifications/services.notify()` only logs. Callers already exist (cancel, disband, invitations, registration), so Phase 5 only replaces its body with the database row, WebSocket push and Celery retry.
+19. **Viewers and read access:** tournaments, teams and registrations are public read-only. Player profiles and player lists require login (list is Admin/Organizer only).
+20. **Technical notes:** `?format=` is a real tournament filter, so DRF's `URL_FORMAT_OVERRIDE` is disabled. The player "game" filter runs in Python because JSON containment differs between SQLite and PostgreSQL. Django is pinned to `>=5.1` for `CheckConstraint(condition=...)`.
+21. **Frontend (update to #11):** the UI is built directly in `/frontend` against the live API; the original mock-data demo's layout ideas (tournament cards, status badges, chips) were reused in the new components.
