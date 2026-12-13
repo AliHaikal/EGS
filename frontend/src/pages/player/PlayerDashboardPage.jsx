@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { extractApiErrors } from "../../api/authApi";
-import { GAMES, playersApi, teamsApi } from "../../api/coreApi";
+import { fmtMoney, GAMES, playersApi, teamsApi } from "../../api/coreApi";
 import ChangePasswordCard from "../../components/ChangePasswordCard";
 import HelpTooltip from "../../components/HelpTooltip";
 import { useAuth } from "../../context/AuthContext";
@@ -50,6 +50,27 @@ export default function PlayerDashboardPage() {
           <div><span>Win rate</span><b>{profile.win_rate}%</b></div>
           <div><span>Global rank</span><b>{profile.global_rank ? `#${profile.global_rank}` : "Unranked"}</b></div>
           <div><span>Points</span><b>{profile.global_points}</b></div>
+        </div>
+      )}
+
+      {profile && (
+        <div className="grid-2">
+          <div className="card">
+            <h3 style={{ marginTop: 0 }}>Match history</h3>
+            {(profile.match_history || []).length === 0 ? <p className="muted" style={{ margin: 0 }}>No matches played yet.</p> : (
+              <div className="table-wrap"><table className="table">
+                <thead><tr><th></th><th>Opponent</th><th>Score</th><th>Tournament</th></tr></thead>
+                <tbody>{profile.match_history.map((h) => (
+                  <tr key={h.match_id}><td><span className={h.result === "W" ? "res-w" : "res-l"}>{h.result}</span></td>
+                    <td>{h.opponent}</td><td>{h.score || "—"}</td><td><Link to={`/tournaments/${h.tournament_id}`}>{h.tournament}</Link></td></tr>))}</tbody>
+              </table></div>)}
+          </div>
+          <div className="card">
+            <h3 style={{ marginTop: 0 }}>Prizes won</h3>
+            {(profile.prizes || []).length === 0 ? <p className="muted" style={{ margin: 0 }}>No prizes yet.</p> : (
+              <ul className="plain-list">{profile.prizes.map((z) => (
+                <li key={`${z.tournament_id}-${z.placement}`}><b>#{z.placement}</b> in <Link to={`/tournaments/${z.tournament_id}`}>{z.tournament}</Link> — {fmtMoney(z.amount)}{z.team ? <span className="muted"> ({z.team})</span> : null}</li>))}</ul>)}
+          </div>
         </div>
       )}
 

@@ -10,7 +10,9 @@ from apps.accounts.permissions import IsAdminOrOrganizer
 from .filters import PlayerFilter
 from .models import PlayerProfile
 from .permissions import HasPlayerProfile
-from .serializers import PlayerProfileSerializer, PlayerRegisterSerializer, PlayerUpdateSerializer
+from .serializers import (
+    PlayerDetailSerializer, PlayerProfileSerializer, PlayerRegisterSerializer, PlayerUpdateSerializer,
+)
 
 
 class PlayerViewSet(
@@ -37,6 +39,9 @@ class PlayerViewSet(
             return [HasPlayerProfile()]
         return [IsAuthenticated()]
 
+    def get_serializer_class(self):
+        return PlayerDetailSerializer if self.action == "retrieve" else PlayerProfileSerializer
+
     def create(self, request, *args, **kwargs):
         serializer = PlayerRegisterSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -58,6 +63,6 @@ class PlayerViewSet(
             serializer.save()
             profile.refresh_from_db()
             return Response(
-                {"message": "Profile updated successfully.", "player": PlayerProfileSerializer(profile).data}
+                {"message": "Profile updated successfully.", "player": PlayerDetailSerializer(profile).data}
             )
-        return Response(PlayerProfileSerializer(profile).data)
+        return Response(PlayerDetailSerializer(profile).data)

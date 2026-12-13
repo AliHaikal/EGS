@@ -48,6 +48,27 @@ class PlayerProfileSerializer(serializers.ModelSerializer):
         return round(obj.total_wins * 100 / played, 1) if played else 0.0
 
 
+class PlayerDetailSerializer(PlayerProfileSerializer):
+    """Single-profile view: adds match history (SRS-56) and awarded prizes (SRS-112)."""
+
+    match_history = serializers.SerializerMethodField()
+    prizes = serializers.SerializerMethodField()
+
+    class Meta(PlayerProfileSerializer.Meta):
+        fields = PlayerProfileSerializer.Meta.fields + ["match_history", "prizes"]
+        read_only_fields = fields
+
+    def get_match_history(self, obj):
+        from apps.matches.services import player_match_history  # lazy: avoids an import cycle
+
+        return player_match_history(obj)
+
+    def get_prizes(self, obj):
+        from apps.prizes.services import player_prizes
+
+        return player_prizes(obj)
+
+
 class PlayerUpdateSerializer(serializers.ModelSerializer):
     """Fields a player may edit on their own profile (SRS-58, SRS-59)."""
 

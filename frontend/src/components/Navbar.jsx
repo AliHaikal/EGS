@@ -28,6 +28,7 @@ export default function Navbar() {
 
           <NavLink to="/tournaments" className="nav-link">Tournaments</NavLink>
           <NavLink to="/teams" className="nav-link">Teams</NavLink>
+          <NavLink to="/leaderboard" className="nav-link">Leaderboard</NavLink>
 
           {isAuthenticated ? (
             <>

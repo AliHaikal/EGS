@@ -38,11 +38,12 @@ Base URL: `/api/` (REST JSON) and `/ws/` (WebSockets via Django Channels).
 - Tournament list filter `?organizer=<user id>` returns one organizer's tournaments
 
 ## 5. Brackets & Matches (`matches`)
-- `POST /api/tournaments/{id}/generate-bracket/` — Organizer generates Single/Double Elim or Round Robin bracket (`SRS-74..77`)
+- `POST /api/tournaments/{id}/generate-bracket/` (body `{"force": true}` closes registration early) — Organizer generates Single/Double Elim or Round Robin bracket (`SRS-74..77`)
 - `GET /api/tournaments/{id}/bracket/` — Public bracket tree/grid JSON (`SRS-77`)
-- `GET /api/matches/` — List matches (`?tournament=&status=`)
+- `GET /api/matches/` — List matches (`?tournament=&status=&team=&player=`)
 - `GET /api/matches/{id}/` — Public match detail (`SRS-85..86`)
 - `PATCH /api/matches/{id}/schedule/` — Organizer schedules match with conflict detection (`SRS-78..80`)
+- `POST /api/matches/{id}/start/` — Organizer sets an upcoming match to LIVE (`SRS-86`)
 - `POST /api/matches/{id}/submit-result/` — Organizer submits winner, advances bracket, updates leaderboard & prizes (`SRS-81..84`)
 
 ## 6. Leaderboard & Ranking (`leaderboard`)

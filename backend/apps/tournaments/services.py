@@ -37,6 +37,8 @@ def cancel_tournament(tournament: Tournament, user, confirmed: bool) -> Tourname
         raise ValidationError({"detail": f"A {tournament.status.lower()} tournament cannot be cancelled."})
     tournament.status = Tournament.Status.CANCELLED
     tournament.save(update_fields=["status"])
+    # Matches that were not played are cancelled too (SRS-86).
+    tournament.matches.exclude(status="COMPLETED").update(status="CANCELLED")
     notify_many(
         participant_users(tournament), "TOURNAMENT", "Tournament cancelled",
         f"{tournament.name} has been cancelled by the organizer.",

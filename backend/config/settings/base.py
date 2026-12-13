@@ -50,6 +50,9 @@ INSTALLED_APPS = [
     "apps.players",
     "apps.teams",
     "apps.tournaments",
+    "apps.matches",
+    "apps.leaderboard",
+    "apps.prizes",
     "apps.notifications",
 ]
 

@@ -1,8 +1,12 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { extractApiErrors } from "../../api/authApi";
-import { fmtDate, fmtMoney, formatLabel, teamsApi, tournamentsApi } from "../../api/coreApi";
+import { fmtDate, fmtMoney, formatLabel, leaderboardApi, matchesApi, prizesApi, teamsApi, tournamentsApi } from "../../api/coreApi";
 import ConfirmModal from "../../components/ConfirmModal";
+import Bracket from "../../components/Bracket";
+import OrganizerMatchPanel from "../../components/OrganizerMatchPanel";
+import PrizeEditor from "../../components/PrizeEditor";
+import StandingsTable from "../../components/StandingsTable";
 import StatusBadge from "../../components/StatusBadge";
 import { useAuth } from "../../context/AuthContext";
 
@@ -17,6 +21,12 @@ export default function TournamentDetailPage() {
   const [banner, setBanner] = useState({ error: "", success: "" });
   const [confirmCancel, setConfirmCancel] = useState(false);
   const [notFound, setNotFound] = useState(false);
+  const [tab, setTab] = useState("overview");
+  const [bracket, setBracket] = useState(null);
+  const [standings, setStandings] = useState(null);
+  const [prizes, setPrizes] = useState(null);
+  const [picked, setPicked] = useState(null);
+  const [confirmForce, setConfirmForce] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -36,6 +46,46 @@ export default function TournamentDetailPage() {
   }, [id, user]);
 
   useEffect(() => { load(); }, [load]);
+
+  const ptype = t?.participant_type === "TEAM" ? "team" : "player";
+  const loadExtras = useCallback(async () => {
+    try {
+      const [b, st, pz] = await Promise.all([
+        matchesApi.bracket(id),
+        leaderboardApi.get({ tournament: id, type: ptype }),
+        prizesApi.get(id),
+      ]);
+      setBracket(b); setStandings(st); setPrizes(pz);
+      setPicked((cur) => {
+        if (!cur) return cur;
+        const all = [...b.winners, ...b.losers, ...b.grand_final, ...b.round_robin].flatMap((r) => r.matches);
+        return all.find((m) => m.id === cur.id) || null;
+      });
+    } catch { /* tabs show their empty states */ }
+  }, [id, ptype]);
+
+  const status = t?.status;
+  useEffect(() => {
+    loadExtras();
+    if (status !== "ONGOING") return undefined;
+    const timer = setInterval(() => { loadExtras(); }, 10000); // live-ish updates until WebSockets (Phase 5)
+    return () => clearInterval(timer);
+  }, [loadExtras, status]);
+
+  const generate = async (force) => {
+    setConfirmForce(false);
+    setBanner({ error: "", success: "" });
+    try {
+      const res = await matchesApi.generate(id, force);
+      setBanner({ error: "", success: res.message });
+      setTab("bracket");
+      load(); loadExtras();
+    } catch (e) {
+      const p = extractApiErrors(e);
+      if (!force && /registration is still open/i.test(p.general || "")) setConfirmForce(true);
+      else setBanner({ error: p.general, success: "" });
+    }
+  };
 
   if (notFound) return <div className="card">Tournament not found. <Link to="/tournaments">Back to tournaments</Link></div>;
   if (!t) return <p className="muted">Loading…</p>;
@@ -83,6 +133,57 @@ export default function TournamentDetailPage() {
       {banner.error && <div className="alert alert-error">{banner.error}</div>}
       {banner.success && <div className="alert alert-success">{banner.success}</div>}
 
+      <div className="tabs" role="tablist">
+        {[["overview", "Overview"], ["bracket", "Bracket"], ["standings", "Standings"], ["prizes", "Prizes"]].map(([k, l]) => (
+          <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? "tab active" : "tab"} onClick={() => setTab(k)}>{l}</button>
+        ))}
+      </div>
+
+      {tab === "bracket" && (
+        <div className="form-stack" style={{ gap: 14 }}>
+          {isOwner && isUpcoming && !bracket?.generated && (
+            <div className="card row-gap" style={{ justifyContent: "space-between" }}>
+              <span className="muted">Seed the registered entries and create the matches.</span>
+              <button className="btn btn-primary" onClick={() => generate(false)}>Generate bracket</button>
+            </div>
+          )}
+          <div className="card"><Bracket data={bracket} selectedId={picked?.id}
+            onPick={isOwner && t.status === "ONGOING" ? (m) => setPicked(m) : undefined} /></div>
+          {isOwner && picked && t.status === "ONGOING" && (
+            <OrganizerMatchPanel match={picked} onClose={() => setPicked(null)} onDone={() => { load(); loadExtras(); }} />
+          )}
+          {isOwner && t.status === "ONGOING" && !picked && bracket?.generated && <p className="muted small">Click a match to schedule it, start it or submit its result.</p>}
+        </div>
+      )}
+
+      {tab === "standings" && (
+        <div className="card">
+          <h3 style={{ marginTop: 0 }}>Standings {t.status === "ONGOING" && <span className="muted small">· refreshes every 10 s</span>}</h3>
+          {standings ? <StandingsTable rows={standings.results} pending={standings.pending} />
+            : <p className="muted" style={{ margin: 0 }}>Loading…</p>}
+        </div>
+      )}
+
+      {tab === "prizes" && (
+        <div className="card form-stack">
+          <h3 style={{ margin: 0 }}>Prize distribution · {fmtMoney(t.prize_pool)}</h3>
+          {prizes && prizes.rules.length > 0 ? (
+            <div className="table-wrap"><table className="table">
+              <thead><tr><th>Place</th><th>Share</th><th>Amount</th><th>Awarded to</th></tr></thead>
+              <tbody>{prizes.rules.map((r) => {
+                const w = prizes.awards.find((a) => a.placement === r.placement);
+                return <tr key={r.placement}><td>#{r.placement}</td><td>{Number(r.percentage)}%</td><td>{fmtMoney(r.amount)}</td><td>{w ? <b>{w.name}</b> : <span className="muted">—</span>}</td></tr>;
+              })}</tbody>
+            </table></div>
+          ) : <p className="muted" style={{ margin: 0 }}>No prize distribution has been set.</p>}
+          {isOwner && (t.status === "UPCOMING" || t.status === "ONGOING") && (
+            <PrizeEditor tournamentId={id} rules={prizes?.rules || []} pool={t.prize_pool} onSaved={loadExtras} />
+          )}
+        </div>
+      )}
+
+      {tab === "overview" && (
+        <>
       <div className="card kv">
         <div><span>Prize pool</span><b>{fmtMoney(t.prize_pool)}</b></div>
         <div><span>Entries</span><b>{t.registered_count} / {t.max_participants}</b></div>
@@ -139,7 +240,14 @@ export default function TournamentDetailPage() {
           </div>
         )}
       </div>
+        </>
+      )}
 
+      {confirmForce && (
+        <ConfirmModal title="Close registration now?" confirmLabel="Close and generate"
+          message="Registration is still open. Generating the bracket now closes it and locks the entry list."
+          onConfirm={() => generate(true)} onCancel={() => setConfirmForce(false)} />
+      )}
       {confirmCancel && (
         <ConfirmModal title="Cancel this tournament?" confirmLabel="Yes, cancel it"
           message="All registered participants will be notified. This cannot be undone."

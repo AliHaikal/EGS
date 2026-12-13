@@ -28,8 +28,7 @@ erDiagram
     Tournament ||--o{ PrizeAward : "awards"
 
     Match ||--o{ StreamLink : "embeds stream"
-    Match }o--o| Team : "team_a / team_b / winner_team"
-    Match }o--o| PlayerProfile : "player_a / player_b / winner_player"
+    Match }o--o| TournamentRegistration : "participant_a / participant_b / winner"
     Match }o--o| Match : "next_match / loser_next_match"
 
     User {
@@ -129,12 +128,13 @@ erDiagram
         string bracket_type "WINNERS|LOSERS|GRAND_FINAL|ROUND_ROBIN"
         int round_number
         int match_number
-        bigint team_a_id FK
-        bigint team_b_id FK
-        bigint player_a_id FK
-        bigint player_b_id FK
-        bigint winner_team_id FK
-        bigint winner_player_id FK
+        bigint participant_a_id FK "TournamentRegistration"
+        bigint participant_b_id FK "TournamentRegistration"
+        bigint winner_id FK "TournamentRegistration"
+        boolean slot_a_dead
+        boolean slot_b_dead
+        int next_slot
+        int loser_next_slot
         int score_a
         int score_b
         boolean is_bye
@@ -150,10 +150,10 @@ erDiagram
     LeaderboardEntry {
         bigint id PK
         bigint tournament_id FK
-        bigint team_id FK
-        bigint player_id FK
+        bigint registration_id FK "TournamentRegistration"
         int wins
         int losses
+        int score_diff
         int points
         int rank
         datetime updated_at
@@ -183,8 +183,7 @@ erDiagram
         bigint id PK
         bigint tournament_id FK
         int placement
-        bigint team_id FK
-        bigint player_id FK
+        bigint registration_id FK "TournamentRegistration"
         decimal amount
         datetime awarded_at
     }

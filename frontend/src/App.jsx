@@ -9,6 +9,7 @@ import PlayerDashboardPage from "./pages/player/PlayerDashboardPage";
 import TournamentFormPage from "./pages/organizer/TournamentFormPage";
 import ForgotPasswordPage from "./pages/viewer/ForgotPasswordPage";
 import HomePage from "./pages/viewer/HomePage";
+import LeaderboardPage from "./pages/viewer/LeaderboardPage";
 import LoginPage from "./pages/viewer/LoginPage";
 import RegisterPage from "./pages/viewer/RegisterPage";
 import TeamDetailPage from "./pages/viewer/TeamDetailPage";
@@ -31,6 +32,7 @@ export default function App() {
             {/* Public read-only pages: viewers do not need to log in (UC-21) */}
             <Route path="/tournaments" element={<TournamentsPage />} />
             <Route path="/tournaments/:id" element={<TournamentDetailPage />} />
+            <Route path="/leaderboard" element={<LeaderboardPage />} />
             <Route path="/teams" element={<TeamsPage />} />
             <Route path="/teams/:id" element={<TeamDetailPage />} />
 

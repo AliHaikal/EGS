@@ -43,3 +43,38 @@ def client_for():
         return c
 
     return _client
+
+
+@pytest.fixture
+def make_tournament(db):
+    """Build a tournament straight in the database (fast; no HTTP)."""
+    from datetime import timedelta
+    from django.utils import timezone
+    from apps.tournaments.models import Tournament
+
+    def _make(organizer, name="Cup", fmt="SINGLE_ELIMINATION", participant_type="SOLO", **extra):
+        start = timezone.now() + timedelta(days=5)
+        return Tournament.objects.create(
+            name=name, game="PUBG Mobile", format=fmt, participant_type=participant_type,
+            max_participants=64, max_team_size=5, prize_pool=10000, start_date=start,
+            registration_deadline=start - timedelta(days=1), organizer=organizer, **extra,
+        )
+
+    return _make
+
+
+@pytest.fixture
+def add_players(db):
+    """Register n fast solo players (no password hashing) in a tournament."""
+    from apps.accounts.models import User
+    from apps.tournaments.models import TournamentRegistration
+
+    def _add(tournament, n, prefix="p"):
+        regs = []
+        for i in range(1, n + 1):
+            u = User.objects.create(username=f"{prefix}{tournament.pk}_{i}", email=f"{prefix}{tournament.pk}_{i}@x.pk",
+                                    full_name=f"P {i}", role="PLAYER", password="!")
+            regs.append(TournamentRegistration.objects.create(tournament=tournament, player=u.player_profile))
+        return regs
+
+    return _add

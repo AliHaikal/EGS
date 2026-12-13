@@ -77,9 +77,9 @@ docker compose up --build
 | 1 Inception | Docs, ER, Docker, skeleton | Done |
 | 2 Foundation | Auth, JWT, RBAC, user management (SRS-01..35) | Done |
 | 3 Core | Players, teams, tournaments (SRS-36..73) | Done (notifications are a stub until Phase 5) |
-| 4 Competition | Brackets, matches, leaderboard, prizes | Next |
+| 4 Competition | Brackets, matches, leaderboard, prizes (SRS-74..93, 105..112) | Done (standings poll every 10 s; push comes in Phase 5) |
 | 5 Live | WebSockets, streaming, notifications | Planned |
 | 6-7 | Admin polish, onboarding, final tests | Planned |
 
-Run the backend tests with `cd backend && pytest` (60 tests at the end of Phase 3).
+Run the backend tests with `cd backend && pytest` (about 200 tests at the end of Phase 4).
 See `docs/TRACEABILITY.md` for the SRS-to-code map.

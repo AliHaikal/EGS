@@ -42,3 +42,22 @@ export const formatLabel = (v) => FORMATS.find(([k]) => k === v)?.[1] || v;
 export const fmtDate = (iso) =>
   iso ? new Date(iso).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }) : "—";
 export const fmtMoney = (v) => `Rs. ${Number(v || 0).toLocaleString()}`;
+
+export const matchesApi = {
+  bracket: (tid) => apiClient.get(`/tournaments/${tid}/bracket/`).then(data),
+  generate: (tid, force = false) =>
+    apiClient.post(`/tournaments/${tid}/generate-bracket/`, { force }).then(data),
+  schedule: (id, scheduled_at, duration_minutes) =>
+    apiClient.patch(`/matches/${id}/schedule/`, { scheduled_at, duration_minutes }).then(data),
+  start: (id) => apiClient.post(`/matches/${id}/start/`).then(data),
+  submitResult: (id, payload) => apiClient.post(`/matches/${id}/submit-result/`, payload).then(data),
+};
+
+export const leaderboardApi = {
+  get: (params) => apiClient.get("/leaderboard/", { params }).then(data),
+};
+
+export const prizesApi = {
+  get: (tid) => apiClient.get(`/tournaments/${tid}/prizes/`).then(data),
+  setRules: (tid, rules) => apiClient.put(`/tournaments/${tid}/prize-rules/`, { rules }).then(data),
+};

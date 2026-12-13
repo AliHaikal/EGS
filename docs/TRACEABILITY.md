@@ -61,7 +61,7 @@ Maps every requirement `SRS-01..SRS-120` (and Use Cases `UC-01..UC-26`) to its b
 | SRS-53 | UC-12 | Player Profile | `players` | Auto unique `player_code` — `apps/players/*`, `PlayerDashboardPage.jsx`, `test_players.py` | Done |
 | SRS-54 | UC-12 | Player Profile | `players` | Validation + unique username check — `apps/players/*`, `PlayerDashboardPage.jsx`, `test_players.py` | Done |
 | SRS-55 | UC-12 | Player Profile | `players` | Accessible to Admins & Organizers — Admin/Organizer register players via `POST /api/players/` (API + tests); no dedicated UI form yet. `apps/players/*`, `PlayerDashboardPage.jsx`, `test_players.py` | Partial |
-| SRS-56 | — | Player Profile | `players` | `GET /api/players/{id}/` profile + stats — Profile and win/loss stats done; match history arrives with Phase 4 matches. `apps/players/*`, `PlayerDashboardPage.jsx`, `test_players.py` | Partial |
+| SRS-56 | — | Player Profile | `players` | `GET /api/players/{id}/` profile, win/loss stats and `match_history`. `apps/players/*`, `test_prizes.py::test_winner_sees_prize_and_history_on_profile` | Done |
 | SRS-57 | — | Player Profile | `players` | `GET /api/players/me/` — `apps/players/*`, `PlayerDashboardPage.jsx`, `test_players.py` | Done |
 | SRS-58 | — | Player Profile | `players` | `PATCH /api/players/me/` — `apps/players/*`, `PlayerDashboardPage.jsx`, `test_players.py` | Done |
 | SRS-59 | — | Player Profile | `players` | Validation + confirmation — `apps/players/*`, `PlayerDashboardPage.jsx`, `test_players.py` | Done |
@@ -79,26 +79,26 @@ Maps every requirement `SRS-01..SRS-120` (and Use Cases `UC-01..UC-26`) to its b
 | SRS-71 | — | Team Management | `teams` | Team status `ACTIVE/DISBANDED` — `apps/teams/{services,views}.py`, `TeamsPage/TeamDetailPage.jsx`, `test_teams.py` | Done |
 | SRS-72 | — | Team Management | `teams` | `POST /api/teams/{id}/disband/` — `apps/teams/{services,views}.py`, `TeamsPage/TeamDetailPage.jsx`, `test_teams.py` | Done |
 | SRS-73 | — | Team Management | `teams` | Notify members on disbandment — Members are collected and `notify_many` is called; the hook only logs until Phase 5. `apps/teams/{services,views}.py`, `TeamsPage/TeamDetailPage.jsx`, `test_teams.py` | Partial |
-| SRS-74 | UC-15 | Bracket & Matches | `matches` | Planned (Phase 4): `POST /api/tournaments/{id}/generate-bracket/` | Planned |
-| SRS-75 | UC-15 | Bracket & Matches | `matches` | Planned (Phase 4): Single Elim, Double Elim, Round Robin | Planned |
-| SRS-76 | UC-15 | Bracket & Matches | `matches` | Planned (Phase 4): Random & Ranked seeding + Byes | Planned |
-| SRS-77 | UC-15 | Bracket & Matches | `matches` | Planned (Phase 4): Visual bracket tree/grid component | Planned |
-| SRS-78 | — | Bracket & Matches | `matches` | Planned (Phase 4): `PATCH /api/matches/{id}/schedule/` | Planned |
-| SRS-79 | — | Bracket & Matches | `matches` | Planned (Phase 4/5): Notify matched participants | Planned |
-| SRS-80 | — | Bracket & Matches | `matches` | Planned (Phase 4): Concurrent schedule conflict check | Planned |
-| SRS-81 | UC-16 | Bracket & Matches | `matches` | Planned (Phase 4): `POST /api/matches/{id}/submit-result/` | Planned |
-| SRS-82 | UC-16 | Bracket & Matches | `matches` | Planned (Phase 4): Auto-advance winner (and loser in Double Elim) | Planned |
-| SRS-83 | UC-16 | Bracket & Matches | `matches` | Planned (Phase 4): Update bracket & match history | Planned |
-| SRS-84 | UC-16 | Bracket & Matches | `matches` | Planned (Phase 4): Record `result_submitted_at` + `submitted_by` | Planned |
-| SRS-85 | — | Bracket & Matches | `matches` | Planned (Phase 4): `GET /api/matches/{id}/` | Planned |
-| SRS-86 | — | Bracket & Matches | `matches` | Planned (Phase 4): Status `UPCOMING/LIVE/COMPLETED/CANCELLED` | Planned |
-| SRS-87 | UC-17 | Leaderboard | `leaderboard` | Planned (Phase 4): Auto-recalculate on result submit | Planned |
-| SRS-88 | UC-17 | Leaderboard | `leaderboard` | Planned (Phase 4/5): Real-time standings display | Planned |
-| SRS-89 | UC-17 | Leaderboard | `leaderboard` | Planned (Phase 4): Player & team leaderboards | Planned |
-| SRS-90 | UC-18 | Leaderboard | `leaderboard` | Planned (Phase 4): `GET /api/leaderboard/` | Planned |
-| SRS-91 | UC-18 | Leaderboard | `leaderboard` | Planned (Phase 4): Filters `game, tournament, period` | Planned |
-| SRS-92 | — | Leaderboard | `leaderboard` | Planned (Phase 4): Global player ranking updated per tournament | Planned |
-| SRS-93 | — | Leaderboard | `leaderboard` | Planned (Phase 4): Global rank shown on player profile | Planned |
+| SRS-74 | UC-15 | Bracket & Matches | `matches` | `POST /api/tournaments/{id}/generate-bracket/` (`matches/services.generate_bracket`); Bracket tab in `TournamentDetailPage.jsx` | Done |
+| SRS-75 | UC-15 | Bracket & Matches | `matches` | `matches/bracketing.py`: Single Elim, Double Elim (min 3), Round Robin; `test_bracketing.py` | Done |
+| SRS-76 | UC-15 | Bracket & Matches | `matches` | Random & ranked seeding, byes auto-advanced; `test_matches.py::TestSeeding` | Done |
+| SRS-77 | UC-15 | Bracket & Matches | `matches` | `components/Bracket.jsx` (winners, losers, grand final, round robin) | Done |
+| SRS-78 | — | Bracket & Matches | `matches` | `PATCH /api/matches/{id}/schedule/`; `OrganizerMatchPanel.jsx` | Done |
+| SRS-79 | — | Bracket & Matches | `matches` | Matched participants are notified through `notifications.notify` — logging stub until Phase 5 | Partial |
+| SRS-80 | — | Bracket & Matches | `matches` | Schedule overlap check per team/player (`schedule_match`); `test_matches.py` | Done |
+| SRS-81 | UC-16 | Bracket & Matches | `matches` | `POST /api/matches/{id}/submit-result/` with winner/score validation | Done |
+| SRS-82 | UC-16 | Bracket & Matches | `matches` | Winner (and loser in Double Elim) auto-advance via `next_match`/`loser_next_match` | Done |
+| SRS-83 | UC-16 | Bracket & Matches | `matches` | Bracket, standings and `match_history` on the player profile refresh on submit | Done |
+| SRS-84 | UC-16 | Bracket & Matches | `matches` | `result_submitted_at` + `submitted_by` stored on every result | Done |
+| SRS-85 | — | Bracket & Matches | `matches` | `GET /api/matches/` and `/api/matches/{id}/` are public | Done |
+| SRS-86 | — | Bracket & Matches | `matches` | Status `UPCOMING/LIVE/COMPLETED/CANCELLED`; `POST /api/matches/{id}/start/` | Done |
+| SRS-87 | UC-17 | Leaderboard | `leaderboard` | `leaderboard.recalculate_tournament` runs inside `submit_result` | Done |
+| SRS-88 | UC-17 | Leaderboard | `leaderboard` | Standings tab refreshes by polling every 10 s while ONGOING; WebSocket push arrives in Phase 5 | Partial |
+| SRS-89 | UC-17 | Leaderboard | `leaderboard` | Player and team boards (`?type=player|team`) | Done |
+| SRS-90 | UC-18 | Leaderboard | `leaderboard` | `GET /api/leaderboard/`; `LeaderboardPage.jsx`, standings tab | Done |
+| SRS-91 | UC-18 | Leaderboard | `leaderboard` | Filters `game`, `tournament`, `period` (7d/30d/all) | Done |
+| SRS-92 | — | Leaderboard | `leaderboard` | Global rank refreshed when a tournament completes (`finalize_tournament`) | Done |
+| SRS-93 | — | Leaderboard | `leaderboard` | `global_rank` + points on `PlayerDashboardPage.jsx` | Done |
 | SRS-94 | UC-19 | Streaming | `streaming` | Planned (Phase 5): `POST /api/streams/` link YouTube/Twitch/Streamlabs | Planned |
 | SRS-95 | UC-19 | Streaming | `streaming` | Planned (Phase 5): Supported platform URL validator | Planned |
 | SRS-96 | UC-19 | Streaming | `streaming` | Planned (Phase 5): Embedded stream player on match/tournament page | Planned |
@@ -110,14 +110,14 @@ Maps every requirement `SRS-01..SRS-120` (and Use Cases `UC-01..UC-26`) to its b
 | SRS-102 | UC-21 | Streaming | `streaming` | Planned (Phase 5): Display platform, streamer, viewer count | Planned |
 | SRS-103 | — | Streaming | `streaming` | Planned (Phase 5): Persist `StreamLink` per match/tournament | Planned |
 | SRS-104 | — | Streaming | `streaming` | Planned (Phase 5): `PATCH/DELETE /api/streams/{id}/` | Planned |
-| SRS-105 | UC-22 | Prize Pool | `prizes` | Planned (Phase 4): Set total prize pool on tournament | Planned |
-| SRS-106 | UC-22 | Prize Pool | `prizes` | Planned (Phase 4): `PUT /api/tournaments/{id}/prize-rules/` | Planned |
-| SRS-107 | UC-22 | Prize Pool | `prizes` | Planned (Phase 4): Validate percentages sum == 100% | Planned |
-| SRS-108 | UC-23 | Prize Pool | `prizes` | Planned (Phase 4): Auto-calculate amounts per placement | Planned |
-| SRS-109 | UC-23 | Prize Pool | `prizes` | Planned (Phase 4): Public prize breakdown on tournament page | Planned |
-| SRS-110 | UC-23 | Prize Pool | `prizes` | Planned (Phase 4): Update prize awards upon completion | Planned |
-| SRS-111 | — | Prize Pool | `prizes` | Planned (Phase 4): `GET /api/tournaments/{id}/prizes/` | Planned |
-| SRS-112 | — | Prize Pool | `prizes` | Planned (Phase 4): Awarded prizes shown on winner profile | Planned |
+| SRS-105 | UC-22 | Prize Pool | `prizes` | `prize_pool` on tournament (Phase 3) + prize tab | Done |
+| SRS-106 | UC-22 | Prize Pool | `prizes` | `PUT /api/tournaments/{id}/prize-rules/`; `PrizeEditor.jsx` | Done |
+| SRS-107 | UC-22 | Prize Pool | `prizes` | Sum must be exactly 100.00, no gaps (`prizes/services.set_rules`) | Done |
+| SRS-108 | UC-23 | Prize Pool | `prizes` | `prizes.breakdown`; rounding leftover goes to 1st place | Done |
+| SRS-109 | UC-23 | Prize Pool | `prizes` | Prizes tab on the tournament page | Done |
+| SRS-110 | UC-23 | Prize Pool | `prizes` | `award_prizes` runs on tournament completion | Done |
+| SRS-111 | — | Prize Pool | `prizes` | `GET /api/tournaments/{id}/prizes/` (public) | Done |
+| SRS-112 | — | Prize Pool | `prizes` | Prize list on the player dashboard (`PlayerDetailSerializer.prizes`) | Done |
 | SRS-113 | UC-24 | Notifications | `notifications` | Planned (Phase 5): Trigger notifications on key events | Planned |
 | SRS-114 | UC-24 | Notifications | `notifications` | Planned (Phase 5): `GET /api/notifications/` dashboard center | Planned |
 | SRS-115 | UC-24 | Notifications | `notifications` | Planned (Phase 5): `POST /api/notifications/{id}/read/` | Planned |

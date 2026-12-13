@@ -90,3 +90,19 @@ This document records conflicts between the Project Proposal (`EGS_FYP_Proposal.
 19. **Viewers and read access:** tournaments, teams and registrations are public read-only. Player profiles and player lists require login (list is Admin/Organizer only).
 20. **Technical notes:** `?format=` is a real tournament filter, so DRF's `URL_FORMAT_OVERRIDE` is disabled. The player "game" filter runs in Python because JSON containment differs between SQLite and PostgreSQL. Django is pinned to `>=5.1` for `CheckConstraint(condition=...)`.
 21. **Frontend (update to #11):** the UI is built directly in `/frontend` against the live API; the original mock-data demo's layout ideas (tournament cards, status badges, chips) were reused in the new components.
+
+---
+
+## 4. Phase 4 Choices (Competition)
+
+22. **Matches point at registrations:** `Match.participant_a/b/winner` are foreign keys to `TournamentRegistration`, so teams and solo players share one code path (the ER diagram's separate team/player columns are replaced by this).
+23. **Bracket shape is computed up front:** `matches/bracketing.py` is pure code (no database). Byes are found by propagating "dead" slots, and matches with no live participant are dropped. Round Robin uses the circle method.
+24. **Double Elimination has no bracket reset:** the grand final is one match. It needs at least 3 entries; Single Elimination and Round Robin need at least 2.
+25. **Scoring:** a win is 3 points, no draws. Ties on the board break by wins, score difference, seed, then id. Top three finishers also get global bonus points (20 / 12 / 6).
+26. **Placements:** in elimination formats placement comes from the stage where an entry was knocked out; the third place is decided by seed (there is no third-place match). In Round Robin placement is the final leaderboard rank.
+27. **`force` flag:** generating a bracket before the registration deadline needs an explicit confirmation (`force: true`); the UI asks "Close registration now?".
+28. **Results are final:** a submitted result cannot be edited or corrected (SRS has no correction use case). The organizer must be the tournament owner (or Admin) and the tournament `ONGOING`; scores are optional but both-or-none.
+29. **Prize rounding:** percentages must sum to exactly 100.00 with places 1..n without gaps. Amounts are rounded down and the leftover cents go to 1st place so the total always equals the pool. Rules lock once the tournament is completed or cancelled. Awards are written once, on completion.
+30. **Leaderboard scopes:** with a tournament it shows that tournament's standings ("Standings Pending" until the first result); with no filter it shows the stored global player ranking (only players with points are ranked); with a game or period filter it is an aggregate over matching tournaments (`updated_at` decides the period). Team boards are aggregates by team.
+31. **"Real time" until Phase 5:** the standings tab polls every 10 seconds while a tournament is ongoing. WebSocket push replaces polling in Phase 5. Participant notifications stay a logging stub until then.
+
