@@ -47,6 +47,10 @@ INSTALLED_APPS = [
     "channels",
     # EGS domain apps
     "apps.accounts",
+    "apps.players",
+    "apps.teams",
+    "apps.tournaments",
+    "apps.notifications",
 ]
 
 MIDDLEWARE = [
@@ -131,6 +135,8 @@ MEDIA_ROOT = BASE_DIR / "media"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 REST_FRAMEWORK = {
+    # "format" is a real filter on tournaments, so DRF must not treat ?format= as a renderer switch.
+    "URL_FORMAT_OVERRIDE": None,
     "DEFAULT_AUTHENTICATION_CLASSES": (
         "apps.accounts.authentication.ActiveUserJWTAuthentication",
     ),

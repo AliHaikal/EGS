@@ -14,6 +14,9 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/health/", health_check, name="health-check"),
     path("api/", include("apps.accounts.urls")),
+    path("api/", include("apps.players.urls")),
+    path("api/", include("apps.teams.urls")),
+    path("api/", include("apps.tournaments.urls")),
 ]
 
 if settings.DEBUG:

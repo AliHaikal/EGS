@@ -28,7 +28,7 @@ def get_dashboard_redirect(role: str) -> str:
     return ROLE_DASHBOARD_MAP.get(role, "/")
 
 
-def validate_password_complexity(password: str, user=None) -> None:
+def validate_password_complexity(password: str, user=None, field: str | None = "new_password") -> None:
     """
     Validate password strength using Django's configured validators plus a
     character-diversity check (SRS-26, SRS-31).
@@ -43,7 +43,9 @@ def validate_password_complexity(password: str, user=None) -> None:
         errors.append("Password must contain both letters and numbers.")
 
     if errors:
-        raise ValidationError({"new_password": errors})
+        # Field-level validators (field=None) must raise a plain list; otherwise DRF
+        # nests the dict under the field name and the UI shows "[object Object]".
+        raise ValidationError({field: errors} if field else errors)
 
 
 def authenticate_user(identifier: str, password: str) -> dict:

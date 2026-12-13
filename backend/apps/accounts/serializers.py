@@ -68,7 +68,7 @@ class AdminCreateUserSerializer(serializers.ModelSerializer):
         return cleaned
 
     def validate_password(self, value: str) -> str:
-        validate_password_complexity(value)
+        validate_password_complexity(value, field=None)
         return value
 
     def create(self, validated_data):
@@ -153,7 +153,7 @@ class PublicRegisterSerializer(serializers.ModelSerializer):
         return cleaned
 
     def validate_password(self, value: str) -> str:
-        validate_password_complexity(value)
+        validate_password_complexity(value, field=None)
         return value
 
     def create(self, validated_data):
