@@ -7,6 +7,7 @@ import logging
 import random
 from datetime import timedelta
 
+from django.shortcuts import get_object_or_404
 from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
@@ -59,7 +60,7 @@ def order_registrations(tournament, rng=None):
 @transaction.atomic
 def generate_bracket(tournament_id, user, force=False, rng=None):
     """UC-15: seed the entries and build every match of the chosen format."""
-    tournament = Tournament.objects.select_for_update().get(pk=tournament_id)
+    tournament = get_object_or_404(Tournament.objects.select_for_update(), pk=tournament_id)
     require_owner_or_admin(tournament, user)
     if tournament.status != Tournament.Status.UPCOMING or tournament.matches.exists():
         raise ValidationError({"detail": "A bracket has already been generated or the tournament is not upcoming."})
@@ -204,7 +205,7 @@ def start_match(match, user):
 @transaction.atomic
 def submit_result(match_id, user, winner_id, score_a=None, score_b=None):
     """UC-16: record the winner, advance the bracket, refresh standings (SRS-81..SRS-84)."""
-    match = Match.objects.select_for_update().select_related("tournament").get(pk=match_id)
+    match = get_object_or_404(Match.objects.select_for_update().select_related("tournament"), pk=match_id)
     tournament = match.tournament
     require_owner_or_admin(tournament, user)
     if tournament.status != Tournament.Status.ONGOING:

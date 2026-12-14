@@ -62,3 +62,16 @@ class TestPlayers:
         from rest_framework.test import APIClient
         u = make_user("anna")
         assert APIClient().get(reverse("player-detail", args=[u.player_profile.pk])).status_code == 401
+
+
+@pytest.mark.django_db
+class TestPrivacy:
+    def test_email_and_contact_hidden_from_other_players(self, make_user, client_for):
+        a, b = make_user("anna"), make_user("bob", role="ORGANIZER")
+        c = make_user("cara")
+        pid = a.player_profile.pk
+        url = reverse("player-detail", args=[pid])
+        other = client_for(c).get(url).data
+        assert "email" not in other and "contact_details" not in other
+        for who in (a, b, make_user("boss", role="ADMIN")):
+            assert "email" in client_for(who).get(url).data

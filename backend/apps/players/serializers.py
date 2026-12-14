@@ -37,6 +37,18 @@ class PlayerProfileSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = fields
 
+    def to_representation(self, instance):
+        """Email and contact details are private: owner, Admin and Organizer only."""
+        data = super().to_representation(instance)
+        request = self.context.get("request")
+        viewer = getattr(request, "user", None)
+        allowed = viewer is not None and viewer.is_authenticated and (
+            viewer.pk == instance.user_id or viewer.role in ("ADMIN", "ORGANIZER"))
+        if not allowed:
+            data.pop("email", None)
+            data.pop("contact_details", None)
+        return data
+
     def get_teams(self, obj):
         return [
             {"id": m.team_id, "name": m.team.name, "game": m.team.game, "role": m.member_role}

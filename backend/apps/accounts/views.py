@@ -36,6 +36,8 @@ class RegisterView(APIView):
     """Public registration endpoint for Players, Organizers, and Viewers."""
 
     permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "register"
 
     def post(self, request):
         serializer = PublicRegisterSerializer(data=request.data)

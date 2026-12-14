@@ -338,3 +338,11 @@ class TestPhase2Hardening:
         assert res.status_code == 400
         admin.refresh_from_db()
         assert admin.role == User.Role.ADMIN
+
+
+@pytest.mark.django_db
+def test_register_is_rate_limited():
+    from rest_framework.test import APIClient
+    api = APIClient()
+    codes = [api.post("/api/auth/register/", {}, format="json").status_code for _ in range(31)]
+    assert codes[-1] == 429 and 429 not in codes[:30]

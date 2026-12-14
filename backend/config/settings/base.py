@@ -151,6 +151,8 @@ REST_FRAMEWORK = {
     "PAGE_SIZE": 10,
     "DEFAULT_THROTTLE_RATES": {
         "login": "10/min",
+        "register": "30/hour",
+        "report": "20/hour",
         "forgot_password": "5/hour",
         "reset_password": "10/hour",
     },

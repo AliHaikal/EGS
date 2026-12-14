@@ -1,4 +1,5 @@
 """Tournament business rules (SRS-36..SRS-51)."""
+from django.shortcuts import get_object_or_404
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 from rest_framework.exceptions import PermissionDenied, ValidationError
@@ -77,7 +78,7 @@ def register_participant(tournament_id: int, user, team_id=None) -> TournamentRe
     and Tournament.max_team_size (SRS-69).
     """
     # Lock the row so two people cannot take the last slot at the same time.
-    tournament = Tournament.objects.select_for_update().get(pk=tournament_id)
+    tournament = get_object_or_404(Tournament.objects.select_for_update(), pk=tournament_id)
     _check_open(tournament)
     profile = getattr(user, "player_profile", None)
     if profile is None:

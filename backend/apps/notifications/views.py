@@ -3,6 +3,7 @@ from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
 
 from apps.accounts.permissions import IsAdminRole
 
@@ -59,6 +60,12 @@ class DisputeReportViewSet(mixins.CreateModelMixin, mixins.ListModelMixin, mixin
         if s := self.request.query_params.get("status"):
             qs = qs.filter(status=s)
         return qs
+
+    def get_throttles(self):
+        if self.action == "create":
+            self.throttle_scope = "report"
+            return [ScopedRateThrottle()]
+        return super().get_throttles()
 
     def create(self, request, *args, **kwargs):
         s = self.get_serializer(data=request.data)

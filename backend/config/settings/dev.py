@@ -4,8 +4,9 @@ from .base import *  # noqa: F401, F403
 
 DEBUG = True
 
-# Use SQLite automatically when running pytest locally unless Postgres is explicitly requested
-if "pytest" in sys.modules or os.environ.get("USE_SQLITE", "False").lower() == "true":
+# Tests use SQLite for speed unless USE_SQLITE=False is set explicitly (then they run on PostgreSQL).
+_use_sqlite = os.environ.get("USE_SQLITE")
+if (_use_sqlite or "").lower() == "true" or ("pytest" in sys.modules and _use_sqlite is None):
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.sqlite3",
