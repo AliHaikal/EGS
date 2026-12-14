@@ -47,7 +47,7 @@ class PlayerViewSet(
         serializer.is_valid(raise_exception=True)
         profile = serializer.save()
         return Response(
-            {"message": "Player registered successfully.", "player": PlayerProfileSerializer(profile).data},
+            {"message": "Player registered successfully.", "player": PlayerProfileSerializer(profile, context={"request": request}).data},
             status=status.HTTP_201_CREATED,
         )
 
@@ -63,6 +63,6 @@ class PlayerViewSet(
             serializer.save()
             profile.refresh_from_db()
             return Response(
-                {"message": "Profile updated successfully.", "player": PlayerDetailSerializer(profile).data}
+                {"message": "Profile updated successfully.", "player": PlayerDetailSerializer(profile, context={"request": request}).data}
             )
-        return Response(PlayerDetailSerializer(profile).data)
+        return Response(PlayerDetailSerializer(profile, context={"request": request}).data)

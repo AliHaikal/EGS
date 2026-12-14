@@ -81,5 +81,5 @@ docker compose up --build
 | 5 Live | WebSockets, streaming, notifications (SRS-94..104, 113..120) | Done (YouTube/Twitch API checks need keys; tested with mocked HTTP) |
 | 6-7 | Admin polish, onboarding, final tests | Planned |
 
-Run the backend tests with `cd backend && pytest` (about 240 tests at the end of Phase 5).
+Run the backend tests with `cd backend && pytest` (about 250 tests at the end of Phase 5).
 See `docs/TRACEABILITY.md` for the SRS-to-code map.

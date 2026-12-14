@@ -75,3 +75,8 @@ class TestPrivacy:
         assert "email" not in other and "contact_details" not in other
         for who in (a, b, make_user("boss", role="ADMIN")):
             assert "email" in client_for(who).get(url).data
+
+    def test_me_keeps_own_contact_details(self, make_user, client_for):
+        a = make_user("anna")
+        data = client_for(a).get(reverse("player-me")).data
+        assert "email" in data and "contact_details" in data

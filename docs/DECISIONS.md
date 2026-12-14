@@ -118,3 +118,12 @@ This document records conflicts between the Project Proposal (`EGS_FYP_Proposal.
 37. **Alerts fire once per change:** "Stream is live" goes to participants when a stream goes from offline to live, not on every check.
 38. **Admin alerts by signals:** new users, tournaments and reports notify all active Admins. Reports are DISPUTE, ISSUE or FLAGGED_ACCOUNT; a reviewed report cannot be changed again and the reporter is told the outcome.
 
+
+---
+
+## 6. Audit Fixes (before Phase 6)
+
+39. **Tests can run on PostgreSQL:** `USE_SQLITE=False` now makes pytest use the real database (before, pytest always forced SQLite). The full suite passes on both PostgreSQL 16 and SQLite.
+40. **Player privacy:** a player's email and contact details are only returned to the player, Organizers and Admins; other signed-in users get the public profile only.
+41. **Missing objects return 404, not 500:** generating a bracket, registering or submitting a result for an id that does not exist now returns 404. `test_access_matrix.py` calls every API route with every role and method (with and without real objects) and fails on any 5xx or unexpected anonymous access.
+42. **More rate limits:** registration (30/hour) and report submission (20/hour), in addition to login and password reset.
