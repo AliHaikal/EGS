@@ -53,6 +53,9 @@ def set_rules(tournament, user, rules):
     PrizePoolRule.objects.bulk_create(
         PrizePoolRule(tournament=tournament, placement=p, percentage=pct) for p, pct in parsed
     )
+    from apps.notifications.realtime import broadcast_tournament
+
+    broadcast_tournament(tournament.pk, ["prizes"])
     return breakdown(tournament)
 
 

@@ -10,6 +10,7 @@ import TournamentFormPage from "./pages/organizer/TournamentFormPage";
 import ForgotPasswordPage from "./pages/viewer/ForgotPasswordPage";
 import HomePage from "./pages/viewer/HomePage";
 import LeaderboardPage from "./pages/viewer/LeaderboardPage";
+import NotificationsPage from "./pages/viewer/NotificationsPage";
 import LoginPage from "./pages/viewer/LoginPage";
 import RegisterPage from "./pages/viewer/RegisterPage";
 import TeamDetailPage from "./pages/viewer/TeamDetailPage";
@@ -52,6 +53,8 @@ export default function App() {
                 </ProtectedRoute>
               }
             />
+
+            <Route path="/notifications" element={<ProtectedRoute><NotificationsPage /></ProtectedRoute>} />
 
             <Route
               path="/admin/dashboard"

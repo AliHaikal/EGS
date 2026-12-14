@@ -52,7 +52,8 @@ Base URL: `/api/` (REST JSON) and `/ws/` (WebSockets via Django Channels).
 ## 7. Streaming (`streaming`)
 - `GET/POST /api/streams/` — Public stream list & Organizer link URL (`SRS-94..96, SRS-101..103`)
 - `PATCH/DELETE /api/streams/{id}/` — Organizer replace/remove stream (`SRS-104`)
-- `POST /api/streams/{id}/toggle-mock-live/` — Demo helper when external API keys are absent
+- `POST /api/streams/{id}/toggle-mock-live/` — Manual LIVE switch while no API keys are set
+- `POST /api/streams/{id}/refresh/` — Check live status now via YouTube/Twitch API (needs keys)
 
 ## 8. Prize Pool (`prizes`)
 - `GET /api/tournaments/{id}/prizes/` — Public prize breakdown & awards (`SRS-109, SRS-111`)
@@ -62,10 +63,10 @@ Base URL: `/api/` (REST JSON) and `/ws/` (WebSockets via Django Channels).
 - `GET /api/notifications/` — User's notifications + unread count (`SRS-113..114`)
 - `POST /api/notifications/{id}/read/` — Mark notification read (`SRS-115`)
 - `POST /api/notifications/read-all/` — Mark all read
-- `GET/POST /api/dispute-reports/` — Submit DisputeReport; Admin list & review (`SRS-119`)
+- `GET/POST /api/dispute-reports/` — Submit DisputeReport (`DISPUTE|ISSUE|FLAGGED_ACCOUNT`); users see their own, Admin sees all (`SRS-119`)
 - `PATCH /api/dispute-reports/{id}/` — Admin resolve/dismiss DisputeReport (`sets reviewed_by`)
-- `GET /api/admin/stats/` — Admin dashboard overview stats
+- `GET /api/admin/stats/` — Admin dashboard overview stats (Phase 6)
 
 ## 10. WebSocket Channels
-- `ws/notifications/` — Authenticated per-user notification stream (`SRS-113..120`)
-- `ws/tournaments/<tournament_id>/` — Public live bracket, match result, leaderboard, and stream LIVE badge updates (`SRS-88, SRS-100`)
+- `ws/notifications/?token=<access JWT>` — Authenticated per-user notification stream (`SRS-113..120`)
+- `ws/tournaments/<tournament_id>/` — Public; sends `{type: "updated", scope: [bracket|standings|prizes|streams|tournament]}` so the page refetches (`SRS-88, SRS-100`)

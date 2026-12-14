@@ -54,10 +54,12 @@ class TournamentViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins
     def partial_update(self, request, *args, **kwargs):
         t = self.get_object()
         services.require_owner_or_admin(t, request.user)
+        old = (t.start_date, t.registration_deadline)
         s = self.get_serializer(t, data=request.data, partial=True)
         s.is_valid(raise_exception=True)
         s.save()
         t = self.get_queryset().get(pk=t.pk)
+        services.notify_rescheduled(t, *old)
         return Response({"message": "Tournament updated successfully.",
                          "tournament": self.get_serializer(t).data})
 

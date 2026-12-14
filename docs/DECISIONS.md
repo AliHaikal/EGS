@@ -106,3 +106,15 @@ This document records conflicts between the Project Proposal (`EGS_FYP_Proposal.
 30. **Leaderboard scopes:** with a tournament it shows that tournament's standings ("Standings Pending" until the first result); with no filter it shows the stored global player ranking (only players with points are ranked); with a game or period filter it is an aggregate over matching tournaments (`updated_at` decides the period). Team boards are aggregates by team.
 31. **"Real time" until Phase 5:** the standings tab polls every 10 seconds while a tournament is ongoing. WebSocket push replaces polling in Phase 5. Participant notifications stay a logging stub until then.
 
+---
+
+## 5. Phase 5 Choices (Live)
+
+32. **Notifications are rows first, pushes second:** `notify()` stores a `Notification`, then pushes over Channels after the transaction commits (so a rolled-back action sends nothing). If the push fails the row is marked `FAILED` and a Celery task retries it (3 retries, exponential back-off). The inbox always shows the row, so nothing is lost when Redis is down.
+33. **Two WebSocket channels:** `ws/notifications/?token=<access JWT>` is private (refused without a valid token). `ws/tournaments/<id>/` is public and only says *what changed* (`bracket`, `standings`, `prizes`, `streams`, `tournament`); the page then refetches through the normal REST API, so permissions stay in one place. The page polls every 10 s only while its socket is down.
+34. **Token in the query string:** browsers cannot set headers on a WebSocket. The access token is short-lived (30 min) and the socket reconnects with the latest token; `AllowedHostsOriginValidator` blocks other origins.
+35. **Stream links:** only `https` links on YouTube, Twitch and Streamlabs are accepted; hosts are matched exactly, so look-alike domains are rejected. Twitch players need `parent=<site host>`, which the page adds. Streamlabs and YouTube `@handle` links open in a new tab (no reliable embed).
+36. **Live status:** with `YOUTUBE_API_KEY` or `TWITCH_CLIENT_ID/SECRET` set, Celery beat checks streams every 60 s and "Check now" does it on demand. Without keys the organizer flips LIVE by hand (`STREAMING_ALLOW_MOCK`). If an API call fails the last known status is kept. The real APIs are covered by mocked-HTTP tests only.
+37. **Alerts fire once per change:** "Stream is live" goes to participants when a stream goes from offline to live, not on every check.
+38. **Admin alerts by signals:** new users, tournaments and reports notify all active Admins. Reports are DISPUTE, ISSUE or FLAGGED_ACCOUNT; a reviewed report cannot be changed again and the reporter is told the outcome.
+

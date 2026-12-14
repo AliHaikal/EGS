@@ -61,3 +61,24 @@ export const prizesApi = {
   get: (tid) => apiClient.get(`/tournaments/${tid}/prizes/`).then(data),
   setRules: (tid, rules) => apiClient.put(`/tournaments/${tid}/prize-rules/`, { rules }).then(data),
 };
+
+export const notificationsApi = {
+  list: (params) => apiClient.get("/notifications/", { params }).then(data),
+  read: (id) => apiClient.post(`/notifications/${id}/read/`).then(data),
+  readAll: () => apiClient.post("/notifications/read-all/").then(data),
+};
+
+export const reportsApi = {
+  list: (params) => apiClient.get("/dispute-reports/", { params }).then(data),
+  create: (payload) => apiClient.post("/dispute-reports/", payload).then(data),
+  review: (id, payload) => apiClient.patch(`/dispute-reports/${id}/`, payload).then(data),
+};
+
+export const streamsApi = {
+  list: (params) => apiClient.get("/streams/", { params }).then(data),
+  create: (payload) => apiClient.post("/streams/", payload).then(data),
+  update: (id, payload) => apiClient.patch(`/streams/${id}/`, payload).then(data),
+  remove: (id) => apiClient.delete(`/streams/${id}/`).then(data),
+  toggleLive: (id, payload = {}) => apiClient.post(`/streams/${id}/toggle-mock-live/`, payload).then(data),
+  refresh: (id) => apiClient.post(`/streams/${id}/refresh/`).then(data),
+};

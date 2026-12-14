@@ -2,6 +2,7 @@ import React from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { LogOut, Shield, Trophy, User } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+import NotificationBell from "./NotificationBell";
 
 export default function Navbar() {
   const { user, isAuthenticated, logout, dashboardRoute } = useAuth();
@@ -38,6 +39,7 @@ export default function Navbar() {
                   Dashboard
                 </NavLink>
               )}
+              <NotificationBell />
               <span className="nav-link muted">
                 <User size={14} style={{ verticalAlign: "-2px", marginRight: 4 }} />
                 {user.username} <span className="badge badge-role">{user.role}</span>

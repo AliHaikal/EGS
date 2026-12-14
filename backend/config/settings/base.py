@@ -53,6 +53,7 @@ INSTALLED_APPS = [
     "apps.matches",
     "apps.leaderboard",
     "apps.prizes",
+    "apps.streaming",
     "apps.notifications",
 ]
 
@@ -203,3 +204,15 @@ DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "noreply@egs.local")
 YOUTUBE_API_KEY = os.environ.get("YOUTUBE_API_KEY", "")
 TWITCH_CLIENT_ID = os.environ.get("TWITCH_CLIENT_ID", "")
 TWITCH_CLIENT_SECRET = os.environ.get("TWITCH_CLIENT_SECRET", "")
+
+
+# ---- Phase 5: streaming ----
+YOUTUBE_API_KEY = os.environ.get("YOUTUBE_API_KEY", "")
+TWITCH_CLIENT_ID = os.environ.get("TWITCH_CLIENT_ID", "")
+TWITCH_CLIENT_SECRET = os.environ.get("TWITCH_CLIENT_SECRET", "")
+# Lets organizers flip LIVE by hand when no API keys are set (demo / viva mode).
+STREAMING_ALLOW_MOCK = os.environ.get("STREAMING_ALLOW_MOCK", "True").lower() == "true"
+
+CELERY_BEAT_SCHEDULE = {
+    "refresh-live-streams": {"task": "apps.streaming.tasks.refresh_streams", "schedule": 60.0},
+}

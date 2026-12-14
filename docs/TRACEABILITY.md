@@ -84,7 +84,7 @@ Maps every requirement `SRS-01..SRS-120` (and Use Cases `UC-01..UC-26`) to its b
 | SRS-76 | UC-15 | Bracket & Matches | `matches` | Random & ranked seeding, byes auto-advanced; `test_matches.py::TestSeeding` | Done |
 | SRS-77 | UC-15 | Bracket & Matches | `matches` | `components/Bracket.jsx` (winners, losers, grand final, round robin) | Done |
 | SRS-78 | — | Bracket & Matches | `matches` | `PATCH /api/matches/{id}/schedule/`; `OrganizerMatchPanel.jsx` | Done |
-| SRS-79 | — | Bracket & Matches | `matches` | Matched participants are notified through `notifications.notify` — logging stub until Phase 5 | Partial |
+| SRS-79 | — | Bracket & Matches | `matches` | Matched participants notified (stored + live push) | Done |
 | SRS-80 | — | Bracket & Matches | `matches` | Schedule overlap check per team/player (`schedule_match`); `test_matches.py` | Done |
 | SRS-81 | UC-16 | Bracket & Matches | `matches` | `POST /api/matches/{id}/submit-result/` with winner/score validation | Done |
 | SRS-82 | UC-16 | Bracket & Matches | `matches` | Winner (and loser in Double Elim) auto-advance via `next_match`/`loser_next_match` | Done |
@@ -93,23 +93,23 @@ Maps every requirement `SRS-01..SRS-120` (and Use Cases `UC-01..UC-26`) to its b
 | SRS-85 | — | Bracket & Matches | `matches` | `GET /api/matches/` and `/api/matches/{id}/` are public | Done |
 | SRS-86 | — | Bracket & Matches | `matches` | Status `UPCOMING/LIVE/COMPLETED/CANCELLED`; `POST /api/matches/{id}/start/` | Done |
 | SRS-87 | UC-17 | Leaderboard | `leaderboard` | `leaderboard.recalculate_tournament` runs inside `submit_result` | Done |
-| SRS-88 | UC-17 | Leaderboard | `leaderboard` | Standings tab refreshes by polling every 10 s while ONGOING; WebSocket push arrives in Phase 5 | Partial |
+| SRS-88 | UC-17 | Leaderboard | `leaderboard` | Standings update over WebSocket (`ws/tournaments/<id>/`); 10 s polling only if the socket is down | Done |
 | SRS-89 | UC-17 | Leaderboard | `leaderboard` | Player and team boards (`?type=player|team`) | Done |
 | SRS-90 | UC-18 | Leaderboard | `leaderboard` | `GET /api/leaderboard/`; `LeaderboardPage.jsx`, standings tab | Done |
 | SRS-91 | UC-18 | Leaderboard | `leaderboard` | Filters `game`, `tournament`, `period` (7d/30d/all) | Done |
 | SRS-92 | — | Leaderboard | `leaderboard` | Global rank refreshed when a tournament completes (`finalize_tournament`) | Done |
 | SRS-93 | — | Leaderboard | `leaderboard` | `global_rank` + points on `PlayerDashboardPage.jsx` | Done |
-| SRS-94 | UC-19 | Streaming | `streaming` | Planned (Phase 5): `POST /api/streams/` link YouTube/Twitch/Streamlabs | Planned |
-| SRS-95 | UC-19 | Streaming | `streaming` | Planned (Phase 5): Supported platform URL validator | Planned |
-| SRS-96 | UC-19 | Streaming | `streaming` | Planned (Phase 5): Embedded stream player on match/tournament page | Planned |
-| SRS-97 | UC-20 | Streaming | `streaming` | Planned (Phase 5): YouTube Data API v3 live check (+ mock fallback) | Planned |
-| SRS-98 | UC-20 | Streaming | `streaming` | Planned (Phase 5): Twitch Helix API live check (+ mock fallback) | Planned |
-| SRS-99 | UC-20 | Streaming | `streaming` | Planned (Phase 5): `LIVE` badge when active | Planned |
-| SRS-100 | UC-20 | Streaming | `streaming` | Planned (Phase 5): WebSocket live status push (no refresh) | Planned |
-| SRS-101 | UC-21 | Streaming | `streaming` | Planned (Phase 5): Public unauthenticated stream viewing | Planned |
-| SRS-102 | UC-21 | Streaming | `streaming` | Planned (Phase 5): Display platform, streamer, viewer count | Planned |
-| SRS-103 | — | Streaming | `streaming` | Planned (Phase 5): Persist `StreamLink` per match/tournament | Planned |
-| SRS-104 | — | Streaming | `streaming` | Planned (Phase 5): `PATCH/DELETE /api/streams/{id}/` | Planned |
+| SRS-94 | UC-19 | Streaming | `streaming` | `POST /api/streams/`; link form in `StreamsPanel.jsx` | Done |
+| SRS-95 | UC-19 | Streaming | `streaming` | `streaming/urlparse.py` (https only, YouTube/Twitch/Streamlabs, rejects look-alike hosts); `test_streaming.py::TestUrlParser` | Done |
+| SRS-96 | UC-19 | Streaming | `streaming` | YouTube/Twitch iframe players on the Streams tab (Streamlabs links out). Player embeds not viewable in the sandbox, iframe wiring verified | Done |
+| SRS-97 | UC-20 | Streaming | `streaming` | `streaming/providers.py` YouTube Data API v3 (videos + live search). Tested with mocked HTTP only; not run against the real API | Partial |
+| SRS-98 | UC-20 | Streaming | `streaming` | `streaming/providers.py` Twitch Helix (app token + `streams`). Tested with mocked HTTP only; not run against the real API | Partial |
+| SRS-99 | UC-20 | Streaming | `streaming` | `LIVE` badge + viewer count on the Streams tab and a dot on the tab | Done |
+| SRS-100 | UC-20 | Streaming | `streaming` | `ws/tournaments/<id>/` pushes `updated` events; page refetches without reload (browser e2e) | Done |
+| SRS-101 | UC-21 | Streaming | `streaming` | Stream list/detail are public (no login) | Done |
+| SRS-102 | UC-21 | Streaming | `streaming` | Platform, streamer name, viewer count shown | Done |
+| SRS-103 | — | Streaming | `streaming` | `StreamLink` per tournament or match | Done |
+| SRS-104 | — | Streaming | `streaming` | `PATCH/DELETE /api/streams/{id}/` (owner/Admin) | Done |
 | SRS-105 | UC-22 | Prize Pool | `prizes` | `prize_pool` on tournament (Phase 3) + prize tab | Done |
 | SRS-106 | UC-22 | Prize Pool | `prizes` | `PUT /api/tournaments/{id}/prize-rules/`; `PrizeEditor.jsx` | Done |
 | SRS-107 | UC-22 | Prize Pool | `prizes` | Sum must be exactly 100.00, no gaps (`prizes/services.set_rules`) | Done |
@@ -118,11 +118,11 @@ Maps every requirement `SRS-01..SRS-120` (and Use Cases `UC-01..UC-26`) to its b
 | SRS-110 | UC-23 | Prize Pool | `prizes` | `award_prizes` runs on tournament completion | Done |
 | SRS-111 | — | Prize Pool | `prizes` | `GET /api/tournaments/{id}/prizes/` (public) | Done |
 | SRS-112 | — | Prize Pool | `prizes` | Prize list on the player dashboard (`PlayerDetailSerializer.prizes`) | Done |
-| SRS-113 | UC-24 | Notifications | `notifications` | Planned (Phase 5): Trigger notifications on key events | Planned |
-| SRS-114 | UC-24 | Notifications | `notifications` | Planned (Phase 5): `GET /api/notifications/` dashboard center | Planned |
-| SRS-115 | UC-24 | Notifications | `notifications` | Planned (Phase 5): `POST /api/notifications/{id}/read/` | Planned |
-| SRS-116 | UC-25 | Notifications | `notifications` | Planned (Phase 5): Bracket match & schedule alerts | Planned |
-| SRS-117 | UC-25 | Notifications | `notifications` | Planned (Phase 5): Tournament cancelled/rescheduled alerts | Planned |
-| SRS-118 | UC-25 | Notifications | `notifications` | Planned (Phase 5): Stream live alerts | Planned |
-| SRS-119 | UC-26 | Notifications | `notifications` | Planned (Phase 5/6): `DisputeReport` model & Admin dispute/issue/flag alerts | Planned |
-| SRS-120 | UC-26 | Notifications | `notifications` | Planned (Phase 5/6): Admin alerts on new user/tournament | Planned |
+| SRS-113 | UC-24 | Notifications | `notifications` | `notifications.notify()` stores a row for key events (registration, team, bracket, results, cancel, prizes, streams, admin alerts) | Done |
+| SRS-114 | UC-24 | Notifications | `notifications` | `GET /api/notifications/` with `unread_count`; bell + `/notifications` inbox | Done |
+| SRS-115 | UC-24 | Notifications | `notifications` | `POST /api/notifications/{id}/read/` and `read-all/` | Done |
+| SRS-116 | UC-25 | Notifications | `notifications` | "Bracket ready", "Match scheduled", "Result submitted" alerts | Done |
+| SRS-117 | UC-25 | Notifications | `notifications` | Tournament cancelled and rescheduled (date change) alerts | Done |
+| SRS-118 | UC-25 | Notifications | `notifications` | "Stream is live" alert to participants on offline-to-live | Done |
+| SRS-119 | UC-26 | Notifications | `notifications` | `DisputeReport` model, `/api/dispute-reports/`, Admin review queue in the UI | Done |
+| SRS-120 | UC-26 | Notifications | `notifications` | Admin alerts for new users, new tournaments and new reports (`notifications/signals.py`) | Done |

@@ -13,6 +13,7 @@ from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
 from apps.leaderboard import services as leaderboard
+from apps.notifications.realtime import broadcast_tournament
 from apps.notifications.services import notify_many
 from apps.prizes import services as prizes
 from apps.tournaments.models import Tournament, TournamentRegistration
@@ -102,7 +103,9 @@ def generate_bracket(tournament_id, user, force=False, rng=None):
     tournament.status = Tournament.Status.ONGOING
     tournament.save(update_fields=["status"])
     leaderboard.recalculate_tournament(tournament)
-    notify_many(_users_of(*regs), "MATCH", "Bracket ready", f"The bracket for {tournament.name} has been generated.")
+    notify_many(_users_of(*regs), "MATCH", "Bracket ready", f"The bracket for {tournament.name} has been generated.",
+                {"tournament_id": tournament.pk})
+    broadcast_tournament(tournament.pk, ["tournament", "bracket", "standings", "prizes"])
     return tournament
 
 
@@ -181,7 +184,9 @@ def schedule_match(match, user, scheduled_at, duration_minutes=None):
     match.scheduled_at, match.duration_minutes = scheduled_at, minutes
     match.save(update_fields=["scheduled_at", "duration_minutes"])
     notify_many(_users_of(match.participant_a, match.participant_b), "MATCH", "Match scheduled",
-                f"Your {match.tournament.name} match is scheduled for {scheduled_at:%d %b %Y %H:%M}.")
+                f"Your {match.tournament.name} match is scheduled for {scheduled_at:%d %b %Y %H:%M}.",
+                {"tournament_id": match.tournament_id, "match_id": match.pk})
+    broadcast_tournament(match.tournament_id, ["bracket"])
     return match
 
 
@@ -191,6 +196,7 @@ def start_match(match, user):
         raise ValidationError({"detail": "Only an upcoming match with both participants can go live."})
     match.status = Match.Status.LIVE
     match.save(update_fields=["status"])
+    broadcast_tournament(match.tournament_id, ["bracket"])
     return match
 
 
@@ -233,10 +239,12 @@ def submit_result(match_id, user, winner_id, score_a=None, score_b=None):
     _advance(match, winner, loser)
     leaderboard.recalculate_tournament(tournament)
     notify_many(_users_of(winner, loser), "MATCH", "Result submitted",
-                f"A result was recorded in {tournament.name}.")
+                f"A result was recorded in {tournament.name}.",
+                {"tournament_id": tournament.pk, "match_id": match.pk})
 
     if not tournament.matches.filter(status__in=[Match.Status.UPCOMING, Match.Status.LIVE]).exists():
         _complete_tournament(tournament)
+    broadcast_tournament(tournament.pk, ["tournament", "bracket", "standings", "prizes"])
     return match
 
 

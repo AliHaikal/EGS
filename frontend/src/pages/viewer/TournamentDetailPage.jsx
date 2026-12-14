@@ -1,12 +1,14 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { extractApiErrors } from "../../api/authApi";
-import { fmtDate, fmtMoney, formatLabel, leaderboardApi, matchesApi, prizesApi, teamsApi, tournamentsApi } from "../../api/coreApi";
+import { fmtDate, fmtMoney, formatLabel, leaderboardApi, matchesApi, prizesApi, streamsApi, teamsApi, tournamentsApi } from "../../api/coreApi";
 import ConfirmModal from "../../components/ConfirmModal";
 import Bracket from "../../components/Bracket";
 import OrganizerMatchPanel from "../../components/OrganizerMatchPanel";
 import PrizeEditor from "../../components/PrizeEditor";
 import StandingsTable from "../../components/StandingsTable";
+import StreamsPanel from "../../components/StreamsPanel";
+import useSocket from "../../hooks/useSocket";
 import StatusBadge from "../../components/StatusBadge";
 import { useAuth } from "../../context/AuthContext";
 
@@ -25,6 +27,7 @@ export default function TournamentDetailPage() {
   const [bracket, setBracket] = useState(null);
   const [standings, setStandings] = useState(null);
   const [prizes, setPrizes] = useState(null);
+  const [streams, setStreams] = useState([]);
   const [picked, setPicked] = useState(null);
   const [confirmForce, setConfirmForce] = useState(false);
 
@@ -50,12 +53,13 @@ export default function TournamentDetailPage() {
   const ptype = t?.participant_type === "TEAM" ? "team" : "player";
   const loadExtras = useCallback(async () => {
     try {
-      const [b, st, pz] = await Promise.all([
+      const [b, st, pz, sm] = await Promise.all([
         matchesApi.bracket(id),
         leaderboardApi.get({ tournament: id, type: ptype }),
         prizesApi.get(id),
+        streamsApi.list({ tournament: id, page_size: 50 }),
       ]);
-      setBracket(b); setStandings(st); setPrizes(pz);
+      setBracket(b); setStandings(st); setPrizes(pz); setStreams(sm.results || []);
       setPicked((cur) => {
         if (!cur) return cur;
         const all = [...b.winners, ...b.losers, ...b.grand_final, ...b.round_robin].flatMap((r) => r.matches);
@@ -65,12 +69,20 @@ export default function TournamentDetailPage() {
   }, [id, ptype]);
 
   const status = t?.status;
+  // Live updates over WebSocket (SRS-88, SRS-100); polling is only a fallback while it is down.
+  const live = useSocket(`/tournaments/${id}/`, {
+    onMessage: (msg) => {
+      if (msg.type !== "updated") return;
+      if (msg.scope.includes("tournament")) load();
+      loadExtras();
+    },
+  });
   useEffect(() => {
     loadExtras();
-    if (status !== "ONGOING") return undefined;
-    const timer = setInterval(() => { loadExtras(); }, 10000); // live-ish updates until WebSockets (Phase 5)
+    if (live || !["UPCOMING", "ONGOING"].includes(status)) return undefined;
+    const timer = setInterval(() => { loadExtras(); }, 10000);
     return () => clearInterval(timer);
-  }, [loadExtras, status]);
+  }, [loadExtras, status, live]);
 
   const generate = async (force) => {
     setConfirmForce(false);
@@ -134,8 +146,8 @@ export default function TournamentDetailPage() {
       {banner.success && <div className="alert alert-success">{banner.success}</div>}
 
       <div className="tabs" role="tablist">
-        {[["overview", "Overview"], ["bracket", "Bracket"], ["standings", "Standings"], ["prizes", "Prizes"]].map(([k, l]) => (
-          <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? "tab active" : "tab"} onClick={() => setTab(k)}>{l}</button>
+        {[["overview", "Overview"], ["bracket", "Bracket"], ["standings", "Standings"], ["prizes", "Prizes"], ["streams", "Streams"]].map(([k, l]) => (
+          <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? "tab active" : "tab"} onClick={() => setTab(k)}>{l}{k === "streams" && streams.some((x) => x.is_live) ? <span className="tab-live"> ●</span> : null}</button>
         ))}
       </div>
 
@@ -158,10 +170,16 @@ export default function TournamentDetailPage() {
 
       {tab === "standings" && (
         <div className="card">
-          <h3 style={{ marginTop: 0 }}>Standings {t.status === "ONGOING" && <span className="muted small">· refreshes every 10 s</span>}</h3>
+          <h3 style={{ marginTop: 0 }}>Standings {t.status === "ONGOING" && <span className={live ? "live-pill" : "muted small"}>{live ? "● updating live" : "· refreshes every 10 s"}</span>}</h3>
           {standings ? <StandingsTable rows={standings.results} pending={standings.pending} />
             : <p className="muted" style={{ margin: 0 }}>Loading…</p>}
         </div>
+      )}
+
+      {tab === "streams" && (
+        <StreamsPanel tournamentId={id} streams={streams}
+          matches={[...(bracket?.winners || []), ...(bracket?.losers || []), ...(bracket?.grand_final || []), ...(bracket?.round_robin || [])].flatMap((r) => r.matches).filter((m) => !m.is_bye)}
+          canManage={Boolean(isOwner) && ["UPCOMING", "ONGOING"].includes(t.status)} onChanged={loadExtras} />
       )}
 
       {tab === "prizes" && (

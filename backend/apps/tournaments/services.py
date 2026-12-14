@@ -3,6 +3,7 @@ from django.db import IntegrityError, transaction
 from django.utils import timezone
 from rest_framework.exceptions import PermissionDenied, ValidationError
 
+from apps.notifications.realtime import broadcast_tournament
 from apps.notifications.services import notify, notify_many
 from apps.players.models import PlayerProfile
 from apps.teams.models import Team
@@ -42,8 +43,22 @@ def cancel_tournament(tournament: Tournament, user, confirmed: bool) -> Tourname
     notify_many(
         participant_users(tournament), "TOURNAMENT", "Tournament cancelled",
         f"{tournament.name} has been cancelled by the organizer.",
+        {"tournament_id": tournament.pk},
     )
+    broadcast_tournament(tournament.pk, ["tournament", "bracket", "standings"])
     return tournament
+
+
+def notify_rescheduled(tournament: Tournament, old_start, old_deadline) -> None:
+    """Tell participants when the dates change (SRS-117)."""
+    if tournament.start_date == old_start and tournament.registration_deadline == old_deadline:
+        return
+    notify_many(
+        participant_users(tournament), "TOURNAMENT", "Tournament rescheduled",
+        f"{tournament.name} now starts {tournament.start_date:%d %b %Y %H:%M}.",
+        {"tournament_id": tournament.pk},
+    )
+    broadcast_tournament(tournament.pk, ["tournament"])
 
 
 def _check_open(tournament: Tournament) -> None:
