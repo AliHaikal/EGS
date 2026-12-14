@@ -50,10 +50,10 @@ class PlayerProfileSerializer(serializers.ModelSerializer):
         return data
 
     def get_teams(self, obj):
-        return [
-            {"id": m.team_id, "name": m.team.name, "game": m.team.game, "role": m.member_role}
-            for m in obj.team_memberships.select_related("team").filter(team__status="ACTIVE")
-        ]
+        memberships = getattr(obj, "active_memberships", None)  # prefetched on list views
+        if memberships is None:
+            memberships = obj.team_memberships.select_related("team").filter(team__status="ACTIVE")
+        return [{"id": m.team_id, "name": m.team.name, "game": m.team.game, "role": m.member_role} for m in memberships]
 
     def get_win_rate(self, obj):
         played = obj.total_wins + obj.total_losses

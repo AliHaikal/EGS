@@ -60,13 +60,13 @@ Maps every requirement `SRS-01..SRS-120` (and Use Cases `UC-01..UC-26`) to its b
 | SRS-52 | UC-12 | Player Profile | `players` | `POST /api/players/` / register as Player — `apps/players/*`, `PlayerDashboardPage.jsx`, `test_players.py` | Done |
 | SRS-53 | UC-12 | Player Profile | `players` | Auto unique `player_code` — `apps/players/*`, `PlayerDashboardPage.jsx`, `test_players.py` | Done |
 | SRS-54 | UC-12 | Player Profile | `players` | Validation + unique username check — `apps/players/*`, `PlayerDashboardPage.jsx`, `test_players.py` | Done |
-| SRS-55 | UC-12 | Player Profile | `players` | Accessible to Admins & Organizers — Admin/Organizer register players via `POST /api/players/` (API + tests); no dedicated UI form yet. `apps/players/*`, `PlayerDashboardPage.jsx`, `test_players.py` | Partial |
+| SRS-55 | UC-12 | Player Profile | `players` | `GET/POST /api/players/` (Admin/Organizer); `PlayersManager.jsx` table with search and filters (game, status) and the register form (Admin dashboard tab + `/players`); `test_players.py` | Done |
 | SRS-56 | — | Player Profile | `players` | `GET /api/players/{id}/` profile, win/loss stats and `match_history`. `apps/players/*`, `test_prizes.py::test_winner_sees_prize_and_history_on_profile` | Done |
 | SRS-57 | — | Player Profile | `players` | `GET /api/players/me/` — `apps/players/*`, `PlayerDashboardPage.jsx`, `test_players.py` | Done |
 | SRS-58 | — | Player Profile | `players` | `PATCH /api/players/me/` — `apps/players/*`, `PlayerDashboardPage.jsx`, `test_players.py` | Done |
 | SRS-59 | — | Player Profile | `players` | Validation + confirmation — `apps/players/*`, `PlayerDashboardPage.jsx`, `test_players.py` | Done |
-| SRS-60 | — | Player Profile | `players` | `GET /api/players/` (Admin/Organizer) — `GET /api/players/` for Admin/Organizer (API + tests); no dedicated UI table yet. `apps/players/*`, `PlayerDashboardPage.jsx`, `test_players.py` | Partial |
-| SRS-61 | — | Player Profile | `players` | Filters `game, team, status, rank` — Filters `game, team, status, rank` + search (API + tests); no dedicated UI yet. `apps/players/*`, `PlayerDashboardPage.jsx`, `test_players.py` | Partial |
+| SRS-60 | — | Player Profile | `players` | `GET/POST /api/players/` (Admin/Organizer); `PlayersManager.jsx` table with search and filters (game, status) and the register form (Admin dashboard tab + `/players`); `test_players.py` | Done |
+| SRS-61 | — | Player Profile | `players` | `GET/POST /api/players/` (Admin/Organizer); `PlayersManager.jsx` table with search and filters (game, status) and the register form (Admin dashboard tab + `/players`); `test_players.py` | Done |
 | SRS-62 | UC-13 | Team Management | `teams` | `POST /api/teams/` — `apps/teams/{services,views}.py`, `TeamsPage/TeamDetailPage.jsx`, `test_teams.py` | Done |
 | SRS-63 | UC-13 | Team Management | `teams` | Unique team name per game — `apps/teams/{services,views}.py`, `TeamsPage/TeamDetailPage.jsx`, `test_teams.py` | Done |
 | SRS-64 | UC-13 | Team Management | `teams` | Creator assigned `CAPTAIN` — `apps/teams/{services,views}.py`, `TeamsPage/TeamDetailPage.jsx`, `test_teams.py` | Done |

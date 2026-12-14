@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { extractApiErrors } from "../api/authApi";
 import { streamsApi } from "../api/coreApi";
+import HelpTooltip from "./HelpTooltip";
 
 function Player({ s }) {
   const e = s.embed;
@@ -58,7 +59,7 @@ export default function StreamsPanel({ tournamentId, streams, matches, canManage
       </div>
       {canManage && (
         <form className="card form-stack" onSubmit={add}>
-          <h3 style={{ margin: 0 }}>Link a stream</h3>
+          <h3 style={{ margin: 0 }}>Link a stream <HelpTooltip text="Paste a YouTube watch/live/channel link, a Twitch channel link or a Streamlabs link (https only). Pick a match to attach it to one game." /></h3>
           <div className="form-group"><label className="form-label">YouTube, Twitch or Streamlabs link</label>
             <input className="input" required placeholder="https://www.twitch.tv/yourchannel" value={form.url} onChange={(e) => setForm({ ...form, url: e.target.value })} /></div>
           <div className="row-gap">

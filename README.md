@@ -79,7 +79,8 @@ docker compose up --build
 | 3 Core | Players, teams, tournaments (SRS-36..73) | Done |
 | 4 Competition | Brackets, matches, leaderboard, prizes (SRS-74..93, 105..112) | Done |
 | 5 Live | WebSockets, streaming, notifications (SRS-94..104, 113..120) | Done (YouTube/Twitch API checks need keys; tested with mocked HTTP) |
-| 6-7 | Admin polish, onboarding, final tests | Planned |
+| 6 Polish | Admin dashboard, players table, help tooltips, onboarding tour, user manual (`docs/USER_MANUAL.md`), query-budget and load checks | Done |
+| 7 Transition | Final test pass, deployment guide, demo data | Planned |
 
-Run the backend tests with `cd backend && pytest` (about 250 tests at the end of Phase 5).
+Run the backend tests with `cd backend && pytest` (about 260 tests at the end of Phase 6; tests also run on PostgreSQL with `USE_SQLITE=False`).
 See `docs/TRACEABILITY.md` for the SRS-to-code map.

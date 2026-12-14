@@ -2,6 +2,7 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
 from django.http import JsonResponse
+from apps.accounts.stats import AdminStatsView
 from django.urls import include, path
 
 
@@ -13,6 +14,7 @@ def health_check(request):
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/health/", health_check, name="health-check"),
+    path("api/admin/stats/", AdminStatsView.as_view(), name="admin-stats"),
     path("api/", include("apps.accounts.urls")),
     path("api/", include("apps.players.urls")),
     path("api/", include("apps.teams.urls")),

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { extractApiErrors } from "../api/authApi";
 import { fmtMoney, prizesApi } from "../api/coreApi";
+import HelpTooltip from "./HelpTooltip";
 
 /** Prize distribution editor with live 100% check (SRS-106, SRS-107). */
 export default function PrizeEditor({ tournamentId, rules, pool, onSaved }) {
@@ -31,7 +32,7 @@ export default function PrizeEditor({ tournamentId, rules, pool, onSaved }) {
 
   return (
     <div className="form-stack" data-testid="prize-editor">
-      <h4 style={{ margin: 0 }}>Edit distribution</h4>
+      <h4 style={{ margin: 0 }}>Edit distribution <HelpTooltip text="Percentages must add up to exactly 100%. Any leftover cents from rounding go to 1st place. Locked once the tournament finishes." /></h4>
       {msg.error && <div className="alert alert-error">{msg.error}</div>}
       {msg.success && <div className="alert alert-success">{msg.success}</div>}
       {rows.map((v, i) => (

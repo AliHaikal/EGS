@@ -30,6 +30,7 @@ export default function Navbar() {
           <NavLink to="/tournaments" className="nav-link">Tournaments</NavLink>
           <NavLink to="/teams" className="nav-link">Teams</NavLink>
           <NavLink to="/leaderboard" className="nav-link">Leaderboard</NavLink>
+          <NavLink to="/help" className="nav-link">Help</NavLink>
 
           {isAuthenticated ? (
             <>
@@ -39,6 +40,7 @@ export default function Navbar() {
                   Dashboard
                 </NavLink>
               )}
+              {["ORGANIZER", "ADMIN"].includes(user.role) && <NavLink to="/players" className="nav-link">Players</NavLink>}
               <NotificationBell />
               <span className="nav-link muted">
                 <User size={14} style={{ verticalAlign: "-2px", marginRight: 4 }} />

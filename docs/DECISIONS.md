@@ -127,3 +127,13 @@ This document records conflicts between the Project Proposal (`EGS_FYP_Proposal.
 40. **Player privacy:** a player's email and contact details are only returned to the player, Organizers and Admins; other signed-in users get the public profile only.
 41. **Missing objects return 404, not 500:** generating a bracket, registering or submitting a result for an id that does not exist now returns 404. `test_access_matrix.py` calls every API route with every role and method (with and without real objects) and fails on any 5xx or unexpected anonymous access.
 42. **More rate limits:** registration (30/hour) and report submission (20/hour), in addition to login and password reset.
+
+---
+
+## 7. Phase 6 Choices (Polish)
+
+43. **Admin overview:** one `GET /api/admin/stats/` call (aggregates only, 25-query cap in tests) powers the overview cards and charts; the page refreshes every 30 s. Charts are plain CSS bars (no chart library).
+44. **Help (SRS 3.6):** tooltips are keyboard- and tap-friendly buttons, not hover-only. A role-based welcome tour opens on the first sign-in (remembered per user in the browser) and can be replayed from Help. Guides and FAQ live in `helpContent.js`; the full manual is `docs/USER_MANUAL.md`.
+45. **Query budgets:** `test_performance.py` caps queries on the busiest read endpoints. It found and fixed an N+1 (one team query per player) on the player list.
+46. **Load test result (one process):** with 3,000 players, 150 tournaments and a 32-entry bracket on PostgreSQL, a single `daphne` process served about 76 requests/s; p95 was 157 ms at 10 concurrent clients and 1.6 s at 100 (target 2-3 s). Reaching 10,000 concurrent users is a deployment matter (several workers behind a proxy, Redis, connection pooling); it was not tested.
+

@@ -82,3 +82,7 @@ export const streamsApi = {
   toggleLive: (id, payload = {}) => apiClient.post(`/streams/${id}/toggle-mock-live/`, payload).then(data),
   refresh: (id) => apiClient.post(`/streams/${id}/refresh/`).then(data),
 };
+
+export const adminApi = {
+  stats: () => apiClient.get("/admin/stats/").then(data),
+};

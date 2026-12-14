@@ -346,3 +346,31 @@ def test_register_is_rate_limited():
     api = APIClient()
     codes = [api.post("/api/auth/register/", {}, format="json").status_code for _ in range(31)]
     assert codes[-1] == 429 and 429 not in codes[:30]
+
+
+@pytest.mark.django_db
+class TestAdminStats:
+    def test_only_admin(self, make_user, client_for):
+        from rest_framework.test import APIClient
+        assert APIClient().get("/api/admin/stats/").status_code == 401
+        for role in ("PLAYER", "ORGANIZER", "VIEWER"):
+            assert client_for(make_user(role.lower(), role=role)).get("/api/admin/stats/").status_code == 403
+
+    def test_numbers(self, make_user, make_tournament, add_players, client_for):
+        admin = make_user("boss", role="ADMIN")
+        org = make_user("org", role="ORGANIZER")
+        t = make_tournament(org)
+        add_players(t, 3)
+        data = client_for(admin).get("/api/admin/stats/").data
+        assert data["users"]["total"] == 5 and data["users"]["by_role"]["ADMIN"] == 1
+        assert data["users"]["by_role"]["PLAYER"] == 3 and data["players"] == 3
+        assert data["tournaments"]["total"] == 1 and data["tournaments"]["by_status"]["UPCOMING"] == 1
+        assert data["tournaments"]["registrations"] == 3 and float(data["tournaments"]["prize_pool_total"]) == 10000
+        assert len(data["signups_14d"]) == 14 and sum(d["count"] for d in data["signups_14d"]) == 5
+        assert data["reports_open"] == 0 and len(data["recent_users"]) == 5
+
+    def test_query_count_is_small(self, make_user, client_for, django_assert_max_num_queries):
+        admin = make_user("boss", role="ADMIN")
+        api = client_for(admin)
+        with django_assert_max_num_queries(25):
+            assert api.get("/api/admin/stats/").status_code == 200

@@ -7,6 +7,7 @@ import Bracket from "../../components/Bracket";
 import OrganizerMatchPanel from "../../components/OrganizerMatchPanel";
 import PrizeEditor from "../../components/PrizeEditor";
 import StandingsTable from "../../components/StandingsTable";
+import HelpTooltip from "../../components/HelpTooltip";
 import StreamsPanel from "../../components/StreamsPanel";
 import useSocket from "../../hooks/useSocket";
 import StatusBadge from "../../components/StatusBadge";
@@ -155,7 +156,7 @@ export default function TournamentDetailPage() {
         <div className="form-stack" style={{ gap: 14 }}>
           {isOwner && isUpcoming && !bracket?.generated && (
             <div className="card row-gap" style={{ justifyContent: "space-between" }}>
-              <span className="muted">Seed the registered entries and create the matches.</span>
+              <span className="muted">Seed the registered entries and create the matches. <HelpTooltip text="Closes registration. Single and Double Elimination add byes automatically when the entries are not a power of two." /></span>
               <button className="btn btn-primary" onClick={() => generate(false)}>Generate bracket</button>
             </div>
           )}

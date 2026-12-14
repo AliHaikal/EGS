@@ -5,10 +5,13 @@ import Navbar from "./components/Navbar";
 import { AuthProvider } from "./context/AuthContext";
 import AdminDashboardPage from "./pages/admin/AdminDashboardPage";
 import OrganizerDashboardPage from "./pages/organizer/OrganizerDashboardPage";
+import PlayersPage from "./pages/organizer/PlayersPage";
 import PlayerDashboardPage from "./pages/player/PlayerDashboardPage";
 import TournamentFormPage from "./pages/organizer/TournamentFormPage";
 import ForgotPasswordPage from "./pages/viewer/ForgotPasswordPage";
 import HomePage from "./pages/viewer/HomePage";
+import HelpPage from "./pages/viewer/HelpPage";
+import OnboardingTour from "./components/OnboardingTour";
 import LeaderboardPage from "./pages/viewer/LeaderboardPage";
 import NotificationsPage from "./pages/viewer/NotificationsPage";
 import LoginPage from "./pages/viewer/LoginPage";
@@ -23,6 +26,7 @@ export default function App() {
     <AuthProvider>
       <div className="app-shell">
         <Navbar />
+        <OnboardingTour />
         <main className="main-container">
           <Routes>
             <Route path="/" element={<HomePage />} />
@@ -33,6 +37,7 @@ export default function App() {
             {/* Public read-only pages: viewers do not need to log in (UC-21) */}
             <Route path="/tournaments" element={<TournamentsPage />} />
             <Route path="/tournaments/:id" element={<TournamentDetailPage />} />
+            <Route path="/help" element={<HelpPage />} />
             <Route path="/leaderboard" element={<LeaderboardPage />} />
             <Route path="/teams" element={<TeamsPage />} />
             <Route path="/teams/:id" element={<TeamDetailPage />} />
@@ -54,6 +59,7 @@ export default function App() {
               }
             />
 
+            <Route path="/players" element={<ProtectedRoute allowedRoles={["ORGANIZER", "ADMIN"]}><PlayersPage /></ProtectedRoute>} />
             <Route path="/notifications" element={<ProtectedRoute><NotificationsPage /></ProtectedRoute>} />
 
             <Route

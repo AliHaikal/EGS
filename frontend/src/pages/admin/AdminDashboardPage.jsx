@@ -1,13 +1,15 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { extractApiErrors, usersApi } from "../../api/authApi";
 import ChangePasswordCard from "../../components/ChangePasswordCard";
+import AdminOverview from "../../components/AdminOverview";
+import PlayersManager from "../../components/PlayersManager";
 import { useAuth } from "../../context/AuthContext";
 
 /**
  * Admin Dashboard: user management (add, search, filter, paginate, update, block) + password settings.
  * References: SRS-01..SRS-19, UC-01..UC-05.
  */
-export default function AdminDashboardPage() {
+function UserManagement() {
   const { user: currentUser } = useAuth();
   const [users, setUsers] = useState([]);
   const [count, setCount] = useState(0);
@@ -424,6 +426,25 @@ export default function AdminDashboardPage() {
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+
+/** Admin home: overview, user management, players, reports (SRS-01..SRS-35, SRS-52..SRS-61). */
+export default function AdminDashboardPage() {
+  const [tab, setTab] = useState("overview");
+  return (
+    <div className="form-stack" style={{ gap: 16 }}>
+      <h1 className="page-title" style={{ margin: 0 }}>Admin dashboard</h1>
+      <div className="tabs" role="tablist">
+        {[["overview", "Overview"], ["users", "Users"], ["players", "Players"]].map(([k, l]) => (
+          <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? "tab active" : "tab"} onClick={() => setTab(k)}>{l}</button>))}
+        <a className="tab" href="/notifications">Reports</a>
+      </div>
+      {tab === "overview" && <AdminOverview />}
+      {tab === "users" && <UserManagement />}
+      {tab === "players" && <PlayersManager />}
     </div>
   );
 }

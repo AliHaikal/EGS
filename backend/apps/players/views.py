@@ -1,3 +1,4 @@
+from django.db.models import Prefetch
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import filters, mixins, status, viewsets
 from rest_framework.decorators import action
@@ -6,6 +7,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
 from apps.accounts.permissions import IsAdminOrOrganizer
+from apps.teams.models import TeamMembership
 
 from .filters import PlayerFilter
 from .models import PlayerProfile
@@ -25,7 +27,9 @@ class PlayerViewSet(
     References: SRS-52..SRS-61, UC-12.
     """
 
-    queryset = PlayerProfile.objects.select_related("user").all()
+    queryset = PlayerProfile.objects.select_related("user").prefetch_related(
+        Prefetch("team_memberships", queryset=TeamMembership.objects.select_related("team").filter(team__status="ACTIVE"),
+                 to_attr="active_memberships"))
     serializer_class = PlayerProfileSerializer
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
     filterset_class = PlayerFilter

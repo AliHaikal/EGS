@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { extractApiErrors } from "../api/authApi";
 import { matchesApi } from "../api/coreApi";
+import HelpTooltip from "./HelpTooltip";
 
 const toLocalInput = (iso) => {
   if (!iso) return "";
@@ -64,7 +65,7 @@ export default function OrganizerMatchPanel({ match, onDone, onClose }) {
             )}
           </div>
           <div className="form-group">
-            <label className="form-label">Result</label>
+            <label className="form-label">Result <HelpTooltip text="Choose the winner. Scores are optional but must be given for both sides and cannot be a draw. A result cannot be changed afterwards." /></label>
             <div className="row-gap">
               <select className="select" style={{ maxWidth: 220 }} value={winner} onChange={(e) => setWinner(e.target.value)} aria-label="Winner">
                 <option value="">Select winner…</option>
