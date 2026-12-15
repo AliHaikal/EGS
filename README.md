@@ -20,21 +20,27 @@ A web platform to digitalize esports tournaments for the Pakistani gaming commun
 │   │   ├── prizes/      # Prize rules & auto distribution (SRS-105..112)
 │   │   └── notifications/# WebSocket notifications, retries & DisputeReports (SRS-113..120)
 │   ├── manage.py
-│   ├── requirements.txt
-│   └── Dockerfile
+│   ├── requirements.txt / requirements-prod.txt
+│   └── Dockerfile / Dockerfile.prod
 ├── frontend/
 │   ├── src/
 │   ├── package.json
-│   └── Dockerfile
+│   └── Dockerfile / Dockerfile.prod / Caddyfile
 ├── docs/
 │   ├── EGS_FYP_Proposal.docx
 │   ├── EGS_SRS and Use Case (1).docx
 │   ├── DECISIONS.md
 │   ├── ER.md
 │   ├── API.md
-│   └── TRACEABILITY.md
-├── docker-compose.yml
-└── .env.example
+│   ├── TRACEABILITY.md
+│   ├── USER_MANUAL.md
+│   ├── DEPLOYMENT.md
+│   └── DEMO_SCRIPT.md
+├── scripts/             # backup.sh, restore.sh
+├── docker-compose.yml   # development
+├── docker-compose.prod.yml  # production (HTTPS, several workers)
+├── .env.example
+└── .env.prod.example
 ```
 
 ## Quick Start
@@ -70,6 +76,18 @@ Copy-Item .env.example .env
 docker compose up --build
 ```
 
+### Demo data (viva / presentations)
+
+```powershell
+cd backend
+python manage.py seed_demo --reset     # 28 accounts, 6 teams, 6 tournaments in every state
+```
+All demo accounts use the password `Demo@12345` (`demo_admin`, `demo_organizer`, `demo_p01`, `demo_viewer`, ...). See `docs/DEMO_SCRIPT.md`. The command refuses to run when `DEBUG=False`.
+
+### Production
+
+See `docs/DEPLOYMENT.md` (`docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build`, HTTPS, workers, backups).
+
 ## Build Status
 
 | Phase | Scope | Status |
@@ -80,7 +98,7 @@ docker compose up --build
 | 4 Competition | Brackets, matches, leaderboard, prizes (SRS-74..93, 105..112) | Done |
 | 5 Live | WebSockets, streaming, notifications (SRS-94..104, 113..120) | Done (YouTube/Twitch API checks need keys; tested with mocked HTTP) |
 | 6 Polish | Admin dashboard, players table, help tooltips, onboarding tour, user manual (`docs/USER_MANUAL.md`), query-budget and load checks | Done |
-| 7 Transition | Final test pass, deployment guide, demo data | Planned |
+| 7 Transition | Demo data command, production deployment (`docs/DEPLOYMENT.md`), backups, viva script, final test pass | Done |
 
-Run the backend tests with `cd backend && pytest` (about 260 tests at the end of Phase 6; tests also run on PostgreSQL with `USE_SQLITE=False`).
+Run the backend tests with `cd backend && pytest` (262 tests at the end of Phase 7; tests also run on PostgreSQL with `USE_SQLITE=False`).
 See `docs/TRACEABILITY.md` for the SRS-to-code map.

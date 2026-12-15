@@ -27,3 +27,7 @@ Thumbs.db
 .vscode/
 .idea/
 *.log
+
+# Production
+.env.prod
+backups/

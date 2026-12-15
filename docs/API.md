@@ -2,6 +2,9 @@
 
 Base URL: `/api/` (REST JSON) and `/ws/` (WebSockets via Django Channels).
 
+## 0. Health
+- `GET /api/health/` — Public liveness probe (used by Docker health checks; exempt from the HTTPS redirect)
+
 ## 1. Auth & User Management (`accounts`)
 - `POST /api/auth/register/` — Public registration (`PLAYER`, `ORGANIZER`, `VIEWER`)
 - `POST /api/auth/login/` — Login with `username` or `email` + password -> JWT `access`, `refresh`, `user`, `redirect_to` (`SRS-20..24`)

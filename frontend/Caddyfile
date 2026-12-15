@@ -1,0 +1,29 @@
+# {$DOMAIN} = public host name (e.g. egs.example.com) -> Caddy obtains a Let's Encrypt certificate by itself.
+# For a local trial use DOMAIN=localhost (Caddy uses its own local certificate).
+{$DOMAIN:localhost} {
+	encode gzip zstd
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+
+	# API, WebSockets and Django admin go to the ASGI workers (Caddy upgrades WebSockets automatically)
+	@backend path /api/* /ws/* /admin/*
+	reverse_proxy @backend backend:8000
+
+	# Django static files (admin CSS, DRF browsable API) from the shared volume
+	handle_path /static/* {
+		root * /srv/static
+		file_server
+	}
+
+	# React single-page app
+	handle {
+		root * /srv/app
+		try_files {path} /index.html
+		file_server
+	}
+}

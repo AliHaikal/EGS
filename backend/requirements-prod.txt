@@ -1,0 +1,4 @@
+-r requirements.txt
+gunicorn>=22.0,<24
+uvicorn[standard]>=0.30,<0.35
+uvicorn-worker>=0.2,<0.4

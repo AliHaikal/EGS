@@ -1,0 +1,21 @@
+FROM python:3.11-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    DJANGO_SETTINGS_MODULE=config.settings.prod
+
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends build-essential libpq-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY requirements.txt requirements-prod.txt /app/
+RUN pip install --no-cache-dir -r requirements-prod.txt
+
+COPY . /app/
+RUN useradd --create-home --uid 1000 egs && mkdir -p /app/staticfiles && chown -R egs /app/staticfiles
+USER egs
+
+EXPOSE 8000
+# Several ASGI worker processes: HTTP and WebSockets are both served by gunicorn + uvicorn workers.
+CMD ["sh", "-c", "gunicorn config.asgi:application -k uvicorn_worker.UvicornWorker -w ${WEB_CONCURRENCY:-4} -b 0.0.0.0:8000 --timeout 60 --graceful-timeout 30 --access-logfile -"]

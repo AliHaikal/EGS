@@ -1,0 +1,14 @@
+# Stage 1: build the React app (same-origin API, so one image works on any domain)
+FROM node:20-alpine AS build
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY . .
+ARG VITE_API_BASE_URL=/api
+ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
+RUN npm run build
+
+# Stage 2: Caddy serves the build, proxies /api /ws /admin and gets HTTPS certificates automatically
+FROM caddy:2-alpine
+COPY --from=build /app/dist /srv/app
+COPY Caddyfile /etc/caddy/Caddyfile

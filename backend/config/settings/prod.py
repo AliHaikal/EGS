@@ -17,3 +17,9 @@ SECURE_HSTS_SECONDS = 31536000
 SECURE_HSTS_INCLUDE_SUBDOMAINS = True
 SECURE_HSTS_PRELOAD = True
 SECURE_CONTENT_TYPE_NOSNIFF = True
+
+# Plain-HTTP probes from inside the Docker network (health checks) must not be redirected.
+SECURE_REDIRECT_EXEMPT = [r"^api/health/$"]
+
+# Admin / form POSTs over HTTPS need the public origin, e.g. https://egs.example.com
+CSRF_TRUSTED_ORIGINS = [o.strip() for o in os.environ.get("CSRF_TRUSTED_ORIGINS", "").split(",") if o.strip()]  # noqa: F405

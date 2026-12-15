@@ -2,7 +2,15 @@ import { useEffect, useRef, useState } from "react";
 import { getStoredTokens } from "../api/client";
 
 const apiBase = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000/api";
-const WS_BASE = (import.meta.env.VITE_WS_BASE_URL || apiBase.replace(/^http/, "ws").replace(/\/api\/?$/, "/ws")).replace(/\/$/, "");
+
+// Works with absolute ("https://host/api") and same-origin ("/api") API URLs.
+function socketBase() {
+  const explicit = import.meta.env.VITE_WS_BASE_URL;
+  if (explicit && /^wss?:\/\//.test(explicit)) return explicit.replace(/\/$/, "");
+  const abs = /^https?:\/\//.test(apiBase) ? apiBase : `${window.location.origin}${apiBase.startsWith("/") ? "" : "/"}${apiBase}`;
+  return abs.replace(/^http/, "ws").replace(/\/api\/?$/, "/ws").replace(/\/$/, "");
+}
+const WS_BASE = socketBase();
 
 /**
  * Keeps a WebSocket open (reconnects with back-off).
