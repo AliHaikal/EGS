@@ -36,7 +36,8 @@ A web platform to digitalize esports tournaments for the Pakistani gaming commun
 │   ├── USER_MANUAL.md
 │   ├── DEPLOYMENT.md
 │   ├── DEMO_SCRIPT.md
-│   └── LOAD_TEST.md
+│   ├── LOAD_TEST.md
+│   └── VIVA_PREP.md
 ├── scripts/             # backup.sh, restore.sh, loadtest.py
 ├── docker-compose.yml   # development
 ├── docker-compose.prod.yml  # production (HTTPS, several workers)
@@ -101,6 +102,7 @@ See `docs/DEPLOYMENT.md` (`docker compose -f docker-compose.prod.yml --env-file 
 | 6 Polish | Admin dashboard, players table, help tooltips, onboarding tour, user manual (`docs/USER_MANUAL.md`), query-budget and load checks | Done |
 | 7 Transition | Demo data command, production deployment (`docs/DEPLOYMENT.md`), backups, viva script, final test pass | Done |
 | 8 Hardening | Load test (`docs/LOAD_TEST.md`), DB connection pool (fixed HTTP 500 under load), clean history | Done |
+| 9 Viva prep | `docs/VIVA_PREP.md`: short answers, code to show, honest limits | Done |
 
 Run the backend tests with `cd backend && pytest` (262 tests at the end of Phase 7; tests also run on PostgreSQL with `USE_SQLITE=False`).
 See `docs/TRACEABILITY.md` for the SRS-to-code map.
