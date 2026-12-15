@@ -35,8 +35,9 @@ Check health: `docker compose -f docker-compose.prod.yml --env-file .env.prod ps
 ## 3. Scaling to many users (NFR: 10,000 concurrent users)
 - **Workers:** `WEB_CONCURRENCY` in `.env.prod` = number of ASGI worker processes (about 2 × CPU cores + 1). WebSockets work across all workers because Redis relays the messages.
 - **More machines:** run extra `backend` containers (`docker compose ... up -d --scale backend=3`) behind the same Caddy, or put a cloud load balancer in front. Keep exactly **one** `celery_beat`.
-- **Database:** add PgBouncer or a managed PostgreSQL when connections become the limit; add read replicas only if profiling shows read pressure.
-- **Honest status:** a single dev process was load-tested (about 76 req/s, p95 157 ms at 10 clients, 1.6 s at 100). 10,000 concurrent users was **not** tested; run a load test (e.g. Locust/k6) against your real server before claiming it. Most traffic is read-only (brackets, leaderboards) and is a good candidate for caching if needed.
+- **Database connections:** each process keeps a small connection pool (`DB_POOL_MAX`, default 10). Keep (backend workers + Celery processes) × `DB_POOL_MAX` below PostgreSQL `max_connections` (200 in the compose file). Without the pool the server returned HTTP 500 "too many clients" from about 200 concurrent clients (found in the Phase 8 load test, see `docs/LOAD_TEST.md`).
+- **Database (bigger):** add PgBouncer or a managed PostgreSQL when connections become the limit; add read replicas only if profiling shows read pressure.
+- **Honest status:** load-tested on a 2-CPU sandbox (see `docs/LOAD_TEST.md`): no errors up to 1,000 concurrent clients, but only about 125 requests/s because the load generator shared the 2 CPUs. 10,000 concurrent users has **not** been demonstrated; repeat `scripts/loadtest.py` on your real server. Most traffic is read-only (brackets, leaderboards) and a good candidate for caching if needed.
 
 ## 4. Backups
 ```bash

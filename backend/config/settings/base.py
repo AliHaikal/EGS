@@ -107,6 +107,12 @@ else:
             "PASSWORD": os.environ.get("POSTGRES_PASSWORD", "egs_pass"),
             "HOST": os.environ.get("POSTGRES_HOST", "db"),
             "PORT": os.environ.get("POSTGRES_PORT", "5432"),
+            # Process-wide connection pool (psycopg 3). Without it every request opens its own
+            # connection and PostgreSQL runs out ("too many clients") under load. Per worker: up to
+            # DB_POOL_MAX connections, so total = workers x DB_POOL_MAX must stay below max_connections.
+            "OPTIONS": {"pool": {"min_size": int(os.environ.get("DB_POOL_MIN", "2")),
+                                 "max_size": int(os.environ.get("DB_POOL_MAX", "10")),
+                                 "timeout": 20}},
         }
     }
 

@@ -141,4 +141,7 @@ This document records conflicts between the Project Proposal (`EGS_FYP_Proposal.
 49. **Migrations in a one-shot job:** the `migrate` service runs migrations and `collectstatic` before any worker starts, so several workers never race on migrations.
 50. **Backups:** `pg_dump -Fc` via `scripts/backup.sh` (14 dumps kept) and `restore.sh`; Redis is not backed up because it holds no permanent data.
 51. **Docs audit:** every real `/api` route is listed in `API.md` (checked with a script against the URL resolver). Only gap found: `/api/health/`, now documented.
+52. **Phase 8 load test found a real bug:** from ~200 concurrent clients the API returned 500 because each ASGI request opened a PostgreSQL connection. Fixed with Django's psycopg 3 connection pool (`OPTIONS.pool`, `DB_POOL_MAX` per process); zero errors up to 1,000 clients afterwards. `psycopg2-binary` replaced by `psycopg[binary,pool]`.
+53. **`CONN_MAX_AGE` rejected:** under ASGI it left connections open in finished threads and raised the error rate; the process-wide pool is the correct tool.
+54. **Load numbers are labelled honestly:** 2 shared CPUs, about 125 req/s; 10,000 concurrent users is a capacity-planning target, not a measured result (`docs/LOAD_TEST.md`).
 
