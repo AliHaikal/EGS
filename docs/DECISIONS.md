@@ -145,3 +145,4 @@ This document records conflicts between the Project Proposal (`EGS_FYP_Proposal.
 53. **`CONN_MAX_AGE` rejected:** under ASGI it left connections open in finished threads and raised the error rate; the process-wide pool is the correct tool.
 54. **Load numbers are labelled honestly:** 2 shared CPUs, about 125 req/s; 10,000 concurrent users is a capacity-planning target, not a measured result (`docs/LOAD_TEST.md`).
 
+55. **Theme (black, white, orange):** black is structure (header, hero and tournament title bands, card banners), white is content, orange is the one thing to act on or watch (buttons, active tab, live matches, winners). Orange text on white uses a darker orange (#c2410c) for readable contrast; buttons use black text on orange. Fonts (Barlow, Barlow Condensed) are bundled with the app, so it looks the same offline. All colours live in `src/styles/theme.css`; behaviour and class names did not change.
