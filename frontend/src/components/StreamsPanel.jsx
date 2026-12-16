@@ -44,7 +44,7 @@ export default function StreamsPanel({ tournamentId, streams, matches, canManage
             <div key={s.id} className="card form-stack" data-testid={`stream-${s.id}`} style={{ gap: 10 }}>
               <div className="row-gap" style={{ justifyContent: "space-between" }}>
                 <b>{s.streamer_name || s.platform_label}</b>
-                {s.is_live ? <span className="live-pill" data-testid="live-badge">● LIVE · {s.viewer_count} watching</span> : <span className="muted small">Offline</span>}
+                {s.is_live ? <span className="live-pill" data-testid="live-badge"><i className="dot dot-live" aria-hidden="true" />LIVE · {s.viewer_count} watching</span> : <span className="muted small row-gap" style={{ gap: 7 }}><i className="dot dot-off" aria-hidden="true" />Offline</span>}
               </div>
               <span className="muted small">{s.platform_label}{m ? ` · Match #${m.match_number}: ${m.participant_a?.name || "TBD"} vs ${m.participant_b?.name || "TBD"}` : " · Whole tournament"}</span>
               <Player s={s} />

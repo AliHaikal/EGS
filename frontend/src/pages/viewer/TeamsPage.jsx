@@ -43,7 +43,7 @@ export default function TeamsPage() {
         <div className="cards">
           {items.map((t) => (
             <Link key={t.id} to={`/teams/${t.id}`} className="card" style={{ color: "inherit" }}>
-              <Shield size={22} color="#c2410c" />
+              <Shield size={22} color="currentColor" />
               <h3 style={{ margin: "8px 0 4px" }}>{t.name}</h3>
               <p className="muted" style={{ margin: "0 0 8px" }}>{t.game}</p>
               <div className="row-gap"><StatusBadge status={t.status} />

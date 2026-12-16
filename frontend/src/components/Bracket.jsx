@@ -24,7 +24,7 @@ export function MatchBox({ m, onClick, selected }) {
       onClick={onClick} data-testid={`match-${m.id}`}>
       <div className="match-meta">
         <span>#{m.match_number}</span>
-        {live && <span className="live-dot">● LIVE</span>}
+        {live && <span className="live-dot"><i className="dot dot-live" aria-hidden="true" />LIVE</span>}
         {m.is_bye && <span>BYE</span>}
         {!live && !m.is_bye && m.scheduled_at && (
           <span>{new Date(m.scheduled_at).toLocaleString([], { dateStyle: "short", timeStyle: "short" })}</span>

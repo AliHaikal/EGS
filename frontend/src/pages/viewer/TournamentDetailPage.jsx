@@ -148,7 +148,7 @@ export default function TournamentDetailPage() {
 
       <div className="tabs" role="tablist">
         {[["overview", "Overview"], ["bracket", "Bracket"], ["standings", "Standings"], ["prizes", "Prizes"], ["streams", "Streams"]].map(([k, l]) => (
-          <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? "tab active" : "tab"} onClick={() => setTab(k)}>{l}{k === "streams" && streams.some((x) => x.is_live) ? <span className="tab-live"> ●</span> : null}</button>
+          <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? "tab active" : "tab"} onClick={() => setTab(k)}>{l}{k === "streams" && streams.some((x) => x.is_live) ? <span className="tab-live"><i className="dot dot-live" aria-hidden="true" /></span> : null}</button>
         ))}
       </div>
 
@@ -171,7 +171,7 @@ export default function TournamentDetailPage() {
 
       {tab === "standings" && (
         <div className="card">
-          <h3 style={{ marginTop: 0 }}>Standings {t.status === "ONGOING" && <span className={live ? "live-pill" : "muted small"}>{live ? "● updating live" : "· refreshes every 10 s"}</span>}</h3>
+          <h3 style={{ marginTop: 0 }}>Standings {t.status === "ONGOING" && <span className={live ? "live-pill" : "muted small"}>{live ? <><i className="dot dot-live" aria-hidden="true" />updating live</> : "· refreshes every 10 s"}</span>}</h3>
           {standings ? <StandingsTable rows={standings.results} pending={standings.pending} />
             : <p className="muted" style={{ margin: 0 }}>Loading…</p>}
         </div>
