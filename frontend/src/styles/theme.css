@@ -248,3 +248,75 @@ button.tooltip-trigger { font: inherit; font-size: .72rem; font-weight: 700; cur
 @media (max-width: 1480px) { .brand span:last-child { display: none; } .nav-link { padding: 7px 9px; } }
 @media (max-width: 760px) { .brand span:last-child { display: inline; } }
 .podium-card.p1 .muted { color: #c9c9c5; }
+
+/* =====================================================================
+   Sharp esports pass: square corners, one diagonal slash motif on the black
+   bands, condensed type on buttons and table heads, more breathing room.
+   ===================================================================== */
+:root { --radius-md: 2px; --radius-lg: 2px; --slash: #ff5a00; }
+
+.main-container { padding: 36px 20px 72px; }
+.form-stack { gap: 18px; }
+
+/* Black bands: the diagonal slash is the recurring signature */
+.hero, .detail-head {
+  background: linear-gradient(115deg, #0a0a0a 0 74%, var(--slash) 74% 75.2%, #181818 75.2% 100%);
+  border-left: 0;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 28px), calc(100% - 28px) 100%, 0 100%);
+  border-radius: 0;
+}
+.hero { padding: 52px 40px 56px; }
+.hero .page-title { font-size: 3.8rem; letter-spacing: -0.005em; max-width: 12ch; }
+.hero p { max-width: 560px; }
+.detail-head { padding: 30px 36px 34px; }
+.detail-head h1 { font-size: 3.4rem; letter-spacing: -0.005em; }
+.hero .badge, .detail-head .badge { border-radius: 2px; }
+@media (max-width: 760px) {
+  .hero { padding: 34px 22px 40px; } .hero .page-title { font-size: 2.7rem; max-width: none; }
+  .detail-head { padding: 24px 22px 28px; } .detail-head h1 { font-size: 2.4rem; }
+  .hero, .detail-head { background: linear-gradient(115deg, #0a0a0a 0 86%, var(--slash) 86% 88%, #181818 88% 100%); }
+}
+
+/* Cards: square, flat, orange edge on hover */
+.card { border-radius: 2px; box-shadow: none; border-color: #d6d6d2; }
+.t-card { transition: box-shadow .12s, border-color .12s; }
+.t-card:hover { border-color: var(--ink); box-shadow: inset 4px 0 0 var(--orange), 0 8px 20px rgba(0,0,0,.08); }
+.t-banner { height: 72px; border-bottom: 0; background: linear-gradient(115deg, #0a0a0a 0 76%, var(--slash) 76% 79%, #1f1f1f 79% 100%); }
+.t-banner.orange { background: linear-gradient(115deg, #0a0a0a 0 60%, var(--slash) 60% 63%, #1f1f1f 63% 100%); }
+.t-banner.red { background: linear-gradient(115deg, #0a0a0a 0 68%, var(--slash) 68% 71%, #1f1f1f 71% 100%); }
+.t-banner.green { background: linear-gradient(115deg, #0a0a0a 0 84%, var(--slash) 84% 87%, #1f1f1f 87% 100%); }
+.t-body h3 { font-size: 1.6rem; }
+.t-meta { font-family: var(--font-head); font-size: 1.1rem; font-weight: 600; }
+.stat-card { border-radius: 2px; border-top: 0; border-left: 4px solid var(--orange); }
+
+/* Buttons, badges, inputs */
+.btn { border-radius: 2px; font-family: var(--font-head); font-weight: 700; font-size: 1.08rem; letter-spacing: .02em; padding: 9px 20px; }
+.btn-sm { font-size: .98rem; padding: 5px 13px; }
+.btn-primary { box-shadow: 4px 4px 0 var(--ink); }
+.btn-primary:hover:not(:disabled) { box-shadow: 0 0 0 var(--ink); transform: translate(4px, 4px); }
+.navbar .btn-primary, .hero .btn-primary, .detail-head .btn-primary { box-shadow: 4px 4px 0 #fff; }
+.navbar .btn-primary { box-shadow: none; } .navbar .btn-primary:hover:not(:disabled) { transform: none; }
+.hero .btn-primary:hover:not(:disabled), .detail-head .btn-primary:hover:not(:disabled) { box-shadow: 0 0 0 #fff; }
+.card .btn-primary:disabled, .btn-primary:disabled { box-shadow: none; }
+.badge { border-radius: 2px; font-family: var(--font-head); font-size: .9rem; font-weight: 600; letter-spacing: .04em; padding: 1px 9px; }
+.input, .select { border-radius: 2px; border-color: #9a9a95; }
+.chip { border-radius: 2px; font-family: var(--font-head); font-size: 1rem; font-weight: 600; padding: 4px 16px; }
+.alert, .alert-warning { border-radius: 2px; }
+
+/* Tables and tabs */
+.table th { font-family: var(--font-head); font-size: 1rem; font-weight: 600; letter-spacing: .03em; }
+.tab { font-family: var(--font-head); font-size: 1.15rem; font-weight: 600; padding: 10px 18px; }
+.tab.active { border-bottom-width: 4px; }
+
+/* Header */
+.brand-badge { clip-path: polygon(0 0, 100% 0, 100% 62%, 84% 100%, 0 100%); padding: 2px 14px 2px 9px; border-radius: 0; }
+.navbar { border-bottom-width: 4px; }
+.nav-link { font-family: var(--font-head); font-size: 1.1rem; font-weight: 600; letter-spacing: .02em; border-radius: 0; }
+.nav-link.active { border-radius: 0; }
+
+/* Bracket and rankings */
+.match-box, .podium-card, .modal-card, .tour, .bell-menu { border-radius: 2px; }
+.podium-card.p1 { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%); }
+.bracket-round { font-family: var(--font-head); font-size: 1rem; letter-spacing: .03em; }
+.hero .btn-primary, .detail-head .btn-primary { box-shadow: none; }
+.hero .btn-primary:hover:not(:disabled), .detail-head .btn-primary:hover:not(:disabled) { transform: none; }
