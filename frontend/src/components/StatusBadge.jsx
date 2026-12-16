@@ -21,7 +21,7 @@ export function StatusDot({ kind }) {
 export default function StatusBadge({ status }) {
   const kind = DOT[status];
   return (
-    <span className={`badge ${kind ? "" : "badge-role"}`}>
+    <span className={`badge badge-${String(status).toLowerCase()} ${kind ? "" : "badge-role"}`}>
       {kind && <StatusDot kind={kind} />}
       {status}
     </span>

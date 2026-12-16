@@ -1,3 +1,4 @@
+import Loader from "../../components/Loader";
 import React, { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { extractApiErrors } from "../../api/authApi";
@@ -101,7 +102,7 @@ export default function TournamentDetailPage() {
   };
 
   if (notFound) return <div className="card">Tournament not found. <Link to="/tournaments">Back to tournaments</Link></div>;
-  if (!t) return <p className="muted">Loading…</p>;
+  if (!t) return <Loader block label="Loading tournament…" />;
 
   const isOwner = user && (user.role === "ADMIN" || user.id === t.organizer);
   const isUpcoming = t.status === "UPCOMING";

@@ -1,6 +1,7 @@
 import React from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import ProtectedRoute from "./auth/ProtectedRoute";
+import UiKitPage from "./pages/viewer/UiKitPage";
 import Navbar from "./components/Navbar";
 import { AuthProvider } from "./context/AuthContext";
 import AdminDashboardPage from "./pages/admin/AdminDashboardPage";
@@ -35,6 +36,7 @@ export default function App() {
             <Route path="/forgot-password" element={<ForgotPasswordPage />} />
 
             {/* Public read-only pages: viewers do not need to log in (UC-21) */}
+            <Route path="/ui-kit" element={<UiKitPage />} />
             <Route path="/tournaments" element={<TournamentsPage />} />
             <Route path="/tournaments/:id" element={<TournamentDetailPage />} />
             <Route path="/help" element={<HelpPage />} />

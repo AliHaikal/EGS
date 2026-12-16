@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Gamepad2, ShieldCheck, Trophy, Tv } from "lucide-react";
+import { ChevronsDown, Gamepad2, ShieldCheck, Trophy, Tv } from "lucide-react";
 import { tournamentsApi } from "../../api/coreApi";
 import TournamentCard from "../../components/TournamentCard";
 import { useAuth } from "../../context/AuthContext";
@@ -49,12 +49,13 @@ export default function HomePage() {
             </>
           )}
         </div>
+        <a href="#upcoming" className="scroll-cue" aria-label="Scroll to upcoming tournaments">See what is on <ChevronsDown size={20} /></a>
       </section>
 
       {upcoming.length > 0 && (
         <section>
           <div className="row-gap" style={{ justifyContent: "space-between", marginBottom: 12 }}>
-            <h2 style={{ margin: 0 }}>Upcoming tournaments</h2>
+            <h2 id="upcoming" style={{ margin: 0 }}>Upcoming tournaments</h2>
             <Link to="/tournaments">View all →</Link>
           </div>
           <div className="cards">{upcoming.map((t) => <TournamentCard key={t.id} t={t} />)}</div>

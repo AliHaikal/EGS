@@ -1,3 +1,4 @@
+import Loader from "../../components/Loader";
 import React, { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { extractApiErrors } from "../../api/authApi";
@@ -69,7 +70,7 @@ export default function TournamentsPage() {
       </div>
 
       {error && <div className="alert alert-error">{error}</div>}
-      {loading ? <p className="muted">Loading tournaments…</p> : items.length === 0 ? (
+      {loading ? <Loader block label="Loading tournaments…" /> : items.length === 0 ? (
         <div className="card muted">No tournaments match your filters.</div>
       ) : (
         <div className="cards">{items.map((t) => <TournamentCard key={t.id} t={t} />)}</div>

@@ -1,3 +1,4 @@
+import Loader from "./Loader";
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { adminApi, fmtMoney } from "../api/coreApi";
@@ -31,7 +32,7 @@ export default function AdminOverview() {
     return () => clearInterval(t);
   }, []);
   if (error) return <div className="alert alert-error">{error}</div>;
-  if (!s) return <p className="muted">Loading overview…</p>;
+  if (!s) return <Loader block label="Loading overview…" />;
   const max = Math.max(1, ...s.signups_14d.map((d) => d.count));
   return (
     <div className="form-stack" style={{ gap: 16 }} data-testid="admin-overview">
