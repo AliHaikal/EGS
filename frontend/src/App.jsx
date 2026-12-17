@@ -3,6 +3,9 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import ProtectedRoute from "./auth/ProtectedRoute";
 import UiKitPage from "./pages/viewer/UiKitPage";
 import Navbar from "./components/Navbar";
+import SplashScreen from "./components/SplashScreen";
+import Footer from "./components/Footer";
+import SidebarLayout from "./components/SidebarLayout";
 import { AuthProvider } from "./context/AuthContext";
 import AdminDashboardPage from "./pages/admin/AdminDashboardPage";
 import OrganizerDashboardPage from "./pages/organizer/OrganizerDashboardPage";
@@ -26,6 +29,7 @@ export default function App() {
   return (
     <AuthProvider>
       <div className="app-shell">
+        <SplashScreen />
         <Navbar />
         <OnboardingTour />
         <main className="main-container">
@@ -61,14 +65,14 @@ export default function App() {
               }
             />
 
-            <Route path="/players" element={<ProtectedRoute allowedRoles={["ORGANIZER", "ADMIN"]}><PlayersPage /></ProtectedRoute>} />
-            <Route path="/notifications" element={<ProtectedRoute><NotificationsPage /></ProtectedRoute>} />
+            <Route path="/players" element={<ProtectedRoute allowedRoles={["ORGANIZER", "ADMIN"]}><SidebarLayout><PlayersPage /></SidebarLayout></ProtectedRoute>} />
+            <Route path="/notifications" element={<ProtectedRoute><SidebarLayout><NotificationsPage /></SidebarLayout></ProtectedRoute>} />
 
             <Route
               path="/admin/dashboard"
               element={
                 <ProtectedRoute allowedRoles={["ADMIN"]}>
-                  <AdminDashboardPage />
+                  <SidebarLayout><AdminDashboardPage /></SidebarLayout>
                 </ProtectedRoute>
               }
             />
@@ -76,7 +80,7 @@ export default function App() {
               path="/organizer/dashboard"
               element={
                 <ProtectedRoute allowedRoles={["ORGANIZER", "ADMIN"]}>
-                  <OrganizerDashboardPage />
+                  <SidebarLayout><OrganizerDashboardPage /></SidebarLayout>
                 </ProtectedRoute>
               }
             />
@@ -84,7 +88,7 @@ export default function App() {
               path="/player/dashboard"
               element={
                 <ProtectedRoute allowedRoles={["PLAYER", "ADMIN"]}>
-                  <PlayerDashboardPage />
+                  <SidebarLayout><PlayerDashboardPage /></SidebarLayout>
                 </ProtectedRoute>
               }
             />
@@ -92,6 +96,7 @@ export default function App() {
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </main>
+        <Footer />
       </div>
     </AuthProvider>
   );

@@ -1,4 +1,5 @@
-import Loader from "../../components/Loader";
+import Loader, { Skeleton } from "../../components/Loader";
+import { useSearchParams } from "react-router-dom";
 import React, { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { extractApiErrors } from "../../api/authApi";
@@ -15,7 +16,8 @@ export default function TournamentsPage() {
   const [items, setItems] = useState([]);
   const [count, setCount] = useState(0);
   const [page, setPage] = useState(1);
-  const [filters, setFilters] = useState({ search: "", game: "", format: "", status: "", date_from: "", date_to: "" });
+  const [params] = useSearchParams();
+  const [filters, setFilters] = useState({ search: params.get("search") || "", game: "", format: "", status: "", date_from: "", date_to: "" });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -70,7 +72,7 @@ export default function TournamentsPage() {
       </div>
 
       {error && <div className="alert alert-error">{error}</div>}
-      {loading ? <Loader block label="Loading tournaments…" /> : items.length === 0 ? (
+      {loading ? <div className="cards" aria-busy="true">{[1, 2, 3, 4, 5, 6].map((i) => <div key={i} className="card t-skel"><Skeleton h={70} /><div className="t-body"><Skeleton h={24} w="70%" /><Skeleton h={14} w="45%" /><Skeleton h={16} w="60%" /></div></div>)}</div> : items.length === 0 ? (
         <div className="card muted">No tournaments match your filters.</div>
       ) : (
         <div className="cards">{items.map((t) => <TournamentCard key={t.id} t={t} />)}</div>

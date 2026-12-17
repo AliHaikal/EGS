@@ -1,3 +1,4 @@
+import AuthAside from "../../components/AuthAside";
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { extractApiErrors } from "../../api/authApi";
@@ -34,10 +35,11 @@ export default function LoginPage() {
 
   return (
     <div className="auth-wrapper">
+      <AuthAside />
       <div className="card">
-        <h1 className="page-title">Sign In to EGS</h1>
+        <h1 className="page-title">Welcome back</h1>
         <p className="muted" style={{ marginTop: 0 }}>
-          Enter your username or email address to access your role dashboard.
+          Sign in with your username or email.
         </p>
 
         {error && <div className="alert alert-error">{error}</div>}

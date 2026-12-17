@@ -3,12 +3,14 @@ import { Link } from "react-router-dom";
 import { Coins, Users } from "lucide-react";
 import { fmtDate, fmtMoney, formatLabel } from "../api/coreApi";
 import StatusBadge from "./StatusBadge";
+import { useTilt } from "./fx";
 
 const THEME = { "PUBG Mobile": "purple", "Free Fire": "orange", Valorant: "red", "COD Mobile": "green" };
 
 export default function TournamentCard({ t }) {
+  const tilt = useTilt(5);
   return (
-    <Link to={`/tournaments/${t.id}`} className="card t-card">
+    <Link to={`/tournaments/${t.id}`} className="card t-card" {...tilt}>
       <div className={`t-banner ${THEME[t.game] || "purple"}`}>
         <StatusBadge status={t.status} />
       </div>

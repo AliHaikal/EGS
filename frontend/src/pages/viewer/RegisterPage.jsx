@@ -1,3 +1,4 @@
+import AuthAside from "../../components/AuthAside";
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { extractApiErrors } from "../../api/authApi";
@@ -41,10 +42,11 @@ export default function RegisterPage() {
 
   return (
     <div className="auth-wrapper">
+      <AuthAside />
       <div className="card">
-        <h1 className="page-title">Create EGS Account</h1>
+        <h1 className="page-title">Create your account</h1>
         <p className="muted" style={{ marginTop: 0 }}>
-          Join as a Player, Tournament Organizer, or Viewer.
+          Pick a role to start. You can browse tournaments without an account.
         </p>
 
         {status.error && <div className="alert alert-error">{status.error}</div>}

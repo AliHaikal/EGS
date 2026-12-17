@@ -1,10 +1,11 @@
+import AuthAside from "../../components/AuthAside";
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { authApi, extractApiErrors } from "../../api/authApi";
 import HelpTooltip from "../../components/HelpTooltip";
 
 /**
- * Two-step Forgot & Reset Password flow via email OTP (SRS-29..SRS-32).
+ * Two-step Forgot & Reset your password flow via email OTP (SRS-29..SRS-32).
  */
 export default function ForgotPasswordPage() {
   const [step, setStep] = useState(1);
@@ -53,8 +54,9 @@ export default function ForgotPasswordPage() {
 
   return (
     <div className="auth-wrapper">
+      <AuthAside />
       <div className="card">
-        <h1 className="page-title">Reset Password</h1>
+        <h1 className="page-title">Reset your password</h1>
         <p className="muted" style={{ marginTop: 0 }}>
           {step === 1
             ? "Enter your registered email to receive a 6-digit reset OTP."
@@ -140,7 +142,7 @@ export default function ForgotPasswordPage() {
 
             <div style={{ display: "flex", gap: 10 }}>
               <button type="submit" className="btn btn-primary" disabled={submitting}>
-                {submitting ? "Resetting..." : "Reset Password"}
+                {submitting ? "Resetting..." : "Reset your password"}
               </button>
               <button
                 type="button"

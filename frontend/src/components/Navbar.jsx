@@ -1,12 +1,15 @@
-import React from "react";
+import React, { useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
-import { LogOut, Shield, Trophy, User } from "lucide-react";
+import { CircleHelp, Menu, X } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import NotificationBell from "./NotificationBell";
+import SearchBar from "./SearchBar";
+import UserMenu from "./UserMenu";
 
 export default function Navbar() {
   const { user, isAuthenticated, logout, dashboardRoute } = useAuth();
   const navigate = useNavigate();
+  const [open, setOpen] = useState(false);
 
   const handleLogout = async () => {
     await logout();
@@ -16,52 +19,36 @@ export default function Navbar() {
   return (
     <header className="navbar">
       <div className="navbar-inner">
-        <Link to="/" className="brand">
+        <Link to="/" className="brand" aria-label="EGS home">
           <span className="brand-badge">EGS</span>
           <span>Esport Gaming System</span>
         </Link>
 
-        <nav className="nav-links" aria-label="Main navigation">
-          <NavLink to="/" className="nav-link" end>
-            <Trophy size={15} style={{ verticalAlign: "-2px", marginRight: 5 }} />
-            Home
-          </NavLink>
-
+        <nav className={open ? "nav-links open" : "nav-links"} aria-label="Main navigation" onClick={() => setOpen(false)}>
           <NavLink to="/tournaments" className="nav-link">Tournaments</NavLink>
           <NavLink to="/teams" className="nav-link">Teams</NavLink>
           <NavLink to="/leaderboard" className="nav-link">Leaderboard</NavLink>
-          <NavLink to="/help" className="nav-link">Help</NavLink>
+          <NavLink to="/help" className="nav-link nav-help-m">Help</NavLink>
+        </nav>
 
+        <div className="nav-tools">
+          <SearchBar />
+          <NavLink to="/help" className="icon-link" aria-label="Help" title="Help"><CircleHelp size={20} /></NavLink>
           {isAuthenticated ? (
             <>
-              {user.role !== "VIEWER" && (
-                <NavLink to={dashboardRoute} className="nav-link">
-                  <Shield size={15} style={{ verticalAlign: "-2px", marginRight: 5 }} />
-                  Dashboard
-                </NavLink>
-              )}
-              {["ORGANIZER", "ADMIN"].includes(user.role) && <NavLink to="/players" className="nav-link">Players</NavLink>}
               <NotificationBell />
-              <span className="nav-link muted">
-                <User size={14} style={{ verticalAlign: "-2px", marginRight: 4 }} />
-                {user.username} <span className="badge badge-role">{user.role}</span>
-              </span>
-              <button type="button" className="btn btn-secondary btn-sm" onClick={handleLogout}>
-                <LogOut size={14} />
-                Logout
-              </button>
+              <UserMenu user={user} dashboardRoute={dashboardRoute} onLogout={handleLogout} />
             </>
           ) : (
             <>
-              <NavLink to="/login" className="nav-link">
-                Login
-              </NavLink>
-              <NavLink to="/register" className="btn btn-primary btn-sm">
-                Register
-              </NavLink>
+              <NavLink to="/login" className="nav-link">Login</NavLink>
+              <NavLink to="/register" className="btn btn-primary btn-sm">Register</NavLink>
             </>
           )}
-        </nav>
+          <button type="button" className="nav-toggle" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} onClick={() => setOpen(!open)}>
+            {open ? <X size={22} /> : <Menu size={22} />}
+          </button>
+        </div>
       </div>
     </header>
   );
