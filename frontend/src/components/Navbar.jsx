@@ -3,6 +3,7 @@ import { Link, NavLink, useNavigate } from "react-router-dom";
 import { CircleHelp, Menu, X } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import NotificationBell from "./NotificationBell";
+import GamesMenu from "./GamesMenu";
 import SearchBar from "./SearchBar";
 import UserMenu from "./UserMenu";
 
@@ -25,7 +26,7 @@ export default function Navbar() {
         </Link>
 
         <nav className={open ? "nav-links open" : "nav-links"} aria-label="Main navigation" onClick={() => setOpen(false)}>
-          <NavLink to="/games" className="nav-link">Games</NavLink>
+          <GamesMenu />
           <NavLink to="/tournaments" className="nav-link">Tournaments</NavLink>
           <NavLink to="/teams" className="nav-link">Teams</NavLink>
           <NavLink to="/leaderboard" className="nav-link">Leaderboard</NavLink>
