@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import ProtectedRoute from "./auth/ProtectedRoute";
 import UiKitPage from "./pages/viewer/UiKitPage";
 import Navbar from "./components/Navbar";
+import GamesRail from "./components/GamesRail";
 import SplashScreen from "./components/SplashScreen";
 import Footer from "./components/Footer";
 import PastEventsPage from "./pages/viewer/PastEventsPage";
@@ -35,6 +36,7 @@ export default function App() {
     <AuthProvider>
       <div className="app-shell">
         <SplashScreen />
+        <GamesRail />
         <Navbar />
         <OnboardingTour />
         <main className="main-container">
