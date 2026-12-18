@@ -5,6 +5,9 @@ import UiKitPage from "./pages/viewer/UiKitPage";
 import Navbar from "./components/Navbar";
 import SplashScreen from "./components/SplashScreen";
 import Footer from "./components/Footer";
+import PastEventsPage from "./pages/viewer/PastEventsPage";
+import PastEventDetailPage from "./pages/viewer/PastEventDetailPage";
+import PastEventFormPage from "./pages/organizer/PastEventFormPage";
 import SidebarLayout from "./components/SidebarLayout";
 import { AuthProvider } from "./context/AuthContext";
 import AdminDashboardPage from "./pages/admin/AdminDashboardPage";
@@ -45,6 +48,10 @@ export default function App() {
             <Route path="/tournaments/:id" element={<TournamentDetailPage />} />
             <Route path="/help" element={<HelpPage />} />
             <Route path="/leaderboard" element={<LeaderboardPage />} />
+            <Route path="/past-events" element={<PastEventsPage />} />
+            <Route path="/past-events/new" element={<ProtectedRoute allowedRoles={["ORGANIZER", "ADMIN"]}><PastEventFormPage /></ProtectedRoute>} />
+            <Route path="/past-events/:id" element={<PastEventDetailPage />} />
+            <Route path="/past-events/:id/edit" element={<ProtectedRoute allowedRoles={["ORGANIZER", "ADMIN"]}><PastEventFormPage /></ProtectedRoute>} />
             <Route path="/teams" element={<TeamsPage />} />
             <Route path="/teams/:id" element={<TeamDetailPage />} />
 

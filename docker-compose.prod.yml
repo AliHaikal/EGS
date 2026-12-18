@@ -52,6 +52,7 @@ services:
     command: sh -c "python manage.py migrate --noinput && python manage.py collectstatic --noinput"
     volumes:
       - static_files:/app/staticfiles
+      - media_files:/app/media
     depends_on:
       db: {condition: service_healthy}
       redis: {condition: service_healthy}
@@ -97,6 +98,7 @@ services:
       - "443:443"
     volumes:
       - static_files:/srv/static:ro
+      - media_files:/srv/media:ro
       - caddy_data:/data
       - caddy_config:/config
     depends_on:
@@ -106,5 +108,6 @@ volumes:
   postgres_data:
   redis_data:
   static_files:
+  media_files:
   caddy_data:
   caddy_config:

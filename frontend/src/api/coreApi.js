@@ -86,3 +86,23 @@ export const streamsApi = {
 export const adminApi = {
   stats: () => apiClient.get("/admin/stats/").then(data),
 };
+
+/** Past events archive (real results from events run outside EGS). Uploads use multipart forms. */
+const form = (obj) => {
+  const fd = new FormData();
+  Object.entries(obj).forEach(([k, v]) => { if (v !== undefined && v !== null && v !== "") fd.append(k, v); });
+  return fd;
+};
+const mp = { headers: { "Content-Type": "multipart/form-data" } };
+export const archiveApi = {
+  list: (params) => apiClient.get("/archive/events/", { params }).then(data),
+  get: (id) => apiClient.get(`/archive/events/${id}/`).then(data),
+  create: (v) => apiClient.post("/archive/events/", form(v), mp).then(data),
+  update: (id, v) => apiClient.patch(`/archive/events/${id}/`, form(v), mp).then(data),
+  remove: (id) => apiClient.delete(`/archive/events/${id}/`),
+  addPlacing: (v) => apiClient.post("/archive/placings/", form(v), mp).then(data),
+  removePlacing: (id) => apiClient.delete(`/archive/placings/${id}/`),
+  addAward: (v) => apiClient.post("/archive/awards/", form(v), mp).then(data),
+  removeAward: (id) => apiClient.delete(`/archive/awards/${id}/`),
+};
+export const money = (v) => (v === null || v === undefined || v === "" ? "" : `Rs. ${Number(v).toLocaleString("en-PK")}`);

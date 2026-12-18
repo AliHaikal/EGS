@@ -20,6 +20,13 @@
 		file_server
 	}
 
+	# Uploaded pictures (past events archive) from the shared volume
+	handle_path /media/* {
+		root * /srv/media
+		header Cache-Control "public, max-age=86400"
+		file_server
+	}
+
 	# React single-page app
 	handle {
 		root * /srv/app

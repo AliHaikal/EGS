@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ChevronsDown, Gamepad2, ShieldCheck, Trophy, Tv } from "lucide-react";
-import { fmtMoney, leaderboardApi, tournamentsApi } from "../../api/coreApi";
+import { archiveApi, fmtMoney, leaderboardApi, tournamentsApi } from "../../api/coreApi";
 import TournamentCard from "../../components/TournamentCard";
 import { useAuth } from "../../context/AuthContext";
 import { CountUp, Magnetic, ShinyText, SplitText, useSpotlight } from "../../components/fx";
@@ -18,10 +18,12 @@ export default function HomePage() {
   const [upcoming, setUpcoming] = useState([]);
   const [all, setAll] = useState(null);
   const [fame, setFame] = useState([]);
+  const [past, setPast] = useState([]);
   const spot = useSpotlight();
 
   useEffect(() => {
     tournamentsApi.list({ status: "UPCOMING", page_size: 3 }).then((d) => setUpcoming(d.results)).catch(() => {});
+    archiveApi.list({ page_size: 3 }).then((d) => setPast(d.results || [])).catch(() => {});
     leaderboardApi.get({ type: "player", period: "all" }).then((d) => setFame(d && !d.pending ? d.results.slice(0, 3) : [])).catch(() => {});
     tournamentsApi.list({ page_size: 100 }).then((d) => setAll({ count: d.count, rows: d.results })).catch(() => {});
   }, []);
@@ -109,6 +111,23 @@ export default function HomePage() {
           </section>
         );
       })()}
+
+      {past.length > 0 && (
+        <section aria-label="Past events">
+          <div className="row-gap" style={{ justifyContent: "space-between", marginBottom: 12 }}>
+            <h2 style={{ margin: 0 }}>Recent results</h2><Link to="/past-events">All past events →</Link>
+          </div>
+          <div className="event-grid">
+            {past.map((e) => (
+              <Link key={e.id} to={`/past-events/${e.id}`} className="card event-card">
+                <div className="event-img">{e.image ? <img src={e.image} alt="" loading="lazy" /> : null}</div>
+                <div className="event-body"><b>{e.name}</b><span className="muted small">{e.game}</span>
+                  {e.champion && <span className="small">Champion: <b>{e.champion}</b></span>}
+                  {e.mvp && <span className="small">MVP: <b>{e.mvp}</b></span>}</div>
+              </Link>))}
+          </div>
+        </section>
+      )}
 
       {fame.length > 0 && (
         <section aria-label="Hall of fame">

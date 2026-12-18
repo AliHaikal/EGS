@@ -10,7 +10,7 @@ export default function Footer() {
           <p className="muted">Run and follow esports tournaments in one place: brackets, live scores, prizes and streams.</p>
         </div>
         <nav aria-label="Explore"><h4>Explore</h4>
-          <Link to="/tournaments">Tournaments</Link><Link to="/teams">Teams</Link><Link to="/leaderboard">Leaderboard</Link>
+          <Link to="/tournaments">Tournaments</Link><Link to="/teams">Teams</Link><Link to="/leaderboard">Leaderboard</Link><Link to="/past-events">Past events</Link>
         </nav>
         <nav aria-label="Get started"><h4>Get started</h4>
           <Link to="/register">Create an account</Link><Link to="/login">Sign in</Link><Link to="/help">Help and FAQ</Link>

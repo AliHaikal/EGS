@@ -13,7 +13,7 @@ COPY requirements.txt requirements-prod.txt /app/
 RUN pip install --no-cache-dir -r requirements-prod.txt
 
 COPY . /app/
-RUN useradd --create-home --uid 1000 egs && mkdir -p /app/staticfiles && chown -R egs /app/staticfiles
+RUN useradd --create-home --uid 1000 egs && mkdir -p /app/staticfiles /app/media && chown -R egs /app/staticfiles /app/media
 USER egs
 
 EXPOSE 8000

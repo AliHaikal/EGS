@@ -1,6 +1,6 @@
 import React from "react";
 import { NavLink } from "react-router-dom";
-import { Bell, CircleHelp, LayoutDashboard, PlusSquare, Swords, Trophy, Users } from "lucide-react";
+import { Bell, CircleHelp, History, LayoutDashboard, PlusSquare, Swords, Trophy, Users } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 
 /** Left menu for signed-in work areas (dashboards, players, notifications). */
@@ -19,6 +19,7 @@ export default function SidebarLayout({ children }) {
         <div className="side-title">Browse</div>
         {link("/tournaments", Swords, "All events")}
         {link("/leaderboard", Trophy, "Rankings")}
+        {link("/past-events", History, "Past events")}
         {link("/help", CircleHelp, "Help center")}
       </aside>
       <div className="side-content">{children}</div>

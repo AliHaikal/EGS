@@ -53,6 +53,7 @@ INSTALLED_APPS = [
     "apps.matches",
     "apps.leaderboard",
     "apps.prizes",
+    "apps.archive",
     "apps.streaming",
     "apps.notifications",
 ]

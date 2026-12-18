@@ -73,3 +73,7 @@ Migrations run automatically before the new workers start. Rollback: `git checko
 
 ## 8. Tested here
 The compose file passes `docker compose config`. The backend was run for real with production settings (gunicorn + 4 uvicorn workers, PostgreSQL, Redis): HTTPS headers, redirect and health exemption correct, and live WebSocket messages reached clients connected to different workers. The Docker images themselves and the Caddy certificate step could not be built in the development sandbox (no Docker daemon), so do a first trial run (`DOMAIN=localhost`) before the demo.
+
+## Uploaded pictures (past events archive)
+
+Pictures live in the `media_files` Docker volume, mounted read-write in `backend` (`/app/media`) and read-only in `web` (`/srv/media`). Caddy serves them at `/media/`. `scripts/backup.sh` writes `backups/egs-media-<time>.tar.gz` next to each database dump. To restore pictures: `docker compose -f docker-compose.prod.yml exec -T backend tar -xzf - -C /app < backups/egs-media-<time>.tar.gz`.

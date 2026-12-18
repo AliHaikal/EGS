@@ -1,0 +1,112 @@
+import React, { useCallback, useEffect, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { Pencil, Trash2, Trophy } from "lucide-react";
+import { extractApiErrors } from "../../api/authApi";
+import { archiveApi, money } from "../../api/coreApi";
+import { useAuth } from "../../context/AuthContext";
+
+const AWARD_PRESETS = ["MVP", "Top fragger", "Best IGL", "Best rookie"];
+
+function AddRow({ label, fields, onSubmit, resetKey }) {
+  const blank = Object.fromEntries(fields.map((x) => [x.k, x.init ?? ""]));
+  const [v, setV] = useState(blank);
+  const [img, setImg] = useState(null);
+  const [err, setErr] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [key, setKey] = useState(0);
+  // when the list changes (resetKey), start the next row fresh, e.g. with the next free place number
+  useEffect(() => { setV(Object.fromEntries(fields.map((x) => [x.k, x.init ?? ""]))); }, [resetKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  const go = async (e) => {
+    e.preventDefault(); setErr(""); setBusy(true);
+    try { await onSubmit({ ...v, ...(img && { image: img }) }); setV(blank); setImg(null); setKey(key + 1); }
+    catch (er) { const x = extractApiErrors(er); setErr(Object.values(x.fields || {}).join(" ") || x.general); }
+    finally { setBusy(false); }
+  };
+  return (
+    <form className="add-row" onSubmit={go} aria-label={label}>
+      {fields.map((x) => (
+        <label key={x.k} className="add-field"><span className="small muted">{x.p}{x.req ? "" : " (optional)"}</span>
+          <input className="input" type={x.t || "text"} min={x.t === "number" ? 0 : undefined}
+            list={x.list} value={v[x.k]} onChange={(e) => setV({ ...v, [x.k]: e.target.value })} required={x.req} /></label>
+      ))}
+      <label className="add-field"><span className="small muted">Picture (optional)</span><input key={key} type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setImg(e.target.files[0] || null)} /></label>
+      <button className="btn btn-primary btn-sm" disabled={busy}>{busy ? "Adding…" : label}</button>
+      {err && <span className="field-error" style={{ flexBasis: "100%" }}>{err}</span>}
+    </form>
+  );
+}
+
+/** One past event: podium, full placings, awards. Owner or admin can edit. */
+export default function PastEventDetailPage() {
+  const { id } = useParams();
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const [e, setE] = useState(null);
+  const [error, setError] = useState("");
+  const load = useCallback(() => archiveApi.get(id).then(setE).catch(() => setError("This event was not found.")), [id]);
+  useEffect(() => { load(); }, [load]);
+
+  if (error) return <div className="alert alert-error">{error} <Link to="/past-events">Back to past events</Link></div>;
+  if (!e) return <div className="skeleton t-skel" style={{ height: 240 }} />;
+  const canEdit = user && (user.role === "ADMIN" || e.created_by === user.id);
+  const nextRank = (e.placings.at(-1)?.rank || 0) + 1;
+  const del = (fn, text) => async () => { if (window.confirm(text)) { await fn(); load(); } };
+
+  return (
+    <div className="form-stack" style={{ gap: 18 }}>
+      <Link to="/past-events" className="muted small">← Past events</Link>
+      <section className="event-hero">
+        {e.image && <img src={e.image} alt={`${e.name} cover`} />}
+        <div className="event-hero-text">
+          <h1 className="page-title" style={{ margin: 0 }}>{e.name}</h1>
+          <p className="muted" style={{ margin: "6px 0 0" }}>
+            {e.game}{e.event_date ? ` · ${new Date(e.event_date).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}` : ""}
+            {e.organizer_name ? ` · by ${e.organizer_name}` : ""}</p>
+          {e.prize_pool && <b className="pixel">{money(e.prize_pool)} prize pool</b>}
+          {e.summary && <p style={{ maxWidth: "60ch" }}>{e.summary}</p>}
+          {canEdit && <div className="row-gap">
+            <Link className="btn btn-ghost btn-sm" to={`/past-events/${e.id}/edit`}><Pencil size={14} /> Edit event</Link>
+            <button className="btn btn-ghost btn-sm" onClick={async () => { if (window.confirm("Delete this event and all its results?")) { await archiveApi.remove(e.id); navigate("/past-events"); } }}><Trash2 size={14} /> Delete event</button>
+          </div>}
+        </div>
+      </section>
+
+      <section aria-label="Final placings">
+        <h2>Final placings</h2>
+        {e.placings.length === 0 ? <p className="muted">No placings added yet.</p> : (
+          <div className="table-wrap"><table className="table">
+            <thead><tr><th>Place</th><th>Team</th><th>Prize</th><th /></tr></thead>
+            <tbody>{e.placings.map((p) => (
+              <tr key={p.id}>
+                <td><b className="pixel">#{p.rank}</b></td>
+                <td><span className="row-gap" style={{ gap: 10 }}>{p.image && <img className="thumb" src={p.image} alt="" loading="lazy" />}{p.team_name}</span></td>
+                <td>{money(p.prize_amount) || <span className="muted">Not announced</span>}</td>
+                <td>{canEdit && <button className="btn btn-ghost btn-sm" aria-label={`Remove place ${p.rank}`} onClick={del(() => archiveApi.removePlacing(p.id), `Remove place ${p.rank}?`)}><Trash2 size={14} /></button>}</td>
+              </tr>))}</tbody>
+          </table></div>
+        )}
+        {canEdit && <AddRow label="Add placing" resetKey={nextRank} onSubmit={(v) => archiveApi.addPlacing({ ...v, event: e.id }).then(load)}
+          fields={[{ k: "rank", p: "Place (1, 2, 3…)", t: "number", req: true, init: nextRank }, { k: "team_name", p: "Team name", req: true }, { k: "prize_amount", p: "Prize (Rs.)", t: "number" }]} />}
+      </section>
+
+      <section aria-label="Awards">
+        <h2>Awards</h2>
+        {e.awards.length === 0 ? <p className="muted">No awards added yet.</p> : (
+          <div className="event-grid">{e.awards.map((a) => (
+            <div key={a.id} className="card award-card">
+              {a.image ? <img src={a.image} alt={`${a.title}: ${a.player_name}`} loading="lazy" /> : <Trophy size={26} />}
+              <span className="muted small">{a.title}</span><b>{a.player_name}</b>
+              {a.team_name && <span className="small">{a.team_name}</span>}
+              {a.prize_amount && <span className="pixel small">{money(a.prize_amount)}</span>}
+              {canEdit && <button className="btn btn-ghost btn-sm" aria-label={`Remove ${a.title}`} onClick={del(() => archiveApi.removeAward(a.id), `Remove ${a.title}?`)}><Trash2 size={14} /></button>}
+            </div>))}</div>
+        )}
+        {canEdit && <>
+          <datalist id="award-presets">{AWARD_PRESETS.map((x) => <option key={x} value={x} />)}</datalist>
+          <AddRow label="Add award" resetKey={e.awards.length} onSubmit={(v) => archiveApi.addAward({ ...v, event: e.id }).then(load)}
+            fields={[{ k: "title", p: "Award (e.g. MVP)", req: true, list: "award-presets" }, { k: "player_name", p: "Player name", req: true }, { k: "team_name", p: "Team" }, { k: "prize_amount", p: "Prize (Rs.)", t: "number" }]} />
+        </>}
+      </section>
+    </div>
+  );
+}

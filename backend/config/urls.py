@@ -24,6 +24,7 @@ urlpatterns = [
     path("api/", include("apps.notifications.urls")),
     path("api/", include("apps.streaming.urls")),
     path("api/", include("apps.tournaments.urls")),
+    path("api/", include("apps.archive.urls")),
 ]
 
 if settings.DEBUG:
