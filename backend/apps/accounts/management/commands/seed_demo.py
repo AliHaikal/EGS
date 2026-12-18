@@ -22,6 +22,7 @@ from apps.matches import services as ms
 from apps.matches.models import Match
 from apps.notifications.models import DisputeReport, Notification
 from apps.prizes.services import set_rules
+from apps.royale import services as rs
 from apps.streaming.models import StreamLink
 from apps.streaming.services import set_live
 from apps.teams.models import Team, TeamMembership
@@ -29,6 +30,7 @@ from apps.tournaments import services as ts
 from apps.tournaments.models import Tournament
 
 PREFIX = "demo_"
+MAPS = ["Erangel", "Miramar", "Sanhok", "Vikendi"]
 TAGS = ["AceHunter", "NightFury", "ZeroGravity", "PixelWolf", "Blaze", "Vortex", "Ghostline", "Rampage", "Cipher", "Titan",
         "Nova", "Saber", "Echo", "Havoc", "Rogue", "Falcon", "Mirage", "Onyx", "Striker", "Viper", "Quill", "Raze", "Drift", "Jolt"]
 TEAMS = [("Rawalpindi Raiders", "PUBG Mobile"), ("Margalla Wolves", "PUBG Mobile"), ("Capital Vipers", "PUBG Mobile"),
@@ -76,12 +78,13 @@ class Command(BaseCommand):
         u.save()
         return u
 
-    def tournament(self, org, name, game, fmt, ptype, size, prize, *, seeding="RANDOM", days_to_start=5, team_size=5, desc=""):
+    def tournament(self, org, name, game, fmt, ptype, size, prize, *, seeding="RANDOM", days_to_start=5, team_size=5, desc="",
+                   event_type="TOURNAMENT"):
         start = timezone.now() + timedelta(days=days_to_start)
         return Tournament.objects.create(
             name=name, game=game, format=fmt, participant_type=ptype, max_participants=size, max_team_size=team_size,
             prize_pool=prize, start_date=start, end_date=start + timedelta(days=2),
-            registration_deadline=start - timedelta(hours=12), seeding_mode=seeding, organizer=org,
+            registration_deadline=start - timedelta(hours=12), seeding_mode=seeding, organizer=org, event_type=event_type,
             description=desc or f"{name}: {game} {fmt.replace('_', ' ').title()}.")
 
     def enter(self, t, entrants):
@@ -95,8 +98,21 @@ class Command(BaseCommand):
         """Move the dates into the past so the event looks like it already started, then build the bracket."""
         Tournament.objects.filter(pk=t.pk).update(start_date=timezone.now() - timedelta(days=1),
                                                   registration_deadline=timezone.now() - timedelta(days=2))
-        ms.generate_bracket(t.pk, t.organizer, force=True, rng=self.rng)
+        if t.format == "BATTLE_ROYALE":
+            rs.start(t.pk, t.organizer, force=True, rng=self.rng)
+        else:
+            ms.generate_bracket(t.pk, t.organizer, force=True, rng=self.rng)
         t.refresh_from_db()
+
+    def royale_games(self, t, per_day):
+        """Play battle royale games: [4, 2] = four games on day 1, two on day 2. Stronger seeds finish higher on average."""
+        regs = list(t.registrations.order_by("seed_number"))
+        for day, n in enumerate(per_day, start=1):
+            for _ in range(n):
+                order = sorted(regs, key=lambda r: (r.seed_number or 99) + self.rng.uniform(-3.5, 3.5))
+                rows = [{"registration": r.pk, "placement": i,
+                         "kills": max(0, self.rng.randint(0, 6) - i // 2 + (3 if i == 1 else 0))} for i, r in enumerate(order, 1)]
+                rs.submit_game(t.pk, t.organizer, rows, day=day, map_name=self.rng.choice(MAPS))
 
     def playable(self, t):
         return list(t.matches.filter(status__in=["UPCOMING", "LIVE"], participant_a__isnull=False, participant_b__isnull=False)
@@ -146,7 +162,7 @@ class Command(BaseCommand):
 
         P = self.players
         # 1. finished solo cup with prizes
-        t1 = self.tournament(self.org, "FUUAST Open - PUBG Mobile", "PUBG Mobile", "SINGLE_ELIMINATION", "SOLO", 16, 50000,
+        t1 = self.tournament(self.org, "FUUAST Open - Valorant", "Valorant", "SINGLE_ELIMINATION", "SOLO", 16, 50000,
                              desc="Our opening solo knockout. Winner takes half the pool.")
         self.enter(t1, P[:12])
         self.prizes(t1, [50, 30, 20])
@@ -156,22 +172,16 @@ class Command(BaseCommand):
         self.play(t1)
         self.t1 = t1
 
-        # 2. ongoing team double elimination, one match live, a stream on air
-        t2 = self.tournament(self.org, "Islamabad Esports Cup", "PUBG Mobile", "DOUBLE_ELIMINATION", "TEAM", 8, 120000,
-                             seeding="RANKED", desc="Team double elimination - lose twice and you are out.")
+        # 2. ongoing PUBG Mobile points table: day 1 finished (4 games), day 2 has begun, a stream on air
+        t2 = self.tournament(self.org, "Islamabad Esports Cup", "PUBG Mobile", "BATTLE_ROYALE", "TEAM", 8, 120000,
+                             seeding="RANKED", desc="Two days, six games. Placement points plus 1 per kill; the team with most points wins.")
         self.enter(t2, self.teams)
         self.prizes(t2, [50, 25, 15, 10])
         self.start_now(t2)
-        self.play(t2, limit=4)
-        live = self.playable(t2)
-        if live:
-            ms.schedule_match(live[0], self.org, timezone.now() + timedelta(minutes=5), 60)
-            ms.start_match(live[0], self.org)
-            link = StreamLink.objects.create(tournament=t2, match=live[0], platform="TWITCH", url="https://www.twitch.tv/egs_official",
-                                             channel_identifier="egs_official", streamer_name="EGS Official", created_by=self.org)
-            set_live(link, True, 482)
-        if len(live) > 1:
-            ms.schedule_match(live[1], self.org, timezone.now() + timedelta(hours=3), 60)
+        self.royale_games(t2, [4, 1])
+        link = StreamLink.objects.create(tournament=t2, platform="TWITCH", url="https://www.twitch.tv/egs_official",
+                                         channel_identifier="egs_official", streamer_name="EGS Official", created_by=self.org)
+        set_live(link, True, 482)
         self.t2 = t2
 
         # 3. round robin, partly played
@@ -179,6 +189,10 @@ class Command(BaseCommand):
         self.enter(t3, P[6:12])
         self.start_now(t3)
         self.play(t3, limit=7)
+        live3 = self.playable(t3)
+        if live3:  # one knockout-style match is on right now
+            ms.schedule_match(live3[0], self.org2, timezone.now() + timedelta(minutes=5), 60)
+            ms.start_match(live3[0], self.org2)
         self.t3 = t3
 
         # 4. open for registration (solo)
@@ -192,9 +206,26 @@ class Command(BaseCommand):
                                   seeding="RANKED", days_to_start=14)
 
         # 6. cancelled
-        t6 = self.tournament(self.org2, "Weekend Warm-up (cancelled)", "PUBG Mobile", "SINGLE_ELIMINATION", "SOLO", 8, 5000, days_to_start=3)
+        t6 = self.tournament(self.org2, "Weekend Warm-up (cancelled)", "Valorant", "SINGLE_ELIMINATION", "SOLO", 8, 5000, days_to_start=3)
         self.enter(t6, P[20:24])
         ts.cancel_tournament(t6, self.org2, True)
+
+        # 7. finished PUBG Mobile cup over two days, with prizes
+        t7 = self.tournament(self.org, "FUUAST PUBG Cup", "PUBG Mobile", "BATTLE_ROYALE", "TEAM", 8, 60000,
+                             desc="Our first campus PUBG Mobile cup: two days, six games.")
+        self.enter(t7, self.teams)
+        self.prizes(t7, [50, 30, 20])
+        self.start_now(t7)
+        self.royale_games(t7, [3, 3])
+        rs.finish(t7.pk, self.org, True)
+
+        # 8. a finished scrim: practice, one day, nothing counts toward rankings
+        t8 = self.tournament(self.org2, "Friday Night Scrims", "PUBG Mobile", "BATTLE_ROYALE", "TEAM", 8, 0,
+                             event_type="SCRIM", desc="Practice lobby. Five games, one evening.")
+        self.enter(t8, self.teams)
+        self.start_now(t8)
+        self.royale_games(t8, [5])
+        rs.finish(t8.pk, self.org2, True)
 
         # a pending report for the admin to review and a few read notifications
         DisputeReport.objects.create(reporter=P[2].user, report_type="DISPUTE", tournament=t2,
@@ -211,4 +242,4 @@ class Command(BaseCommand):
         w("  Player    demo_p01 .. demo_p24 (demo_p01 is captain of Rawalpindi Raiders)")
         w("  Viewer    demo_viewer")
         w(f"  Tournaments: {Tournament.objects.filter(organizer__username__startswith=PREFIX).count()} "
-          f"(1 completed, 2 ongoing, 2 upcoming, 1 cancelled) · matches: {Match.objects.count()}")
+          f"(3 completed incl. 1 scrim, 2 ongoing, 2 upcoming, 1 cancelled) · matches: {Match.objects.count()}")

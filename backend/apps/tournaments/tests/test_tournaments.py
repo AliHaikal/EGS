@@ -11,7 +11,7 @@ from apps.tournaments.models import Tournament
 def payload(**over):
     start = timezone.now() + timedelta(days=10)
     data = {
-        "name": "Campus Cup", "game": "PUBG Mobile", "format": "SINGLE_ELIMINATION",
+        "name": "Campus Cup", "game": "Valorant", "format": "SINGLE_ELIMINATION",
         "participant_type": "TEAM", "seeding_mode": "RANDOM", "max_participants": 8,
         "max_team_size": 4, "prize_pool": "50000",
         "start_date": start.isoformat(), "registration_deadline": (start - timedelta(days=1)).isoformat(),
@@ -116,7 +116,7 @@ class TestTournamentLifecycle:
 
     def test_list_filters(self, make_user, client_for):
         oc = client_for(make_user("org", role="ORGANIZER"))
-        create(oc, name="A", game="PUBG Mobile")
+        create(oc, name="A", game="COD Mobile")
         create(oc, name="B", game="Valorant", format="ROUND_ROBIN")
         anon = APIClient()
         url = reverse("tournament-list")
@@ -131,7 +131,7 @@ class TestTournamentLifecycle:
 
 @pytest.mark.django_db
 class TestRegistration:
-    def _setup_team(self, make_user, client_for, name="cap", game="PUBG Mobile"):
+    def _setup_team(self, make_user, client_for, name="cap", game="Valorant"):
         c = client_for(make_user(name))
         res = c.post(reverse("team-list"), {"name": f"Team {name}", "game": game}, format="json")
         return c, res.data["team"]["id"]
@@ -152,7 +152,7 @@ class TestRegistration:
 
     def test_team_game_must_match(self, make_user, client_for):
         t = create(client_for(make_user("org", role="ORGANIZER")))
-        cc, team_id = self._setup_team(make_user, client_for, game="Valorant")
+        cc, team_id = self._setup_team(make_user, client_for, game="COD Mobile")
         assert cc.post(reverse("tournament-register", args=[t["id"]]), {"team_id": team_id}, format="json").status_code == 400
 
     def test_team_size_limit_from_tournament(self, make_user, client_for):

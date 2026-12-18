@@ -505,3 +505,16 @@ html, body { overflow-x: hidden; }
 .add-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px 12px; align-items: end; }
 .add-row .add-field { flex: none; min-width: 0; } .add-row .btn { justify-self: start; } .add-row .field-error { grid-column: 1 / -1; }
 .badge-scrim { align-self: flex-start; background: transparent; border: 1px solid var(--slate); color: var(--mist); text-transform: none; }
+
+/* Battle royale points table */
+.royale-table td.num, .royale-table th.num, .table td.num, .table th.num { text-align: right; white-space: nowrap; }
+.royale-table small { font-size: .72rem; }
+.royale-table tr.rank-1 td:first-child { box-shadow: inset 3px 0 0 var(--lime); }
+.royale-table tr.rank-2 td:first-child { box-shadow: inset 3px 0 0 var(--cloud); }
+.royale-table tr.rank-3 td:first-child { box-shadow: inset 3px 0 0 var(--slate); }
+.points-editor { border: 1px solid var(--line); padding: 14px 16px 16px; margin: 0; }
+.points-editor legend { padding: 0 6px; font-family: "Barlow Condensed", sans-serif; letter-spacing: .04em; }
+.points-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 8px; }
+.points-cell { display: flex; flex-direction: column; gap: 3px; }
+.input-error { border-color: var(--bad) !important; }
+.badge-scrim { align-self: flex-start; }

@@ -13,4 +13,4 @@ class TournamentFilter(django_filters.FilterSet):
 
     class Meta:
         model = Tournament
-        fields = ["game", "status", "format", "participant_type", "date_from", "date_to", "organizer"]
+        fields = ["game", "status", "format", "event_type", "participant_type", "date_from", "date_to", "organizer"]

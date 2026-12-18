@@ -25,8 +25,18 @@ def test_seed_creates_every_state(seeded):
     assert Match.objects.filter(status="LIVE").exists()
     assert StreamLink.objects.filter(is_live=True).exists()
     assert DisputeReport.objects.exists()
-    done = Tournament.objects.get(name__startswith="FUUAST Open")
+    done = Tournament.objects.get(name="FUUAST Open - Valorant")
     assert PrizeAward.objects.filter(tournament=done).count() == 3
+
+
+def test_seed_has_points_table_events_and_a_scrim(seeded):
+    cup = Tournament.objects.get(name="FUUAST PUBG Cup")
+    assert (cup.format, cup.status, cup.royale_games.count()) == ("BATTLE_ROYALE", "COMPLETED", 6)
+    assert PrizeAward.objects.filter(tournament=cup).count() == 3
+    live = Tournament.objects.get(name="Islamabad Esports Cup")
+    assert live.status == "ONGOING" and live.royale_games.count() == 5 and live.streams.filter(is_live=True).exists()
+    scrim = Tournament.objects.get(event_type="SCRIM")
+    assert scrim.status == "COMPLETED" and not PrizeAward.objects.filter(tournament=scrim).exists()
 
 
 def test_seed_accounts_can_log_in(seeded, client):
@@ -39,7 +49,7 @@ def test_seed_refuses_twice_and_reset_works(seeded):
     with pytest.raises(CommandError):
         call_command("seed_demo")
     call_command("seed_demo", "--reset", stdout=open("/dev/null", "w"))
-    assert Tournament.objects.count() == 6
+    assert Tournament.objects.count() == 8
 
 
 def test_seed_refuses_without_debug(settings):

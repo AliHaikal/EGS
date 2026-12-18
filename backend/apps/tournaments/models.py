@@ -5,6 +5,8 @@ from django.db.models import Q
 from apps.players.models import PlayerProfile
 from apps.teams.models import Team
 
+from .rules import DEFAULT_KILL_POINTS, default_placement_points
+
 
 class Tournament(models.Model):
     """Core competition record. References: SRS-36..SRS-51, UC-10, UC-11."""
@@ -13,6 +15,11 @@ class Tournament(models.Model):
         SINGLE = "SINGLE_ELIMINATION", "Single Elimination"
         DOUBLE = "DOUBLE_ELIMINATION", "Double Elimination"
         ROUND_ROBIN = "ROUND_ROBIN", "Round Robin"
+        BATTLE_ROYALE = "BATTLE_ROYALE", "Battle royale (points table)"
+
+    class EventType(models.TextChoices):
+        TOURNAMENT = "TOURNAMENT", "Tournament"
+        SCRIM = "SCRIM", "Scrim (practice)"
 
     class ParticipantType(models.TextChoices):
         TEAM = "TEAM", "Team"
@@ -31,6 +38,10 @@ class Tournament(models.Model):
     name = models.CharField(max_length=120, unique=True)  # SRS-38
     game = models.CharField(max_length=60, db_index=True)
     format = models.CharField(max_length=20, choices=Format.choices, db_index=True)
+    event_type = models.CharField(max_length=12, choices=EventType.choices, default=EventType.TOURNAMENT, db_index=True)
+    # Battle royale scoring: points for each finishing place, plus points per kill, in EVERY game.
+    placement_points = models.JSONField(default=default_placement_points, blank=True)
+    kill_points = models.PositiveSmallIntegerField(default=DEFAULT_KILL_POINTS)
     participant_type = models.CharField(
         max_length=10, choices=ParticipantType.choices, default=ParticipantType.TEAM
     )

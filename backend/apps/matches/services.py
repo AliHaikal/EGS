@@ -62,6 +62,8 @@ def generate_bracket(tournament_id, user, force=False, rng=None):
     """UC-15: seed the entries and build every match of the chosen format."""
     tournament = get_object_or_404(Tournament.objects.select_for_update(), pk=tournament_id)
     require_owner_or_admin(tournament, user)
+    if tournament.format == Tournament.Format.BATTLE_ROYALE:
+        raise ValidationError({"detail": "Battle royale events have no bracket. Start the event and enter game results instead."})
     if tournament.status != Tournament.Status.UPCOMING or tournament.matches.exists():
         raise ValidationError({"detail": "A bracket has already been generated or the tournament is not upcoming."})
     if timezone.now() < tournament.registration_deadline and not force:

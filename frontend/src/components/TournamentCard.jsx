@@ -16,6 +16,7 @@ export default function TournamentCard({ t }) {
       </div>
       <div className="t-body">
         <h3>{t.name}</h3>
+        {t.event_type === "SCRIM" && <span className="badge badge-scrim">Scrim</span>}
         <p className="muted">{t.game} · {formatLabel(t.format)}</p>
         <div className="t-meta">
           <span><Coins size={14} /> {fmtMoney(t.prize_pool)}</span>

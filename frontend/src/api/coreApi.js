@@ -38,6 +38,13 @@ export const FORMATS = [
   ["DOUBLE_ELIMINATION", "Double Elimination"],
   ["ROUND_ROBIN", "Round Robin"],
 ];
+FORMATS.push(["BATTLE_ROYALE", "Points table (battle royale)"]);
+export const BRACKET_FORMATS = FORMATS.filter(([k]) => k !== "BATTLE_ROYALE");
+/** Battle royale games put 16+ teams in one match and rank them by points, so they use a points table, not a bracket. */
+export const BR_GAMES = ["PUBG Mobile", "Free Fire"];
+export const isBattleRoyale = (game) => BR_GAMES.includes(game);
+/** PUBG Mobile esports (PMGC style). Places not listed score 0. */
+export const DEFAULT_PLACEMENT_POINTS = { 1: 10, 2: 6, 3: 5, 4: 4, 5: 3, 6: 2, 7: 1, 8: 1 };
 export const formatLabel = (v) => FORMATS.find(([k]) => k === v)?.[1] || v;
 export const fmtDate = (iso) =>
   iso ? new Date(iso).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }) : "—";
@@ -106,3 +113,16 @@ export const archiveApi = {
   removeAward: (id) => apiClient.delete(`/archive/awards/${id}/`),
 };
 export const money = (v) => (v === null || v === undefined || v === "" ? "" : `Rs. ${Number(v).toLocaleString("en-PK")}`);
+
+/** Battle royale points table: games, placements, kills. */
+export const royaleApi = {
+  get: (tid, day) => apiClient.get(`/tournaments/${tid}/royale/`, { params: day ? { day } : {} }).then(data),
+  start: (tid, force = false) => apiClient.post(`/tournaments/${tid}/royale/start/`, { force }).then(data),
+  addGame: (tid, body) => apiClient.post(`/tournaments/${tid}/royale/games/`, body).then(data),
+  updateGame: (tid, number, body) => apiClient.put(`/tournaments/${tid}/royale/games/${number}/`, body).then(data),
+  removeGame: (tid, number) => apiClient.delete(`/tournaments/${tid}/royale/games/${number}/`),
+  finish: (tid) => apiClient.post(`/tournaments/${tid}/royale/finish/`, { confirm: true }).then(data),
+};
+/** Points a team earns in one game: placement points from the table plus kills x points per kill. */
+export const gamePoints = (table, killPoints, place, kills) =>
+  (Number(table?.[String(place)]) || 0) + (Number(kills) || 0) * (Number(killPoints) || 0);
