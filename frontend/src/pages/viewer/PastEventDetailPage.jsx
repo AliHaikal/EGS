@@ -60,6 +60,7 @@ export default function PastEventDetailPage() {
         {e.image && <img src={e.image} alt={`${e.name} cover`} />}
         <div className="event-hero-text">
           <h1 className="page-title" style={{ margin: 0 }}>{e.name}</h1>
+          {e.event_type === "SCRIM" && <span className="badge badge-scrim" style={{ alignSelf: "flex-start" }}>Scrim (practice)</span>}
           <p className="muted" style={{ margin: "6px 0 0" }}>
             {e.game}{e.event_date ? ` · ${new Date(e.event_date).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}` : ""}
             {e.organizer_name ? ` · by ${e.organizer_name}` : ""}</p>

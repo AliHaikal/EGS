@@ -9,17 +9,18 @@ export default function PastEventsPage() {
   const { user } = useAuth();
   const staff = user && ["ORGANIZER", "ADMIN"].includes(user.role);
   const [game, setGame] = useState("");
+  const [kind, setKind] = useState("");
   const [search, setSearch] = useState("");
   const [rows, setRows] = useState(null);
   const [error, setError] = useState("");
 
   useEffect(() => {
     const t = setTimeout(() => {
-      archiveApi.list({ ...(game && { game }), ...(search && { search }), page_size: 50 })
+      archiveApi.list({ ...(game && { game }), ...(kind && { type: kind }), ...(search && { search }), page_size: 50 })
         .then((d) => { setRows(d.results); setError(""); }).catch(() => setError("Could not load past events."));
     }, 250);
     return () => clearTimeout(t);
-  }, [game, search]);
+  }, [game, kind, search]);
 
   return (
     <div className="form-stack" style={{ gap: 16 }}>
@@ -29,6 +30,11 @@ export default function PastEventsPage() {
           <p className="muted" style={{ margin: 0 }}>Results from tournaments held by our partner organizations: champions, final placings and award winners.</p>
         </div>
         {staff && <Link className="btn btn-primary" to="/past-events/new"><Plus size={16} /> Add past event</Link>}
+      </div>
+      <div className="chips" style={{ margin: 0 }} role="group" aria-label="Event type">
+        {[["", "All"], ["TOURNAMENT", "Tournaments"], ["SCRIM", "Scrims"]].map(([k, l]) => (
+          <button key={k} type="button" className={kind === k ? "chip active" : "chip"} onClick={() => setKind(k)}>{l}</button>
+        ))}
       </div>
       <div className="toolbar" style={{ margin: 0 }}>
         <input className="input" placeholder="Search by event name" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Search past events" />
@@ -49,6 +55,7 @@ export default function PastEventsPage() {
               <div className="event-img">{e.image ? <img src={e.image} alt="" loading="lazy" /> : <Trophy size={34} />}</div>
               <div className="event-body">
                 <b>{e.name}</b>
+                {e.event_type === "SCRIM" && <span className="badge badge-scrim">Scrim</span>}
                 <span className="muted small">{e.game}{e.event_date ? ` · ${new Date(e.event_date).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}` : ""}</span>
                 {e.organizer_name && <span className="muted small">By {e.organizer_name}</span>}
                 {e.champion && <span className="small">Champion: <b>{e.champion}</b></span>}

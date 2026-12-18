@@ -33,6 +33,8 @@ class PastEventViewSet(ArchiveBase):
         p = self.request.query_params
         if p.get("game"):
             qs = qs.filter(game__iexact=p["game"])
+        if p.get("type") in ("TOURNAMENT", "SCRIM"):
+            qs = qs.filter(event_type=p["type"])
         if p.get("search"):
             qs = qs.filter(name__icontains=p["search"])
         return qs

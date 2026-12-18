@@ -52,6 +52,17 @@ def test_parse_sample():
     assert parse(SAMPLE, prefer="table")[0][0]["placings"][1]["team_name"] == "CHRONICLES ESPORTS"
 
 
+def test_event_type_read_from_file():
+    ev, warn = parse("## Event: A\nType: Scrim\nGame: G\n## Event: B\nGame: G\n## Event: C\nType: Weird\nGame: G\n")
+    assert [e["event_type"] for e in ev] == ["SCRIM", "TOURNAMENT", "TOURNAMENT"]
+    assert any("not recognised" in w for w in warn)
+
+
+def test_real_files_scrims():
+    ev, _ = parse("\n".join(p.read_text(encoding="utf-8") for p in sorted(DATA.glob("*.md"))))
+    assert sorted(e["name"] for e in ev if e["event_type"] == "SCRIM") == ["ALL PMPS MERGE D3", "PUBGM TIER1", "PUBGM TIER2", "PUBGM TIER3"]
+
+
 def test_missing_and_duplicate_places_are_flagged():
     ev, warn = parse("## Event: X\nGame: G\nPlacings:\n1 | A |\n3 | B |\n3 | C |\n")
     assert any("missing" in w for w in warn) and any("appears twice" in w for w in warn)

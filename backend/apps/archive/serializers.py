@@ -46,7 +46,7 @@ class PastEventSerializer(ImageMixin, serializers.ModelSerializer):
 
     class Meta:
         model = PastEvent
-        fields = ["id", "name", "game", "organizer_name", "event_date", "prize_pool", "summary", "image",
+        fields = ["id", "name", "game", "event_type", "organizer_name", "event_date", "prize_pool", "summary", "image",
                   "placings", "awards", "created_by", "created_by_name", "created_at"]
         read_only_fields = ["created_by", "created_at"]
 
@@ -56,7 +56,7 @@ class PastEventListSerializer(PastEventSerializer):
     mvp = serializers.SerializerMethodField()
 
     class Meta(PastEventSerializer.Meta):
-        fields = ["id", "name", "game", "organizer_name", "event_date", "prize_pool", "image", "champion", "mvp"]
+        fields = ["id", "name", "game", "event_type", "organizer_name", "event_date", "prize_pool", "image", "champion", "mvp"]
 
     def get_champion(self, obj):
         p = next((p for p in obj.placings.all() if p.rank == 1), None)

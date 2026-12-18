@@ -51,6 +51,14 @@ class TestArchive:
         row = APIClient().get(reverse("archive-event-list")).data["results"][0]
         assert row["champion"] == "Alpha" and row["mvp"] == "Zed"
 
+    def test_filter_by_event_type(self, make_user, client_for):
+        c = client_for(make_user("org", role="ORGANIZER"))
+        make_event(c, name="Cup")
+        make_event(c, name="Practice", event_type="SCRIM")
+        names = lambda q: sorted(r["name"] for r in APIClient().get(reverse("archive-event-list"), q).data["results"])
+        assert names({}) == ["Cup", "Practice"] and names({"type": "SCRIM"}) == ["Practice"] and names({"type": "TOURNAMENT"}) == ["Cup"]
+        assert make_event(c, name="Bad", event_type="NOPE").status_code == 400
+
     def test_duplicate_rank_rejected(self, make_user, client_for):
         c = client_for(make_user("org", role="ORGANIZER"))
         ev = make_event(c).data

@@ -46,6 +46,7 @@ Display images:
 
 ## Event: ALL PMPS MERGE D3
 Organizer: 98 Scrim System
+Type: Scrim
 Game: PUBG Mobile
 Date: ?
 Prize pool: ?
@@ -81,6 +82,7 @@ Display images:
 
 ## Event: PUBGM TIER3
 Organizer: 98 Scrim System
+Type: Scrim
 Game: PUBG Mobile
 Date: ?
 Prize pool: ?
@@ -114,6 +116,7 @@ Display images:
 
 ## Event: PUBGM TIER2
 Organizer: 98 Scrim System
+Type: Scrim
 Game: PUBG Mobile
 Date: ?
 Prize pool: ?
@@ -147,6 +150,7 @@ Display images:
 
 ## Event: PUBGM TIER1
 Organizer: 98 Scrim System
+Type: Scrim
 Game: PUBG Mobile
 Date: ?
 Prize pool: ?

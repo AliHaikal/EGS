@@ -58,7 +58,7 @@ class Command(BaseCommand):
         with transaction.atomic():
             for e in events:
                 exists = PastEvent.objects.filter(name=e["name"], organizer_name=e["organizer_name"], game=e["game"])
-                tag = f"{e['name']} [{e['organizer_name']}] {len(e['placings'])} placings, {len(e['awards'])} awards"
+                tag = f"{e['name']} ({e['event_type'].lower()}) [{e['organizer_name']}] {len(e['placings'])} placings, {len(e['awards'])} awards"
                 if exists.exists() and not o["replace"]:
                     self.stdout.write(f"  skip   {tag} (already imported; use --replace to redo)")
                     skipped += 1
@@ -88,7 +88,7 @@ class Command(BaseCommand):
 
     def _save(self, e, owner, images, warnings):
         cover = self._picture(e["display_images"][0] if e["display_images"] else "", images, warnings, e["name"])
-        ev = PastEvent(name=e["name"], game=e["game"], organizer_name=e["organizer_name"], event_date=e["event_date"],
+        ev = PastEvent(name=e["name"], game=e["game"], event_type=e["event_type"], organizer_name=e["organizer_name"], event_date=e["event_date"],
                        prize_pool=e["prize_pool"], created_by=owner)
         if cover:
             ev.image.save(cover.name, cover, save=False)

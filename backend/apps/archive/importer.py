@@ -53,7 +53,7 @@ def parse(text, prefer="table"):
         if s.startswith("## "):
             cur, section = None, None
             if s[3:].lower().startswith("event:"):
-                cur = {"name": _clean(s.split(":", 1)[1]), "organizer_name": "", "game": "", "event_date": None,
+                cur = {"name": _clean(s.split(":", 1)[1]), "organizer_name": "", "game": "", "event_type": "TOURNAMENT", "event_date": None,
                        "prize_pool": None, "placings": [], "awards": [], "display_images": [], "_raw": {}}
                 events.append(cur)
             continue
@@ -64,6 +64,12 @@ def parse(text, prefer="table"):
         low = s.lower()
         if low.startswith("organizer:"):
             cur["organizer_name"] = _clean(s.split(":", 1)[1])
+        elif low.startswith("type:"):
+            t = _clean(s.split(":", 1)[1]).upper()
+            if t in ("TOURNAMENT", "SCRIM"):
+                cur["event_type"] = t
+            else:
+                warnings.append(f"{cur['name']}: type '{t}' not recognised (use Tournament or Scrim), treated as Tournament")
         elif low.startswith("game:"):
             cur["game"] = _clean(s.split(":", 1)[1])
         elif low.startswith("date:"):

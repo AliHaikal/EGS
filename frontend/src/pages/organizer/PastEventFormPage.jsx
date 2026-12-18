@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { extractApiErrors } from "../../api/authApi";
 import { GAMES, archiveApi } from "../../api/coreApi";
 
-const EMPTY = { name: "", game: GAMES[0], organizer_name: "", event_date: "", prize_pool: "", summary: "" };
+const EMPTY = { name: "", game: GAMES[0], event_type: "TOURNAMENT", organizer_name: "", event_date: "", prize_pool: "", summary: "" };
 
 /** Add or edit a past event. Placings and awards are added on the event page afterwards. */
 export default function PastEventFormPage() {
@@ -18,7 +18,7 @@ export default function PastEventFormPage() {
   useEffect(() => {
     if (!id) return;
     archiveApi.get(id).then((e) => setF({
-      name: e.name, game: e.game, organizer_name: e.organizer_name || "", event_date: e.event_date || "",
+      name: e.name, game: e.game, event_type: e.event_type || "TOURNAMENT", organizer_name: e.organizer_name || "", event_date: e.event_date || "",
       prize_pool: e.prize_pool ? Number(e.prize_pool) : "", summary: e.summary || "",
     })).catch((er) => setGeneral(extractApiErrors(er).general));
   }, [id]);
@@ -47,6 +47,9 @@ export default function PastEventFormPage() {
         <div className="form-group"><label className="form-label" htmlFor="pe-game">Game</label>
           <input id="pe-game" className="input" list="pe-games" value={f.game} onChange={set("game")} required />
           <datalist id="pe-games">{GAMES.map((g) => <option key={g} value={g} />)}</datalist>{err("game")}</div>
+        <div className="form-group"><label className="form-label" htmlFor="pe-type">Type</label>
+          <select id="pe-type" className="select" value={f.event_type} onChange={set("event_type")}>
+            <option value="TOURNAMENT">Tournament</option><option value="SCRIM">Scrim (practice)</option></select>{err("event_type")}</div>
         <div className="form-group"><label className="form-label" htmlFor="pe-date">Date</label>
           <input id="pe-date" type="date" className="input" value={f.event_date} onChange={set("event_date")} />{err("event_date")}</div>
         <div className="form-group"><label className="form-label" htmlFor="pe-org">Organizer</label>

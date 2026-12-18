@@ -121,7 +121,7 @@ export default function HomePage() {
             {past.map((e) => (
               <Link key={e.id} to={`/past-events/${e.id}`} className="card event-card">
                 <div className="event-img">{e.image ? <img src={e.image} alt="" loading="lazy" /> : null}</div>
-                <div className="event-body"><b>{e.name}</b><span className="muted small">{e.game}</span>
+                <div className="event-body"><b>{e.name}</b>{e.event_type === "SCRIM" && <span className="badge badge-scrim">Scrim</span>}<span className="muted small">{e.game}</span>
                   {e.champion && <span className="small">Champion: <b>{e.champion}</b></span>}
                   {e.mvp && <span className="small">MVP: <b>{e.mvp}</b></span>}</div>
               </Link>))}

@@ -7,8 +7,11 @@ from django.db import models
 
 
 class PastEvent(models.Model):
+    TYPES = [("TOURNAMENT", "Tournament"), ("SCRIM", "Scrim")]
+
     name = models.CharField(max_length=150)
     game = models.CharField(max_length=60)
+    event_type = models.CharField(max_length=12, choices=TYPES, default="TOURNAMENT")
     organizer_name = models.CharField(max_length=120, blank=True)
     event_date = models.DateField(null=True, blank=True)
     prize_pool = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
