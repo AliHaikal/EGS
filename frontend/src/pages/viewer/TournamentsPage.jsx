@@ -17,7 +17,7 @@ export default function TournamentsPage() {
   const [count, setCount] = useState(0);
   const [page, setPage] = useState(1);
   const [params] = useSearchParams();
-  const [filters, setFilters] = useState({ search: params.get("search") || "", game: "", format: "", status: "", date_from: "", date_to: "" });
+  const [filters, setFilters] = useState({ search: params.get("search") || "", game: "", format: "", event_type: "", status: "", date_from: "", date_to: "" });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -54,6 +54,9 @@ export default function TournamentsPage() {
         <select className="select" value={filters.game} onChange={set("game")}>
           <option value="">All games</option>
           {GAMES.map((g) => <option key={g}>{g}</option>)}
+        </select>
+        <select className="select" value={filters.event_type} onChange={set("event_type")} aria-label="Type">
+          <option value="">Tournaments and scrims</option><option value="TOURNAMENT">Tournaments only</option><option value="SCRIM">Scrims only</option>
         </select>
         <select className="select" value={filters.format} onChange={set("format")}>
           <option value="">All formats</option>

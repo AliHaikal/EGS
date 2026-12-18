@@ -4,10 +4,12 @@ from django.utils import timezone
 from rest_framework import serializers
 
 from .models import Tournament, TournamentRegistration
+from .rules import clean_placement_points, is_battle_royale
 
 EDITABLE = [
     "name", "game", "format", "participant_type", "seeding_mode", "max_participants",
     "max_team_size", "prize_pool", "start_date", "end_date", "registration_deadline", "description",
+    "event_type", "placement_points", "kill_points",
 ]
 
 
@@ -52,8 +54,30 @@ class TournamentSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError("Prize pool cannot be negative.")
         return value
 
+    def validate_placement_points(self, value):
+        try:
+            return clean_placement_points(value)
+        except ValueError as e:
+            raise serializers.ValidationError(str(e))
+
+    def validate_kill_points(self, value):
+        if not 0 <= value <= 10:
+            raise serializers.ValidationError("Points per kill must be between 0 and 10.")
+        return value
+
     def validate(self, attrs):
         inst = self.instance
+        game = attrs.get("game", inst.game if inst else "")
+        fmt = attrs.get("format", inst.format if inst else None)
+        br_game, br_format = is_battle_royale(game), fmt == Tournament.Format.BATTLE_ROYALE
+        # Only check the pairing when it is being set. Older events (and edits to their dates) stay editable.
+        check_pair = inst is None or "game" in attrs or "format" in attrs
+        if check_pair and br_game and not br_format:
+            raise serializers.ValidationError({"format": [
+                f"{game} is a battle royale game. Its results are ranked on a points table, not a bracket."]})
+        if check_pair and br_format and not br_game:
+            raise serializers.ValidationError({"format": [
+                "The points table is for battle royale games (PUBG Mobile, Free Fire). Pick a bracket format."]})
         start = attrs.get("start_date", inst.start_date if inst else None)
         end = attrs.get("end_date", inst.end_date if inst else None)
         deadline = attrs.get("registration_deadline", inst.registration_deadline if inst else None)

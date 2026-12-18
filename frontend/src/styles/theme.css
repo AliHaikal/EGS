@@ -224,7 +224,7 @@ a { color: var(--lime); text-decoration: none; } a:hover { text-decoration: unde
 .bar-track { background: var(--navy-700); height: 10px; overflow: hidden; } .bar-fill { background: var(--cloud); height: 100%; } .bar-num { text-align: right; }
 .spark { display: flex; align-items: flex-end; gap: 4px; height: 110px; } .spark-col { flex: 1; height: 100%; display: flex; align-items: flex-end; } .spark-bar { width: 100%; background: var(--lime); border-radius: 2px 2px 0 0; }
 
-/* =====================================================================
+/* ==============================================================
    Effects kit (original implementations of common "Uiverse-style" effects)
    ===================================================================== */
 
@@ -311,7 +311,7 @@ input[type="checkbox"]:checked::after { transform: rotate(45deg) scale(1); } inp
   .t-card:hover { transform: none; } html { scroll-behavior: auto; }
 }
 
-/* =====================================================================
+/* ==============================================================
    Motion pass: pixel numbers, animated hero, stat strip, splash, loaders
    ===================================================================== */
 :root { --slate: #5b6b9a; --grey: #e6e9f0; --font-pixel: "Silkscreen", "Barlow Condensed", monospace; }
@@ -372,7 +372,7 @@ input[type="checkbox"]:checked::after { transform: rotate(45deg) scale(1); } inp
 .split-word { display: inline-block; white-space: nowrap; }
 .stat-strip b { font-size: 2.1rem; }
 
-/* =====================================================================
+/* ==============================================================
    Slim header, search, account menu, sidebar, footer, auth, home sections
    ===================================================================== */
 .navbar { background: rgba(7,11,29,.88); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
@@ -506,7 +506,7 @@ html, body { overflow-x: hidden; }
 .add-row .add-field { flex: none; min-width: 0; } .add-row .btn { justify-self: start; } .add-row .field-error { grid-column: 1 / -1; }
 .badge-scrim { align-self: flex-start; background: transparent; border: 1px solid var(--slate); color: var(--mist); text-transform: none; }
 
-/* =====================================================================
+/* ==============================================================
    Premium pass: visual polish only (depth, softer corners, game artwork).
    No transitions, animations or behaviour are changed in this block.
    ===================================================================== */
@@ -621,3 +621,16 @@ body {
   .nav-link.gm-btn { width: 100%; }
   .gamesmenu-pop { position: static; width: auto; max-width: none; margin: 4px 0 8px; box-shadow: none; animation: none; }
 }
+
+/* Battle royale points table */
+.royale-table td.num, .royale-table th.num, .table td.num, .table th.num { text-align: right; white-space: nowrap; }
+.royale-table small { font-size: .72rem; }
+.royale-table tr.rank-1 td:first-child { box-shadow: inset 3px 0 0 var(--lime); }
+.royale-table tr.rank-2 td:first-child { box-shadow: inset 3px 0 0 var(--cloud); }
+.royale-table tr.rank-3 td:first-child { box-shadow: inset 3px 0 0 var(--slate); }
+.points-editor { border: 1px solid var(--line); padding: 14px 16px 16px; margin: 0; }
+.points-editor legend { padding: 0 6px; font-family: "Barlow Condensed", sans-serif; letter-spacing: .04em; }
+.points-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 8px; }
+.points-cell { display: flex; flex-direction: column; gap: 3px; }
+.input-error { border-color: var(--bad) !important; }
+.badge-scrim { align-self: flex-start; }

@@ -59,6 +59,24 @@ def recalculate_tournament(tournament):
         logger.exception("Leaderboard recalculation failed for tournament %s", tournament.pk)
 
 
+def recalculate_royale(tournament):
+    """Battle royale standings: one row per team from the points table (wins = games won, score_diff = kills)."""
+    from apps.royale.services import standings  # local import: royale imports this module
+
+    with transaction.atomic():
+        existing = {e.registration_id: e for e in tournament.leaderboard_entries.all()}
+        for row in standings(tournament):
+            values = {"wins": row["wwcd"], "losses": row["games"] - row["wwcd"], "score_diff": row["kills"],
+                      "points": row["total"], "rank": row["rank"]}
+            entry = existing.get(row["registration"])
+            if entry is None:
+                LeaderboardEntry.objects.create(tournament=tournament, registration_id=row["registration"], **values)
+            else:
+                for k, v in values.items():
+                    setattr(entry, k, v)
+                entry.save()
+
+
 def _members(reg):
     if reg.player_id:
         return [reg.player]
@@ -79,10 +97,13 @@ def finalize_tournament(tournament, placements):
         entry = entries.get(reg.pk)
         if entry is None:
             continue
+        royale = tournament.format == "BATTLE_ROYALE"
         for player in _members(reg):
             player.total_wins += entry.wins
-            player.total_losses += entry.losses
-            player.global_points += entry.points + PLACEMENT_BONUS.get(place, 0)
+            # A battle royale game is not a loss for the 15 teams that did not win it, so only brackets count losses.
+            player.total_losses += 0 if royale else entry.losses
+            # Points tables run in the tens or hundreds, so global points use the same scale as a bracket: wins x 3.
+            player.global_points += (entry.wins * WIN_POINTS if royale else entry.points) + PLACEMENT_BONUS.get(place, 0)
             player.save(update_fields=["total_wins", "total_losses", "global_points"])
     refresh_global_ranks()
 
@@ -140,6 +161,7 @@ def leaderboard_rows(kind, tournament=None, game=None, period="all"):
                                  "wins": e.wins, "losses": e.losses, "points": e.points})
         return "tournament", rows
 
+    base = base.exclude(tournament__event_type="SCRIM")  # practice sessions never count toward rankings
     days = PERIODS.get(period)
     if kind == "player" and not game and days is None:
         profiles = PlayerProfile.objects.filter(global_rank__isnull=False).select_related("user").order_by("global_rank")[:100]

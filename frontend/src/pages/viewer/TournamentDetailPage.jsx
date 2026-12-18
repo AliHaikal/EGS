@@ -2,7 +2,10 @@ import Loader from "../../components/Loader";
 import React, { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { extractApiErrors } from "../../api/authApi";
-import { fmtDate, fmtMoney, formatLabel, leaderboardApi, matchesApi, prizesApi, streamsApi, teamsApi, tournamentsApi } from "../../api/coreApi";
+import { fmtDate, fmtMoney, formatLabel, leaderboardApi, matchesApi, prizesApi, royaleApi, streamsApi, teamsApi, tournamentsApi } from "../../api/coreApi";
+import RoyaleBoard from "../../components/RoyaleBoard";
+import RoyaleGameForm from "../../components/RoyaleGameForm";
+import RoyaleGames from "../../components/RoyaleGames";
 import ConfirmModal from "../../components/ConfirmModal";
 import Bracket from "../../components/Bracket";
 import OrganizerMatchPanel from "../../components/OrganizerMatchPanel";
@@ -33,6 +36,12 @@ export default function TournamentDetailPage() {
   const [streams, setStreams] = useState([]);
   const [picked, setPicked] = useState(null);
   const [confirmForce, setConfirmForce] = useState(false);
+  const [royale, setRoyale] = useState(null);
+  const [rday, setRday] = useState(null);
+  const [gameForm, setGameForm] = useState(null); // null = closed, {} = new game, {game} = correcting one
+  const [confirmFinish, setConfirmFinish] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(null);
+  const firstTab = React.useRef(false);
 
   const load = useCallback(async () => {
     try {
@@ -54,22 +63,32 @@ export default function TournamentDetailPage() {
   useEffect(() => { load(); }, [load]);
 
   const ptype = t?.participant_type === "TEAM" ? "team" : "player";
+  const isBR = t?.format === "BATTLE_ROYALE";
   const loadExtras = useCallback(async () => {
     try {
-      const [b, st, pz, sm] = await Promise.all([
-        matchesApi.bracket(id),
-        leaderboardApi.get({ tournament: id, type: ptype }),
+      const [b, st, pz, sm, ry] = await Promise.all([
+        isBR ? null : matchesApi.bracket(id),
+        isBR ? null : leaderboardApi.get({ tournament: id, type: ptype }),
         prizesApi.get(id),
         streamsApi.list({ tournament: id, page_size: 50 }),
+        isBR ? royaleApi.get(id, rday) : null,
       ]);
-      setBracket(b); setStandings(st); setPrizes(pz); setStreams(sm.results || []);
+      setBracket(b); setStandings(st); setPrizes(pz); setStreams(sm.results || []); setRoyale(ry);
       setPicked((cur) => {
-        if (!cur) return cur;
+        if (!cur || !b) return cur;
         const all = [...b.winners, ...b.losers, ...b.grand_final, ...b.round_robin].flatMap((r) => r.matches);
         return all.find((m) => m.id === cur.id) || null;
       });
     } catch { /* tabs show their empty states */ }
-  }, [id, ptype]);
+  }, [id, ptype, isBR, rday]);
+
+  // Points-table events open on the table once they have started.
+  useEffect(() => {
+    if (t && !firstTab.current) {
+      firstTab.current = true;
+      if (t.format === "BATTLE_ROYALE" && t.status !== "UPCOMING") setTab("table");
+    }
+  }, [t]);
 
   const status = t?.status;
   // Live updates over WebSocket (SRS-88, SRS-100); polling is only a fallback while it is down.
@@ -91,9 +110,9 @@ export default function TournamentDetailPage() {
     setConfirmForce(false);
     setBanner({ error: "", success: "" });
     try {
-      const res = await matchesApi.generate(id, force);
+      const res = isBR ? await royaleApi.start(id, force) : await matchesApi.generate(id, force);
       setBanner({ error: "", success: res.message });
-      setTab("bracket");
+      setTab(isBR ? "table" : "bracket");
       load(); loadExtras();
     } catch (e) {
       const p = extractApiErrors(e);
@@ -123,6 +142,19 @@ export default function TournamentDetailPage() {
     }
   };
 
+  const gameSaved = (msg) => { setGameForm(null); setBanner({ error: "", success: msg }); load(); loadExtras(); };
+  const doDeleteGame = async () => {
+    const g = confirmDelete;
+    setConfirmDelete(null);
+    try { await royaleApi.removeGame(id, g.number); setBanner({ error: "", success: `Game ${g.number} removed.` }); loadExtras(); }
+    catch (e) { setBanner({ error: extractApiErrors(e).general, success: "" }); }
+  };
+  const doFinish = async () => {
+    setConfirmFinish(false);
+    try { const res = await royaleApi.finish(id); setBanner({ error: "", success: res.message }); load(); loadExtras(); }
+    catch (e) { setBanner({ error: extractApiErrors(e).general || extractApiErrors(e).fields.confirm, success: "" }); }
+  };
+
   const doCancel = async () => {
     setConfirmCancel(false);
     try {
@@ -139,7 +171,10 @@ export default function TournamentDetailPage() {
       <Link to="/tournaments" className="muted">← All tournaments</Link>
       <div className="detail-head card" style={gameStyle(t.game)}>
         <GameMark game={t.game} size={132} className="head-mark" />
-        <StatusBadge status={t.status} />
+        <div className="row-gap" style={{ gap: 8 }}>
+          <StatusBadge status={t.status} />
+          {t.event_type === "SCRIM" && <span className="badge badge-scrim">Scrim (practice)</span>}
+        </div>
         <h1>{t.name}</h1>
         <p className="muted" style={{ margin: 0 }}>
           <GameName game={t.game} size={20} /> · {formatLabel(t.format)} · organized by {t.organizer_username}
@@ -150,12 +185,47 @@ export default function TournamentDetailPage() {
       {banner.success && <div className="alert alert-success">{banner.success}</div>}
 
       <div className="tabs" role="tablist">
-        {[["overview", "Overview"], ["bracket", "Bracket"], ["standings", "Standings"], ["prizes", "Prizes"], ["streams", "Streams"]].map(([k, l]) => (
+        {(isBR
+          ? [["overview", "Overview"], ["table", "Points table"], ["games", "Games"], ...(t.event_type === "SCRIM" ? [] : [["prizes", "Prizes"]]), ["streams", "Streams"]]
+          : [["overview", "Overview"], ["bracket", "Bracket"], ["standings", "Standings"], ["prizes", "Prizes"], ["streams", "Streams"]]).map(([k, l]) => (
           <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? "tab active" : "tab"} onClick={() => setTab(k)}>{l}{k === "streams" && streams.some((x) => x.is_live) ? <span className="tab-live"><i className="dot dot-live" aria-hidden="true" /></span> : null}</button>
         ))}
       </div>
 
-      {tab === "bracket" && (
+      {isBR && tab === "table" && (
+        <div className="form-stack" style={{ gap: 14 }}>
+          {isOwner && isUpcoming && (
+            <div className="card row-gap" style={{ justifyContent: "space-between" }}>
+              <span className="muted">Close registration and open the event for game results. <HelpTooltip text="After this the entry list is locked. You then enter each game's places and kills and the points table updates by itself." /></span>
+              <button className="btn btn-primary" onClick={() => generate(false)}>Start event</button>
+            </div>
+          )}
+          {isOwner && t.status === "ONGOING" && !gameForm && (
+            <div className="card row-gap" style={{ justifyContent: "space-between" }}>
+              <span className="muted">{royale?.games.length ? `${royale.games.length} game${royale.games.length > 1 ? "s" : ""} posted.` : "No games yet."} Enter each game as soon as it ends.</span>
+              <span className="row-gap">
+                <button className="btn btn-primary" onClick={() => setGameForm({})} disabled={!royale}>Add game results</button>
+                <button className="btn btn-secondary" onClick={() => setConfirmFinish(true)} disabled={!royale?.games.length}>Finish event</button>
+              </span>
+            </div>
+          )}
+          {gameForm && royale && <RoyaleGameForm tournament={t} data={royale} game={gameForm.game} onSaved={gameSaved} onCancel={() => setGameForm(null)} />}
+          <div className="card">
+            <h3 style={{ marginTop: 0 }}>Points table {t.status === "ONGOING" && <span className={live ? "live-pill" : "muted small"}>{live ? <><i className="dot dot-live" aria-hidden="true" />updating live</> : "· refreshes every 10 s"}</span>}</h3>
+            <RoyaleBoard data={royale} day={rday} onDay={setRday} />
+          </div>
+        </div>
+      )}
+
+      {isBR && tab === "games" && (
+        <div className="form-stack" style={{ gap: 14 }}>
+          {gameForm && royale && <RoyaleGameForm tournament={t} data={royale} game={gameForm.game} onSaved={gameSaved} onCancel={() => setGameForm(null)} />}
+          <RoyaleGames data={royale} canManage={Boolean(isOwner) && t.status === "ONGOING"}
+            onEdit={(g) => { setGameForm({ game: g }); window.scrollTo({ top: 0, behavior: "smooth" }); }} onDelete={setConfirmDelete} />
+        </div>
+      )}
+
+      {!isBR && tab === "bracket" && (
         <div className="form-stack" style={{ gap: 14 }}>
           {isOwner && isUpcoming && !bracket?.generated && (
             <div className="card row-gap" style={{ justifyContent: "space-between" }}>
@@ -172,7 +242,7 @@ export default function TournamentDetailPage() {
         </div>
       )}
 
-      {tab === "standings" && (
+      {!isBR && tab === "standings" && (
         <div className="card">
           <h3 style={{ marginTop: 0 }}>Standings {t.status === "ONGOING" && <span className={live ? "live-pill" : "muted small"}>{live ? <><i className="dot dot-live" aria-hidden="true" />updating live</> : "· refreshes every 10 s"}</span>}</h3>
           {standings ? <StandingsTable rows={standings.results} pending={standings.pending} />
@@ -182,7 +252,7 @@ export default function TournamentDetailPage() {
 
       {tab === "streams" && (
         <StreamsPanel tournamentId={id} streams={streams}
-          matches={[...(bracket?.winners || []), ...(bracket?.losers || []), ...(bracket?.grand_final || []), ...(bracket?.round_robin || [])].flatMap((r) => r.matches).filter((m) => !m.is_bye)}
+          matches={isBR ? [] : [...(bracket?.winners || []), ...(bracket?.losers || []), ...(bracket?.grand_final || []), ...(bracket?.round_robin || [])].flatMap((r) => r.matches).filter((m) => !m.is_bye)}
           canManage={Boolean(isOwner) && ["UPCOMING", "ONGOING"].includes(t.status)} onChanged={loadExtras} />
       )}
 
@@ -206,6 +276,22 @@ export default function TournamentDetailPage() {
 
       {tab === "overview" && (
         <>
+      {isBR && (
+        <div className="card">
+          <h3 style={{ marginTop: 0 }}>How points work</h3>
+          <p className="muted" style={{ marginTop: 0 }}>
+            Every game, each team earns points for its finishing place plus {t.kill_points} point{t.kill_points === 1 ? "" : "s"} per kill. The team with the most points over all games wins.
+            {t.event_type === "SCRIM" ? " This is a scrim: one day of practice, with no prizes and no effect on rankings." : ""}
+          </p>
+          <div className="table-wrap"><table className="table" style={{ maxWidth: 420 }}>
+            <thead><tr><th>Place</th><th className="num">Points</th></tr></thead>
+            <tbody>
+              {Object.entries(t.placement_points).sort((a, b) => a[0] - b[0]).map(([p, v]) => <tr key={p}><td>{p === "1" ? "1st (winner winner chicken dinner)" : `#${p}`}</td><td className="num">{v}</td></tr>)}
+              <tr><td>All other places</td><td className="num">0</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+      )}
       <div className="card kv">
         <div><span>Prize pool</span><b>{fmtMoney(t.prize_pool)}</b></div>
         <div><span>Entries</span><b>{t.registered_count} / {t.max_participants}</b></div>
@@ -266,9 +352,19 @@ export default function TournamentDetailPage() {
       )}
 
       {confirmForce && (
-        <ConfirmModal title="Close registration now?" confirmLabel="Close and generate"
-          message="Registration is still open. Generating the bracket now closes it and locks the entry list."
+        <ConfirmModal title="Close registration now?" confirmLabel={isBR ? "Close and start" : "Close and generate"}
+          message={`Registration is still open. ${isBR ? "Starting the event" : "Generating the bracket"} now closes it and locks the entry list.`}
           onConfirm={() => generate(true)} onCancel={() => setConfirmForce(false)} />
+      )}
+      {confirmFinish && (
+        <ConfirmModal title="Finish this event?" confirmLabel="Yes, finish it"
+          message={`The final placings are locked${t.event_type === "SCRIM" ? "." : ", prizes are awarded and global rankings are updated."} Results can no longer be changed.`}
+          onConfirm={doFinish} onCancel={() => setConfirmFinish(false)} />
+      )}
+      {confirmDelete && (
+        <ConfirmModal title={`Delete game ${confirmDelete.number}?`} confirmLabel="Delete game"
+          message="Its results are removed and the later games are renumbered. The points table updates."
+          onConfirm={doDeleteGame} onCancel={() => setConfirmDelete(null)} />
       )}
       {confirmCancel && (
         <ConfirmModal title="Cancel this tournament?" confirmLabel="Yes, cancel it"

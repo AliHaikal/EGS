@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { extractApiErrors } from "../../api/authApi";
-import { FORMATS, GAMES, tournamentsApi } from "../../api/coreApi";
+import { BRACKET_FORMATS, DEFAULT_PLACEMENT_POINTS, GAMES, isBattleRoyale, tournamentsApi } from "../../api/coreApi";
 import HelpTooltip from "../../components/HelpTooltip";
+import PointsEditor from "../../components/PointsEditor";
 
 // <input type="datetime-local"> wants "YYYY-MM-DDTHH:mm" in local time.
 const toLocal = (iso) => {
@@ -14,7 +15,7 @@ const toLocal = (iso) => {
 const toIso = (local) => (local ? new Date(local).toISOString() : null);
 
 const EMPTY = {
-  name: "", game: GAMES[0], format: "SINGLE_ELIMINATION", participant_type: "TEAM", seeding_mode: "RANDOM",
+  name: "", game: GAMES[0], format: "BATTLE_ROYALE", event_type: "TOURNAMENT", placement_points: DEFAULT_PLACEMENT_POINTS, kill_points: 1, participant_type: "TEAM", seeding_mode: "RANDOM",
   max_participants: 8, max_team_size: 5, prize_pool: 0, start_date: "", end_date: "", registration_deadline: "", description: "",
 };
 
@@ -37,6 +38,13 @@ export default function TournamentFormPage() {
   }, [editing, id]);
 
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
+  const br = isBattleRoyale(f.game);
+  const scrim = f.event_type === "SCRIM";
+  // The game decides the format: battle royale games use a points table, the rest use a bracket.
+  const setGame = (e) => {
+    const game = e.target.value;
+    setF({ ...f, game, format: isBattleRoyale(game) ? "BATTLE_ROYALE" : (f.format === "BATTLE_ROYALE" ? "SINGLE_ELIMINATION" : f.format) });
+  };
 
   const submit = async (e) => {
     e.preventDefault();
@@ -47,7 +55,13 @@ export default function TournamentFormPage() {
       max_team_size: Number(f.max_team_size), prize_pool: String(f.prize_pool || 0),
       start_date: toIso(f.start_date), end_date: toIso(f.end_date),
       registration_deadline: toIso(f.registration_deadline), description: f.description,
+      event_type: f.event_type,
     };
+    if (br) {
+      body.format = "BATTLE_ROYALE";
+      body.kill_points = Number(f.kill_points || 0);
+      body.placement_points = Object.fromEntries(Object.entries(f.placement_points).filter(([, v]) => v !== "").map(([k, v]) => [k, Number(v)]));
+    }
     if (!body.registration_deadline) delete body.registration_deadline;
     try {
       const res = editing ? await tournamentsApi.update(id, body) : await tournamentsApi.create(body);
@@ -71,11 +85,23 @@ export default function TournamentFormPage() {
         <input className="input" required value={f.name} onChange={set("name")} /><Err k="name" />
       </div>
       <div className="two-col">
+        <div className="form-group"><label className="form-label">Type <HelpTooltip text="A scrim is a practice session: one day, no prizes, and it never counts toward global rankings." /></label>
+          <select className="select" value={f.event_type} onChange={set("event_type")} disabled={editing}>
+            <option value="TOURNAMENT">Tournament</option><option value="SCRIM">Scrim (practice)</option></select><Err k="event_type" /></div>
         <div className="form-group"><label className="form-label">Game</label>
-          <select className="select" value={f.game} onChange={set("game")}>{GAMES.map((g) => <option key={g}>{g}</option>)}</select><Err k="game" /></div>
-        <div className="form-group"><label className="form-label">Format</label>
-          <select className="select" value={f.format} onChange={set("format")}>{FORMATS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select><Err k="format" /></div>
+          <select className="select" value={f.game} onChange={setGame}>{GAMES.map((g) => <option key={g}>{g}</option>)}</select><Err k="game" /></div>
       </div>
+      {br ? (
+        <>
+          <p className="muted small" style={{ margin: 0 }}>{f.game} is a battle royale game, so teams are ranked on a points table over several games instead of a bracket.{scrim ? " Scrims run on a single day." : " Games can be played over several days."}</p>
+          <Err k="format" />
+          <PointsEditor table={f.placement_points} kill={f.kill_points} onChange={({ table, kill }) => setF({ ...f, placement_points: table, kill_points: kill })} />
+          <Err k="placement_points" /><Err k="kill_points" />
+        </>
+      ) : (
+        <div className="form-group"><label className="form-label">Format</label>
+          <select className="select" value={f.format} onChange={set("format")}>{BRACKET_FORMATS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select><Err k="format" /></div>
+      )}
       <div className="two-col">
         <div className="form-group"><label className="form-label">Entries are</label>
           <select className="select" value={f.participant_type} onChange={set("participant_type")}>
