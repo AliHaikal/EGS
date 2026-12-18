@@ -13,6 +13,7 @@ import StreamsPanel from "../../components/StreamsPanel";
 import useSocket from "../../hooks/useSocket";
 import StatusBadge from "../../components/StatusBadge";
 import { useAuth } from "../../context/AuthContext";
+import { GameMark, GameName, gameStyle } from "../../components/GameArt";
 
 /** Public tournament page + register / edit / cancel actions (SRS-41, SRS-43, SRS-46, UC-11). */
 export default function TournamentDetailPage() {
@@ -136,11 +137,12 @@ export default function TournamentDetailPage() {
   return (
     <div className="form-stack" style={{ gap: 18 }}>
       <Link to="/tournaments" className="muted">← All tournaments</Link>
-      <div className="detail-head card">
+      <div className="detail-head card" style={gameStyle(t.game)}>
+        <GameMark game={t.game} size={132} className="head-mark" />
         <StatusBadge status={t.status} />
         <h1>{t.name}</h1>
         <p className="muted" style={{ margin: 0 }}>
-          {t.game} · {formatLabel(t.format)} · organized by {t.organizer_username}
+          <GameName game={t.game} size={20} /> · {formatLabel(t.format)} · organized by {t.organizer_username}
         </p>
       </div>
 

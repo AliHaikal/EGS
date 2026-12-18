@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Plus, Trophy } from "lucide-react";
 import { GAMES, archiveApi, money } from "../../api/coreApi";
 import { useAuth } from "../../context/AuthContext";
+import { GameName } from "../../components/GameArt";
 
 /** Public archive of real results from events run outside EGS. */
 export default function PastEventsPage() {
@@ -56,7 +57,7 @@ export default function PastEventsPage() {
               <div className="event-body">
                 <b>{e.name}</b>
                 {e.event_type === "SCRIM" && <span className="badge badge-scrim">Scrim</span>}
-                <span className="muted small">{e.game}{e.event_date ? ` · ${new Date(e.event_date).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}` : ""}</span>
+                <span className="muted small"><GameName game={e.game} />{e.event_date ? ` · ${new Date(e.event_date).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}` : ""}</span>
                 {e.organizer_name && <span className="muted small">By {e.organizer_name}</span>}
                 {e.champion && <span className="small">Champion: <b>{e.champion}</b></span>}
                 {e.mvp && <span className="small">MVP: <b>{e.mvp}</b></span>}

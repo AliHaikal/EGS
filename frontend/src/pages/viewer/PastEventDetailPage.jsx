@@ -4,6 +4,7 @@ import { Pencil, Trash2, Trophy } from "lucide-react";
 import { extractApiErrors } from "../../api/authApi";
 import { archiveApi, money } from "../../api/coreApi";
 import { useAuth } from "../../context/AuthContext";
+import { GameName } from "../../components/GameArt";
 
 const AWARD_PRESETS = ["MVP", "Top fragger", "Best IGL", "Best rookie"];
 
@@ -62,7 +63,7 @@ export default function PastEventDetailPage() {
           <h1 className="page-title" style={{ margin: 0 }}>{e.name}</h1>
           {e.event_type === "SCRIM" && <span className="badge badge-scrim" style={{ alignSelf: "flex-start" }}>Scrim (practice)</span>}
           <p className="muted" style={{ margin: "6px 0 0" }}>
-            {e.game}{e.event_date ? ` · ${new Date(e.event_date).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}` : ""}
+            <GameName game={e.game} />{e.event_date ? ` · ${new Date(e.event_date).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}` : ""}
             {e.organizer_name ? ` · by ${e.organizer_name}` : ""}</p>
           {e.prize_pool && <b className="pixel">{money(e.prize_pool)} prize pool</b>}
           {e.summary && <p style={{ maxWidth: "60ch" }}>{e.summary}</p>}

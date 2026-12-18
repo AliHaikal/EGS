@@ -5,6 +5,7 @@ import { extractApiErrors } from "../../api/authApi";
 import { GAMES, teamsApi } from "../../api/coreApi";
 import Pagination from "../../components/Pagination";
 import StatusBadge from "../../components/StatusBadge";
+import { GameName } from "../../components/GameArt";
 
 /** Public team list (SRS-70). */
 export default function TeamsPage() {
@@ -45,7 +46,7 @@ export default function TeamsPage() {
             <Link key={t.id} to={`/teams/${t.id}`} className="card" style={{ color: "inherit" }}>
               <Shield size={22} color="currentColor" />
               <h3 style={{ margin: "8px 0 4px" }}>{t.name}</h3>
-              <p className="muted" style={{ margin: "0 0 8px" }}>{t.game}</p>
+              <p className="muted" style={{ margin: "0 0 8px" }}><GameName game={t.game} /></p>
               <div className="row-gap"><StatusBadge status={t.status} />
                 <span className="muted small">👑 {t.captain_username} · {t.member_count} players</span></div>
             </Link>
