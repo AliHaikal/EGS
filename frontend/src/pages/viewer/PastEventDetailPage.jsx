@@ -49,6 +49,7 @@ export default function PastEventDetailPage() {
   if (error) return <div className="alert alert-error">{error} <Link to="/past-events">Back to past events</Link></div>;
   if (!e) return <div className="skeleton t-skel" style={{ height: 240 }} />;
   const canEdit = user && (user.role === "ADMIN" || e.created_by === user.id);
+  const showPrize = e.placings.some((p) => p.prize_amount) || canEdit;
   const nextRank = (e.placings.at(-1)?.rank || 0) + 1;
   const del = (fn, text) => async () => { if (window.confirm(text)) { await fn(); load(); } };
 
@@ -75,12 +76,12 @@ export default function PastEventDetailPage() {
         <h2>Final placings</h2>
         {e.placings.length === 0 ? <p className="muted">No placings added yet.</p> : (
           <div className="table-wrap"><table className="table">
-            <thead><tr><th>Place</th><th>Team</th><th>Prize</th><th /></tr></thead>
+            <thead><tr><th>Place</th><th>Team</th>{showPrize && <th>Prize</th>}<th /></tr></thead>
             <tbody>{e.placings.map((p) => (
               <tr key={p.id}>
                 <td><b className="pixel">#{p.rank}</b></td>
                 <td><span className="row-gap" style={{ gap: 10 }}>{p.image && <img className="thumb" src={p.image} alt="" loading="lazy" />}{p.team_name}</span></td>
-                <td>{money(p.prize_amount) || <span className="muted">Not announced</span>}</td>
+                {showPrize && <td>{money(p.prize_amount) || <span className="muted">Not announced</span>}</td>}
                 <td>{canEdit && <button className="btn btn-ghost btn-sm" aria-label={`Remove place ${p.rank}`} onClick={del(() => archiveApi.removePlacing(p.id), `Remove place ${p.rank}?`)}><Trash2 size={14} /></button>}</td>
               </tr>))}</tbody>
           </table></div>

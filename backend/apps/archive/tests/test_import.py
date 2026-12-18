@@ -1,0 +1,109 @@
+from pathlib import Path
+
+import pytest
+from django.core.management import call_command
+from django.core.management.base import CommandError
+from PIL import Image
+
+from apps.archive.importer import parse
+from apps.archive.models import Award, PastEvent, Placing
+
+DATA = Path(__file__).resolve().parents[4] / "data" / "archive"
+
+SAMPLE = """# Notes
+## Classification
+| a | b |
+## Event: Cup One
+Organizer: Org X
+Game: PUBG Mobile
+Date: 2025-04-10
+Prize pool: Rs. 20,000
+
+Placings:
+01 | ALPHA / BETA | shot.jpg
+2 | CHRONICLES ESPORTS (table) / CHRONICLES (poster) | Rs. 5,000 | shot.jpg
+3 | GAMMA | shot.jpg
+
+Awards:
+MVP | Zed | ALPHA | Rs. 1,000 | mvp.png
+? | ? | ? |
+
+Display images: cover.png
+
+Why: it is a poster.
+
+---
+
+## Unsure or conflicting
+- ignored
+"""
+
+
+def test_parse_sample():
+    ev, warn = parse(SAMPLE, prefer="poster")
+    assert len(ev) == 1
+    e = ev[0]
+    assert (e["name"], e["organizer_name"], str(e["event_date"]), int(e["prize_pool"])) == ("Cup One", "Org X", "2025-04-10", 20000)
+    assert [(p["rank"], p["team_name"]) for p in e["placings"]] == [(1, "ALPHA / BETA"), (2, "CHRONICLES"), (3, "GAMMA")]
+    assert int(e["placings"][1]["prize_amount"]) == 5000 and e["placings"][0]["prize_amount"] is None
+    assert [(a["title"], a["player_name"], int(a["prize_amount"])) for a in e["awards"]] == [("MVP", "Zed", 1000)]
+    assert e["display_images"] == ["cover.png"]
+    assert any("two spellings" in w for w in warn)
+    assert parse(SAMPLE, prefer="table")[0][0]["placings"][1]["team_name"] == "CHRONICLES ESPORTS"
+
+
+def test_missing_and_duplicate_places_are_flagged():
+    ev, warn = parse("## Event: X\nGame: G\nPlacings:\n1 | A |\n3 | B |\n3 | C |\n")
+    assert any("missing" in w for w in warn) and any("appears twice" in w for w in warn)
+
+
+def test_real_files_counts():
+    ev, _ = parse("\n".join(p.read_text(encoding="utf-8") for p in sorted(DATA.glob("*.md"))))
+    assert len(ev) == 8
+    assert sum(len(e["placings"]) for e in ev) == 149
+    bfg = next(e for e in ev if e["name"] == "Battle for Glory")
+    assert str(bfg["event_date"]) == "2024-12-06" and int(bfg["prize_pool"]) == 20000 and bfg["display_images"] == ["Screenshot_20261217-184344.jpg"]
+    assert next(e for e in ev if e["name"] == "PUBGM TIER1")["placings"][0]["team_name"] == "ROYALS ESPORTS"
+
+
+@pytest.mark.django_db
+class TestCommand:
+    def run(self, *args):
+        call_command("import_archive", *args, verbosity=0)
+
+    def test_dry_run_saves_nothing(self):
+        self.run(str(DATA / "star-rising-pro-battle.md"))
+        assert PastEvent.objects.count() == 0
+
+    def test_commit_is_idempotent_and_replace_works(self, make_user):
+        make_user("boss", role="ADMIN")
+        f = str(DATA / "star-rising-pro-battle.md")
+        self.run(f, "--commit")
+        assert PastEvent.objects.count() == 2 and Placing.objects.count() == 40
+        assert PastEvent.objects.get(name="Battle for Glory").created_by.username == "boss"
+        self.run(f, "--commit")  # second run must not duplicate
+        assert PastEvent.objects.count() == 2 and Placing.objects.count() == 40
+        self.run(f, "--commit", "--replace", "--prefer", "poster")
+        assert PastEvent.objects.count() == 2
+        assert Placing.objects.get(event__name="Battle for Glory", rank=1).team_name == "CHRONICLES"
+
+    def test_cover_picture_attached_from_images_dir(self, tmp_path, settings):
+        settings.MEDIA_ROOT = tmp_path / "media"
+        Image.new("RGB", (2000, 1200), (10, 80, 40)).save(tmp_path / "Screenshot_20261217-184344.jpg")
+        self.run(str(DATA / "star-rising-pro-battle.md"), "--commit", "--images-dir", str(tmp_path))
+        e = PastEvent.objects.get(name="Battle for Glory")
+        assert e.image.name.endswith(".webp") and not PastEvent.objects.get(name="Instant Showdown Season 1").image
+
+    def test_import_does_not_touch_other_events_and_demo_reset_keeps_it(self, settings):
+        settings.DEBUG = True
+        self.run(str(DATA / "star-rising-pro-battle.md"), "--commit")
+        call_command("seed_demo", "--reset", "--yes-i-know")
+        assert PastEvent.objects.count() == 2 and Award.objects.count() == 0
+
+    def test_bad_file_errors(self, tmp_path):
+        bad = tmp_path / "x.md"
+        bad.write_text("nothing here")
+        with pytest.raises(CommandError):
+            self.run(str(bad))
+        with pytest.raises(CommandError):
+            self.run(str(tmp_path / "missing.md"))
