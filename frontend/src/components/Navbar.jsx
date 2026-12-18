@@ -25,6 +25,7 @@ export default function Navbar() {
         </Link>
 
         <nav className={open ? "nav-links open" : "nav-links"} aria-label="Main navigation" onClick={() => setOpen(false)}>
+          <NavLink to="/games" className="nav-link">Games</NavLink>
           <NavLink to="/tournaments" className="nav-link">Tournaments</NavLink>
           <NavLink to="/teams" className="nav-link">Teams</NavLink>
           <NavLink to="/leaderboard" className="nav-link">Leaderboard</NavLink>

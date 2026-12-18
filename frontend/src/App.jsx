@@ -17,6 +17,8 @@ import PlayerDashboardPage from "./pages/player/PlayerDashboardPage";
 import TournamentFormPage from "./pages/organizer/TournamentFormPage";
 import ForgotPasswordPage from "./pages/viewer/ForgotPasswordPage";
 import HomePage from "./pages/viewer/HomePage";
+import GamesPage from "./pages/viewer/GamesPage";
+import GameDetailPage from "./pages/viewer/GameDetailPage";
 import HelpPage from "./pages/viewer/HelpPage";
 import OnboardingTour from "./components/OnboardingTour";
 import LeaderboardPage from "./pages/viewer/LeaderboardPage";
@@ -44,6 +46,8 @@ export default function App() {
 
             {/* Public read-only pages: viewers do not need to log in (UC-21) */}
             <Route path="/ui-kit" element={<UiKitPage />} />
+            <Route path="/games" element={<GamesPage />} />
+            <Route path="/games/:slug" element={<GameDetailPage />} />
             <Route path="/tournaments" element={<TournamentsPage />} />
             <Route path="/tournaments/:id" element={<TournamentDetailPage />} />
             <Route path="/help" element={<HelpPage />} />

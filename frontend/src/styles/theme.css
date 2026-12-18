@@ -590,3 +590,12 @@ body {
 .detail-head { position: relative; }
 .detail-head .head-mark { position: absolute; right: 9%; top: 50%; transform: translateY(-50%); opacity: .9; filter: drop-shadow(0 10px 30px rgba(var(--accent-rgb), .5)); pointer-events: none; }
 @media (max-width: 760px) { .detail-head .head-mark { width: 72px !important; height: 72px !important; right: 18px; top: 28px; transform: none; opacity: .55; } }
+
+/* Games hub */
+.game-tile-lg { min-height: 220px; }
+.game-tile-lg h3 { font-size: 2rem; }
+.game-tile-lg p.small { margin-top: 6px; color: var(--cloud); opacity: .8; }
+.game-head > :not(.game-cover):not(.head-mark) { position: relative; z-index: 1; }
+.game-head h1 { margin-top: 0; }
+.game-head .game-cover { opacity: .28; -webkit-mask-image: linear-gradient(to left, #000, transparent 70%); mask-image: linear-gradient(to left, #000, transparent 70%); }
+.games-grid { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }

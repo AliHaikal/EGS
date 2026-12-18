@@ -5,7 +5,7 @@ import { archiveApi, fmtMoney, leaderboardApi, tournamentsApi } from "../../api/
 import TournamentCard from "../../components/TournamentCard";
 import { useAuth } from "../../context/AuthContext";
 import { CountUp, Magnetic, ShinyText, SplitText, useSpotlight } from "../../components/fx";
-import { GameCover, GameMark, GameName, gameStyle } from "../../components/GameArt";
+import { GameCover, GameMark, GameName, gameMeta, gameStyle } from "../../components/GameArt";
 
 const GAMES = [
   { name: "PUBG Mobile", tag: "Battle Royale Squads" },
@@ -142,10 +142,12 @@ export default function HomePage() {
       )}
 
       <section aria-label="Games">
-        <h2 style={{ margin: "0 0 12px" }}>Games we run</h2>
+        <div className="row-gap" style={{ justifyContent: "space-between", marginBottom: 12 }}>
+          <h2 style={{ margin: 0 }}>Games we run</h2><Link to="/games">All games →</Link>
+        </div>
         <div className="grid-4">
           {GAMES.map((g, i) => (
-            <Link key={g.name} to={`/tournaments?search=${encodeURIComponent(g.name)}`} className={`game-tile art-${i % 4}`} style={gameStyle(g.name)}>
+            <Link key={g.name} to={`/games/${gameMeta(g.name)?.slug || ""}`} className={`game-tile art-${i % 4}`} style={gameStyle(g.name)}>
               <GameCover game={g.name} />
               <GameMark game={g.name} size={64} className="game-glyph" />
               <h3>{g.name}</h3>
