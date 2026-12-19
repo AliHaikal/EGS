@@ -33,6 +33,12 @@ class Placing(models.Model):
     team_name = models.CharField(max_length=120)
     prize_amount = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
     image = models.ImageField(upload_to="archive/placings/", blank=True)
+    # Optional points-table columns (battle royale posters): total = placement + kills
+    matches = models.PositiveSmallIntegerField(null=True, blank=True)
+    wwcd = models.PositiveSmallIntegerField(null=True, blank=True)
+    placement_points = models.PositiveSmallIntegerField(null=True, blank=True)
+    kill_points = models.PositiveSmallIntegerField(null=True, blank=True)
+    total_points = models.PositiveSmallIntegerField(null=True, blank=True)
 
     class Meta:
         ordering = ["event_id", "rank"]

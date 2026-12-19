@@ -18,7 +18,6 @@ export default function SidebarLayout({ children }) {
         {link("/notifications", Bell, "Notifications")}
         <div className="side-title">Browse</div>
         {link("/tournaments", Swords, "All events")}
-        {link("/leaderboard", Trophy, "Rankings")}
         {link("/past-events", History, "Past events")}
         {link("/help", CircleHelp, "Help center")}
       </aside>

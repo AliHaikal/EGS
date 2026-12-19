@@ -25,7 +25,6 @@ export default function HomePage() {
   useEffect(() => {
     tournamentsApi.list({ status: "UPCOMING", page_size: 3 }).then((d) => setUpcoming(d.results)).catch(() => {});
     archiveApi.list({ page_size: 3 }).then((d) => setPast(d.results || [])).catch(() => {});
-    leaderboardApi.get({ type: "player", period: "all", game: "PUBG Mobile" }).then((d) => setFame(d && !d.pending ? d.results.slice(0, 3) : [])).catch(() => {});
     tournamentsApi.list({ page_size: 100 }).then((d) => setAll({ count: d.count, rows: d.results })).catch(() => {});
   }, []);
 
@@ -130,16 +129,6 @@ export default function HomePage() {
         </section>
       )}
 
-      {fame.length > 0 && (
-        <section aria-label="Hall of fame">
-          <div className="row-gap" style={{ justifyContent: "space-between", marginBottom: 12 }}>
-            <h2 style={{ margin: 0 }}>Hall of fame: PUBG Mobile</h2><Link to="/leaderboard?game=PUBG%20Mobile">Full leaderboard →</Link>
-          </div>
-          <div className="podium">
-            {fame.map((r) => <div key={r.id} className={`podium-card p${r.rank}`}><span className="medal">#{r.rank}</span><b>{r.name}</b><span className="muted small">{r.points} pts</span></div>)}
-          </div>
-        </section>
-      )}
 
       <section aria-label="Games">
         <div className="row-gap" style={{ justifyContent: "space-between", marginBottom: 12 }}>

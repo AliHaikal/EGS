@@ -50,6 +50,8 @@ export default function PastEventDetailPage() {
   if (error) return <div className="alert alert-error">{error} <Link to="/past-events">Back to past events</Link></div>;
   if (!e) return <div className="skeleton t-skel" style={{ height: 240 }} />;
   const canEdit = user && (user.role === "ADMIN" || e.created_by === user.id);
+  const showStats = e.placings.some((p) => p.total_points != null || p.wwcd != null);
+  const stat = (v) => (v == null ? <span className="muted">-</span> : v);
   const showPrize = e.placings.some((p) => p.prize_amount) || canEdit;
   const nextRank = (e.placings.at(-1)?.rank || 0) + 1;
   const del = (fn, text) => async () => { if (window.confirm(text)) { await fn(); load(); } };
@@ -78,18 +80,19 @@ export default function PastEventDetailPage() {
         <h2>Final placings</h2>
         {e.placings.length === 0 ? <p className="muted">No placings added yet.</p> : (
           <div className="table-wrap"><table className="table">
-            <thead><tr><th>Place</th><th>Team</th>{showPrize && <th>Prize</th>}<th /></tr></thead>
+            <thead><tr><th>Place</th><th>Team</th>{showStats && <><th title="Games played">Games</th><th title="Chicken dinners (1st place in a game)">WWCD</th><th>Place pts</th><th>Kill pts</th><th>Total</th></>}{showPrize && <th>Prize</th>}<th /></tr></thead>
             <tbody>{e.placings.map((p) => (
               <tr key={p.id}>
                 <td><b className="pixel">#{p.rank}</b></td>
                 <td><span className="row-gap" style={{ gap: 10 }}>{p.image && <img className="thumb" src={p.image} alt="" loading="lazy" />}{p.team_name}</span></td>
+                {showStats && <><td>{stat(p.matches)}</td><td>{stat(p.wwcd)}</td><td>{stat(p.placement_points)}</td><td>{stat(p.kill_points)}</td><td><b>{stat(p.total_points)}</b></td></>}
                 {showPrize && <td>{money(p.prize_amount) || <span className="muted">Not announced</span>}</td>}
                 <td>{canEdit && <button className="btn btn-ghost btn-sm" aria-label={`Remove place ${p.rank}`} onClick={del(() => archiveApi.removePlacing(p.id), `Remove place ${p.rank}?`)}><Trash2 size={14} /></button>}</td>
               </tr>))}</tbody>
           </table></div>
         )}
         {canEdit && <AddRow label="Add placing" resetKey={nextRank} onSubmit={(v) => archiveApi.addPlacing({ ...v, event: e.id }).then(load)}
-          fields={[{ k: "rank", p: "Place (1, 2, 3…)", t: "number", req: true, init: nextRank }, { k: "team_name", p: "Team name", req: true }, { k: "prize_amount", p: "Prize (Rs.)", t: "number" }]} />}
+          fields={[{ k: "rank", p: "Place (1, 2, 3…)", t: "number", req: true, init: nextRank }, { k: "team_name", p: "Team name", req: true }, { k: "wwcd", p: "WWCD", t: "number" }, { k: "placement_points", p: "Place pts", t: "number" }, { k: "kill_points", p: "Kill pts", t: "number" }, { k: "total_points", p: "Total pts", t: "number" }, { k: "prize_amount", p: "Prize (Rs.)", t: "number" }]} />}
       </section>
 
       <section aria-label="Awards">

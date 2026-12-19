@@ -89,7 +89,7 @@ export default function PlayersManager() {
           </table></div>)}
         <Pagination page={page} count={count} onChange={setPage} />
       </div>
-      <p className="muted small" style={{ margin: 0 }}>Player profiles are also public at <Link to="/leaderboard">the leaderboard</Link>.</p>
+      <p className="muted small" style={{ margin: 0 }}>Player profiles are public on each tournament page.</p>
     </div>
   );
 }

@@ -110,6 +110,10 @@ def _split_money_image(cols):
     return prize, image
 
 
+STAT_KEYS = {"matches": "matches", "wwcd": "wwcd", "place": "placement_points", "placement": "placement_points",
+             "kills": "kill_points", "kill": "kill_points", "total": "total_points", "pts": "total_points", "points": "total_points"}
+
+
 def _placing(cols, prefer, warnings, where):
     try:
         rank = int(cols[0])
@@ -119,8 +123,17 @@ def _placing(cols, prefer, warnings, where):
     if len(cols) < 2 or cols[1].lower() in EMPTY:
         warnings.append(f"{where}: team name missing, row skipped")
         return None
-    prize, _image = _split_money_image(cols[2:])  # the image column is only the source screenshot
-    return {"rank": rank, "team_name": _team(cols[1], prefer, warnings, where), "prize_amount": prize}
+    # Optional stats written as key=value, e.g.  total=120 wwcd=3 place=70 kills=50 matches=8
+    stats = {}
+    rest = []
+    for c in cols[2:]:
+        m = re.fullmatch(r"\s*([a-z_]+)\s*=\s*(\d+)\s*", c.lower()) if "=" in c else None
+        if m and m.group(1) in STAT_KEYS:
+            stats[STAT_KEYS[m.group(1)]] = int(m.group(2))
+        else:
+            rest.append(c)
+    prize, _image = _split_money_image(rest)  # the image column is only the source screenshot
+    return {"rank": rank, "team_name": _team(cols[1], prefer, warnings, where), "prize_amount": prize, **stats}
 
 
 def _award(cols, warnings, where):

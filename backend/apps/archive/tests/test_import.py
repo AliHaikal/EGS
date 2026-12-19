@@ -118,3 +118,12 @@ class TestCommand:
             self.run(str(bad))
         with pytest.raises(CommandError):
             self.run(str(tmp_path / "missing.md"))
+
+
+def test_placing_stats_columns_are_read():
+    from apps.archive.importer import _placing
+    row = _placing(["1", "Team A", "shot.jpg", "total=120", "wwcd=3", "place=70", "kills=50", "matches=8"], "table", [], "x")
+    assert row["total_points"] == 120 and row["wwcd"] == 3 and row["placement_points"] == 70
+    assert row["kill_points"] == 50 and row["matches"] == 8 and row["prize_amount"] is None
+    plain = _placing(["2", "Team B", "shot.jpg"], "table", [], "x")
+    assert "total_points" not in plain

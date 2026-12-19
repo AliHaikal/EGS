@@ -14,7 +14,8 @@ class ImageMixin:
 class PlacingSerializer(ImageMixin, serializers.ModelSerializer):
     class Meta:
         model = Placing
-        fields = ["id", "event", "rank", "team_name", "prize_amount", "image"]
+        fields = ["id", "event", "rank", "team_name", "prize_amount", "image",
+                  "matches", "wwcd", "placement_points", "kill_points", "total_points"]
         validators = []  # uniqueness handled below for a friendlier message
 
     def validate_rank(self, v):
