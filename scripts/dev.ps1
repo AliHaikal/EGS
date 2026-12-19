@@ -15,9 +15,17 @@ foreach ($v in "venv", ".venv", "env") {
   if ($py -ne "python") { break }
 }
 
+# Local database = SQLite file (no PostgreSQL needed). Live updates use in-memory channels.
+$env:USE_SQLITE = "True"
+$env:USE_INMEMORY_CHANNELS = "True"
+
 Push-Location $backend
+$firstRun = -not (Test-Path "db.sqlite3")
 & $py manage.py migrate
-if ($Fresh) { & $py manage.py seed_demo --reset }
+if ($Fresh -or $firstRun) { & $py manage.py seed_demo --reset }
+# Real past events from data\archive\*.md (already-imported events are skipped, so this is safe every time)
+$files = Get-ChildItem (Join-Path $root "data\archive") -Filter *.md | ForEach-Object { $_.FullName }
+if ($files) { & $py manage.py import_archive @files --commit }
 Pop-Location
 
 if (-not (Test-Path (Join-Path $frontend "node_modules"))) {
@@ -25,7 +33,7 @@ if (-not (Test-Path (Join-Path $frontend "node_modules"))) {
 }
 
 # Backend in its own window, frontend here. Close both windows to stop.
-Start-Process powershell -ArgumentList "-NoExit", "-Command", "Set-Location '$backend'; & '$py' manage.py runserver"
+Start-Process powershell -ArgumentList "-NoExit", "-Command", "`$env:USE_SQLITE='True'; `$env:USE_INMEMORY_CHANNELS='True'; Set-Location '$backend'; & '$py' -m daphne -p 8000 config.asgi:application"
 Start-Sleep -Seconds 2
 Start-Process "http://localhost:5173"
 Set-Location $frontend
