@@ -1,11 +1,11 @@
 import React from "react";
 
-export default function StandingsTable({ rows, pending, showTeam = false }) {
+export default function StandingsTable({ rows, pending, showTeam = false, royale = false }) {
   if (pending) return <p className="muted" style={{ margin: 0 }}>Standings Pending — results appear after the first match is played.</p>;
   return (
     <div className="table-wrap">
       <table className="table">
-        <thead><tr><th>Rank</th><th>Name</th>{showTeam && <th>Team</th>}<th>W</th><th>L</th><th>Points</th></tr></thead>
+        <thead><tr><th>Rank</th><th>Name</th>{showTeam && <th>Team</th>}{royale ? <><th title="Chicken dinners">WWCD</th><th>Other</th></> : <><th>W</th><th>L</th></>}<th>Points</th></tr></thead>
         <tbody>
           {rows.map((r) => (
             <tr key={`${r.id}-${r.rank}`}>
