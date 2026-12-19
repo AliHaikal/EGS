@@ -103,6 +103,8 @@ def submit_game(tournament_id, user, rows, day=1, map_name="", number=None):
         raise ValidationError({"day": [f"Day must be a whole number from 1 to {MAX_DAYS}."]})
     if t.event_type == Tournament.EventType.SCRIM and day != 1:
         raise ValidationError({"day": ["A scrim runs on a single day. Use day 1."]})
+    if t.royale_games.filter(is_summary=True).exists():
+        raise ValidationError({"detail": "A final table was typed in for this event. Remove it to enter games one by one."})
     clean = _validate_rows(t, rows)
 
     if number is None:
@@ -153,15 +155,19 @@ def standings(tournament, day=None):
         row = rows.get(res.registration_id)
         if row is None:
             continue
-        row["games"] += 1
-        row["wwcd"] += res.placement == 1
+        if res.game.is_summary:  # a typed-in final table carries its own games and chicken dinners
+            row["games"] += res.games_played
+            row["wwcd"] += res.wwcd
+        else:
+            row["games"] += 1
+            row["wwcd"] += res.placement == 1
+            row["per_game"].append({"game": res.game.number, "day": res.game.day, "placement": res.placement,
+                                    "kills": res.kills, "points": res.total})
         row["placement_points"] += res.placement_points
         row["kill_points"] += res.kill_points
         row["kills"] += res.kills
         row["total"] += res.total
         row["last_placement"] = res.placement
-        row["per_game"].append({"game": res.game.number, "day": res.game.day, "placement": res.placement,
-                                "kills": res.kills, "points": res.total})
     return scoring.rank_rows(list(rows.values()))
 
 
@@ -171,7 +177,8 @@ def payload(tournament, day=None):
         "tournament": tournament.pk, "format": tournament.format, "event_type": tournament.event_type,
         "status": tournament.status, "kill_points": tournament.kill_points, "placement_points": tournament.placement_points,
         "days": sorted({g.day for g in games}), "day": day,
-        "games": [{"number": g.number, "day": g.day, "map_name": g.map_name,
+        "final_table": any(g.is_summary for g in games),
+        "games": [{"number": g.number, "day": g.day, "map_name": g.map_name, "is_summary": g.is_summary,
                    "results": [{"registration": r.registration_id, "name": display_name(r.registration), "placement": r.placement,
                                 "kills": r.kills, "placement_points": r.placement_points, "kill_points": r.kill_points, "total": r.total}
                                for r in g.results.all()]} for g in games],
@@ -179,6 +186,73 @@ def payload(tournament, day=None):
         "teams": [{"registration": r.pk, "name": display_name(r), "seed": r.seed_number}
                   for r in tournament.registrations.select_related("team", "player__user").order_by("seed_number", "id")],
     }
+
+
+# ------------------------------------------------------- offline: final table
+def _ival(row, key, i, lo, hi, default=None):
+    v = row.get(key, default)
+    if v is None:
+        return None
+    if not isinstance(v, int) or isinstance(v, bool) or not lo <= v <= hi:
+        raise ValidationError({"results": [f"Row {i}: {key.replace('_', ' ')} must be a whole number from {lo} to {hi}."]})
+    return v
+
+
+def submit_final_table(tournament_id, user, rows, finish_event=False):
+    """Offline events: type each team's totals once instead of posting games. Ranks come from the totals.
+
+    Works on an upcoming event (it is started first) or an ongoing one with no per-game results.
+    """
+    with transaction.atomic():
+        t = _lock(tournament_id)
+        require_owner_or_admin(t, user)
+        if t.status not in (Tournament.Status.UPCOMING, Tournament.Status.ONGOING):
+            raise ValidationError({"detail": "Results can only be entered before the event is finished."})
+        if t.royale_games.filter(is_summary=False).exists():
+            raise ValidationError({"detail": "This event already has games entered one by one. Remove them first to type a final table."})
+        ids = set(t.registrations.values_list("pk", flat=True))
+        clean, seen = [], set()
+        for i, row in enumerate(rows or [], start=1):
+            rid = row.get("registration")
+            if rid not in ids or rid in seen:
+                raise ValidationError({"results": [f"Row {i}: unknown or repeated team."]})
+            seen.add(rid)
+            games = _ival(row, "games", i, 1, 99, 1)
+            wwcd = _ival(row, "wwcd", i, 0, 99, 0)
+            if wwcd > games:
+                raise ValidationError({"results": [f"Row {i}: chicken dinners cannot be more than games played."]})
+            place_pts = _ival(row, "placement_points", i, 0, 9999, 0)
+            kill_pts = _ival(row, "kill_points", i, 0, 9999, 0)
+            total = _ival(row, "total", i, 0, 99999)
+            clean.append({"registration": rid, "games": games, "wwcd": wwcd, "placement_points": place_pts, "kill_points": kill_pts,
+                          "total": place_pts + kill_pts if total is None else total})
+        if ids - seen:
+            raise ValidationError({"results": [f"Enter all {len(ids)} teams. {len(ids) - len(seen)} missing."]})
+        if t.status == Tournament.Status.UPCOMING:
+            start(t.pk, user, force=True)
+        t.royale_games.filter(is_summary=True).delete()
+        game = RoyaleGame.objects.create(tournament=t, number=1, day=1, map_name="Final table", is_summary=True, submitted_by=user)
+        order = sorted(clean, key=lambda r: (-r["total"], -r["wwcd"], -r["placement_points"], -r["kill_points"]))
+        RoyaleResult.objects.bulk_create([
+            RoyaleResult(game=game, registration_id=r["registration"], placement=rank, kills=0, placement_points=r["placement_points"],
+                         kill_points=r["kill_points"], total=r["total"], games_played=r["games"], wwcd=r["wwcd"])
+            for rank, r in enumerate(order, start=1)])
+        leaderboard.recalculate_royale(t)
+        broadcast_tournament(t.pk, SCOPE)
+    if finish_event:
+        finish(t.pk, user, True)
+    return t
+
+
+@transaction.atomic
+def delete_final_table(tournament_id, user):
+    t = _lock(tournament_id)
+    require_owner_or_admin(t, user)
+    if t.status != Tournament.Status.ONGOING:
+        raise ValidationError({"detail": "The final table can only be removed while the event is ongoing."})
+    t.royale_games.filter(is_summary=True).delete()
+    leaderboard.recalculate_royale(t)
+    broadcast_tournament(t.pk, SCOPE)
 
 
 # ------------------------------------------------------------------ finish

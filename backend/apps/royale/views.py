@@ -16,6 +16,20 @@ class RowSerializer(serializers.Serializer):
     kills = serializers.IntegerField(default=0)
 
 
+class FinalRowSerializer(serializers.Serializer):
+    registration = serializers.IntegerField()
+    games = serializers.IntegerField(required=False)
+    wwcd = serializers.IntegerField(required=False)
+    placement_points = serializers.IntegerField(required=False)
+    kill_points = serializers.IntegerField(required=False)
+    total = serializers.IntegerField(required=False)
+
+
+class FinalSerializer(serializers.Serializer):
+    results = FinalRowSerializer(many=True)
+    finish = serializers.BooleanField(default=False)
+
+
 class GameSerializer(serializers.Serializer):
     day = serializers.IntegerField(default=1)
     map_name = serializers.CharField(required=False, allow_blank=True, default="", max_length=40)
@@ -85,3 +99,23 @@ class RoyaleFinishView(APIView):
         _tournament(pk)
         services.finish(pk, request.user, confirmed=bool(request.data.get("confirm")))
         return Response({"message": "Event finished. Final standings are locked.", **services.payload(_tournament(pk))})
+
+
+class RoyaleFinalTableView(APIView):
+    """Offline events: type the final table once (optionally finishing the event in the same step)."""
+
+    permission_classes = [IsAdminOrOrganizer]
+
+    def post(self, request, pk):
+        _tournament(pk)
+        s = FinalSerializer(data=request.data)
+        s.is_valid(raise_exception=True)
+        d = s.validated_data
+        services.submit_final_table(pk, request.user, [dict(r) for r in d["results"]], d["finish"])
+        msg = "Final table saved and the event finished." if d["finish"] else "Final table saved."
+        return Response({"message": msg, **services.payload(_tournament(pk))}, status=status.HTTP_201_CREATED)
+
+    def delete(self, request, pk):
+        _tournament(pk)
+        services.delete_final_table(pk, request.user)
+        return Response(status=status.HTTP_204_NO_CONTENT)

@@ -4,6 +4,7 @@ import { Pencil, Trash2 } from "lucide-react";
 /** Every game played, newest first, with each team's place, kills and points. */
 export default function RoyaleGames({ data, canManage, onEdit, onDelete }) {
   if (!data) return <p className="muted" style={{ margin: 0 }}>Loading…</p>;
+  if (data.final_table) return <div className="card"><p className="muted" style={{ margin: 0 }}>The organizer typed in the final table for this event, so there are no separate games. See the Points table tab.</p></div>;
   if (!data.games.length) return <div className="card"><p className="muted" style={{ margin: 0 }}>No games have been posted yet.</p></div>;
   return (
     <div className="form-stack" style={{ gap: 14 }}>

@@ -196,7 +196,7 @@ class Command(BaseCommand):
         self.t3 = t3
 
         # 4. open for registration (solo)
-        t4 = self.tournament(self.org2, "Free Fire Rookie League", "Free Fire", "SINGLE_ELIMINATION", "SOLO", 16, 15000, days_to_start=7)
+        t4 = self.tournament(self.org2, "Free Fire Rookie League", "Free Fire", "BATTLE_ROYALE", "SOLO", 16, 15000, days_to_start=7)
         self.enter(t4, P[12:20])
         self.prizes(t4, [60, 40])
         self.t4 = t4

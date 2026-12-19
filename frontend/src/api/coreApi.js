@@ -130,6 +130,8 @@ export const royaleApi = {
   updateGame: (tid, number, body) => apiClient.put(`/tournaments/${tid}/royale/games/${number}/`, body).then(data),
   removeGame: (tid, number) => apiClient.delete(`/tournaments/${tid}/royale/games/${number}/`),
   finish: (tid) => apiClient.post(`/tournaments/${tid}/royale/finish/`, { confirm: true }).then(data),
+  saveFinalTable: (tid, body) => apiClient.post(`/tournaments/${tid}/royale/final-table/`, body).then(data),
+  removeFinalTable: (tid) => apiClient.delete(`/tournaments/${tid}/royale/final-table/`),
 };
 /** Points a team earns in one game: placement points from the table plus kills x points per kill. */
 export const gamePoints = (table, killPoints, place, kills) =>

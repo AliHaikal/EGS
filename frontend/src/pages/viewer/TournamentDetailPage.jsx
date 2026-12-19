@@ -4,6 +4,7 @@ import { Link, useParams } from "react-router-dom";
 import { extractApiErrors } from "../../api/authApi";
 import { fmtDate, fmtMoney, formatLabel, leaderboardApi, matchesApi, prizesApi, royaleApi, streamsApi, teamsApi, tournamentsApi } from "../../api/coreApi";
 import RoyaleBoard from "../../components/RoyaleBoard";
+import RoyaleFinalTable from "../../components/RoyaleFinalTable";
 import RoyaleGameForm from "../../components/RoyaleGameForm";
 import RoyaleGames from "../../components/RoyaleGames";
 import ConfirmModal from "../../components/ConfirmModal";
@@ -40,6 +41,7 @@ export default function TournamentDetailPage() {
   const [rday, setRday] = useState(null);
   const [gameForm, setGameForm] = useState(null); // null = closed, {} = new game, {game} = correcting one
   const [confirmFinish, setConfirmFinish] = useState(false);
+  const [finalForm, setFinalForm] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(null);
   const firstTab = React.useRef(false);
 
@@ -149,6 +151,7 @@ export default function TournamentDetailPage() {
     try { await royaleApi.removeGame(id, g.number); setBanner({ error: "", success: `Game ${g.number} removed.` }); loadExtras(); }
     catch (e) { setBanner({ error: extractApiErrors(e).general, success: "" }); }
   };
+  const tableSaved = (msg) => { setFinalForm(false); setBanner({ error: "", success: msg }); load(); loadExtras(); };
   const doFinish = async () => {
     setConfirmFinish(false);
     try { const res = await royaleApi.finish(id); setBanner({ error: "", success: res.message }); load(); loadExtras(); }
@@ -194,21 +197,36 @@ export default function TournamentDetailPage() {
 
       {isBR && tab === "table" && (
         <div className="form-stack" style={{ gap: 14 }}>
-          {isOwner && isUpcoming && (
-            <div className="card row-gap" style={{ justifyContent: "space-between" }}>
-              <span className="muted">Close registration and open the event for game results. <HelpTooltip text="After this the entry list is locked. You then enter each game's places and kills and the points table updates by itself." /></span>
-              <button className="btn btn-primary" onClick={() => generate(false)}>Start event</button>
+          {isOwner && isUpcoming && !finalForm && (
+            <div className="card form-stack" style={{ gap: 10 }}>
+              <b>How will you run this event?</b>
+              <div className="grid-2">
+                <div>
+                  <p className="muted" style={{ marginTop: 0 }}>Live: enter the points after every game while teams play. Registration closes when you start. <HelpTooltip text="After this the entry list is locked. You then enter each game's places and kills and the points table updates by itself." /></p>
+                  <button className="btn btn-primary" onClick={() => generate(false)}>Start live event</button>
+                </div>
+                <div>
+                  <p className="muted" style={{ marginTop: 0 }}>Results only: the event was played offline or is already over. Type each team's final totals once.</p>
+                  <button className="btn btn-secondary" onClick={() => setFinalForm(true)} disabled={!royale}>Enter results only</button>
+                </div>
+              </div>
             </div>
           )}
-          {isOwner && t.status === "ONGOING" && !gameForm && (
+          {isOwner && t.status === "ONGOING" && !gameForm && !finalForm && (
             <div className="card row-gap" style={{ justifyContent: "space-between" }}>
-              <span className="muted">{royale?.games.length ? `${royale.games.length} game${royale.games.length > 1 ? "s" : ""} posted.` : "No games yet."} Enter each game as soon as it ends.</span>
+              <span className="muted">{royale?.final_table ? "A final table was typed in." : royale?.games.length ? `${royale.games.length} game${royale.games.length > 1 ? "s" : ""} posted.` : "No games yet."} {royale?.final_table ? "Edit it or finish the event." : "Enter each game as soon as it ends."}</span>
               <span className="row-gap">
-                <button className="btn btn-primary" onClick={() => setGameForm({})} disabled={!royale}>Add game results</button>
+                {royale?.final_table
+                  ? <button className="btn btn-secondary" onClick={() => setFinalForm(true)}>Edit final table</button>
+                  : <>
+                      <button className="btn btn-primary" onClick={() => setGameForm({})} disabled={!royale}>Add game results</button>
+                      {!royale?.games.length && <button className="btn btn-secondary" onClick={() => setFinalForm(true)} disabled={!royale}>Enter results only</button>}
+                    </>}
                 <button className="btn btn-secondary" onClick={() => setConfirmFinish(true)} disabled={!royale?.games.length}>Finish event</button>
               </span>
             </div>
           )}
+          {finalForm && royale && <RoyaleFinalTable tournament={t} data={royale} onSaved={tableSaved} onCancel={() => setFinalForm(false)} />}
           {gameForm && royale && <RoyaleGameForm tournament={t} data={royale} game={gameForm.game} onSaved={gameSaved} onCancel={() => setGameForm(null)} />}
           <div className="card">
             <h3 style={{ marginTop: 0 }}>Points table {t.status === "ONGOING" && <span className={live ? "live-pill" : "muted small"}>{live ? <><i className="dot dot-live" aria-hidden="true" />updating live</> : "· refreshes every 10 s"}</span>}</h3>

@@ -210,3 +210,55 @@ def test_old_bracket_event_for_a_br_game_can_still_change_dates(make_user, clien
     assert client_for(org).patch(reverse("tournament-detail", args=[t.pk]), {"start_date": new_start}, format="json").status_code == 200
     bad = client_for(org).patch(reverse("tournament-detail", args=[t.pk]), {"name": "Renamed", "game": "Free Fire"}, format="json")
     assert bad.status_code == 400  # but changing the game re-checks the pairing
+
+
+# ------------------------------------------------------------- offline: typed-in final table
+def final(c, t, rows, finish=False):
+    body = {"results": [{"registration": r, **kw} for r, kw in rows], "finish": finish}
+    return c.post(reverse("royale-final-table", args=[t.pk]), body, format="json")
+
+
+@pytest.mark.django_db
+class TestFinalTable:
+    def test_organizer_types_totals_after_the_event_and_finishes(self, make_user, client_for, make_tournament, add_players):
+        org, t, (a, b, cc, d), c = make_br(make_user, client_for, make_tournament, add_players)
+        rows = [(a.pk, dict(games=8, wwcd=1, placement_points=40, kill_points=30)),
+                (b.pk, dict(games=8, wwcd=3, placement_points=70, kill_points=50)),   # total 120 -> first
+                (cc.pk, dict(games=8, wwcd=0, placement_points=20, kill_points=22, total=45)),  # typed total wins over the sum
+                (d.pk, dict(games=8, wwcd=0, placement_points=10, kill_points=5))]
+        r = final(c, t, rows, finish=True)   # event is still UPCOMING: it is started and finished in one go
+        assert r.status_code == 201, r.data
+        assert r.data["status"] == "COMPLETED" and r.data["final_table"] is True
+        table = r.data["standings"]
+        assert [x["total"] for x in table] == [120, 70, 45, 15]
+        assert table[0]["wwcd"] == 3 and table[0]["games"] == 8 and table[0]["rank"] == 1
+        # a finished event cannot be changed again
+        assert final(c, t, rows).status_code == 400
+
+    def test_totals_only_do_not_finish_and_can_be_replaced_or_removed(self, make_user, client_for, make_tournament, add_players):
+        org, t, (a, b, cc, d), c = make_br(make_user, client_for, make_tournament, add_players)
+        rows = [(x.pk, dict(placement_points=10 * i, kill_points=i)) for i, x in enumerate((a, b, cc, d), start=1)]
+        assert final(c, t, rows).data["status"] == "ONGOING"
+        assert final(c, t, rows).status_code == 201  # re-saving replaces the table
+        assert c.delete(reverse("royale-final-table", args=[t.pk])).status_code == 204
+        assert c.get(reverse("royale", args=[t.pk])).data["final_table"] is False
+
+    def test_rules(self, make_user, client_for, make_tournament, add_players):
+        org, t, (a, b, cc, d), c = make_br(make_user, client_for, make_tournament, add_players)
+        ok = [(x.pk, dict(games=4, wwcd=0, placement_points=1, kill_points=1)) for x in (a, b, cc, d)]
+        assert final(c, t, ok[:3]).status_code == 400                                    # a team is missing
+        assert final(c, t, [(a.pk, dict(games=2, wwcd=3))] + ok[1:]).status_code == 400  # more dinners than games
+        assert final(c, t, [(a.pk, dict(placement_points=-1))] + ok[1:]).status_code == 400
+        assert final(c, t, ok + [(a.pk, {})]).status_code == 400                         # repeated team
+        other = make_user("stranger", role="ORGANIZER")
+        assert final(client_for(other), t, ok).status_code == 403
+
+    def test_cannot_mix_with_games_entered_one_by_one(self, make_user, client_for, make_tournament, add_players):
+        org, t, (a, b, cc, d), c = make_br(make_user, client_for, make_tournament, add_players)
+        start(c, t)
+        game(c, t, [(a.pk, 1, 2), (b.pk, 2, 0), (cc.pk, 3, 0), (d.pk, 4, 0)])
+        ok = [(x.pk, {}) for x in (a, b, cc, d)]
+        assert final(c, t, ok).status_code == 400
+        c.delete(reverse("royale-game", args=[t.pk, 1]))
+        assert final(c, t, ok).status_code == 201
+        assert game(c, t, [(a.pk, 1, 2), (b.pk, 2, 0), (cc.pk, 3, 0), (d.pk, 4, 0)]).status_code == 400

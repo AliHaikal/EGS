@@ -3,7 +3,7 @@ import React from "react";
 /** Overall (or one day's) points table. Columns: each game, then wins, placement points, kill points, total. */
 export default function RoyaleBoard({ data, day, onDay }) {
   if (!data) return <p className="muted" style={{ margin: 0 }}>Loading…</p>;
-  const games = data.games.filter((g) => !day || g.day === day);
+  const games = data.games.filter((g) => !g.is_summary && (!day || g.day === day));
   const played = data.games.length > 0;
   return (
     <div className="form-stack" style={{ gap: 12 }}>

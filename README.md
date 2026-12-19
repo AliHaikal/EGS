@@ -103,5 +103,5 @@ See `docs/DEPLOYMENT.md` (`docker compose -f docker-compose.prod.yml --env-file 
 | 8 Hardening | Load test (`docs/LOAD_TEST.md`), DB connection pool (fixed HTTP 500 under load), clean history | Done |
 | 9 Past events archive | Real results from partner organizations: placings, awards, picture uploads, bulk importer (`import_archive`, data in `data/archive/`) | Done |
 
-Run the backend tests with `cd backend && pytest` (312 tests; tests also run on PostgreSQL with `USE_SQLITE=False`).
+Run the backend tests with `cd backend && pytest` (322 tests; tests also run on PostgreSQL with `USE_SQLITE=False`).
 See `docs/TRACEABILITY.md` for the SRS-to-code map.
