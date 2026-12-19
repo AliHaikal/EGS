@@ -32,7 +32,7 @@ export const playersApi = {
   register: (payload) => apiClient.post("/players/", payload).then(data),
 };
 
-export const GAMES = ["PUBG Mobile", "Free Fire", "Valorant", "COD Mobile"];
+export const GAMES = ["PUBG Mobile", "Free Fire", "Valorant", "COD Mobile", "CS2", "Dota 2"];
 export const FORMATS = [
   ["SINGLE_ELIMINATION", "Single Elimination"],
   ["DOUBLE_ELIMINATION", "Double Elimination"],

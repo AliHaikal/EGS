@@ -4,6 +4,7 @@ import { extractApiErrors } from "../../api/authApi";
 import { BRACKET_FORMATS, DEFAULT_PLACEMENT_POINTS, GAMES, isBattleRoyale, tournamentsApi } from "../../api/coreApi";
 import HelpTooltip from "../../components/HelpTooltip";
 import PointsEditor from "../../components/PointsEditor";
+import { isSoon } from "../../components/GameArt";
 
 // <input type="datetime-local"> wants "YYYY-MM-DDTHH:mm" in local time.
 const toLocal = (iso) => {
@@ -89,7 +90,7 @@ export default function TournamentFormPage() {
           <select className="select" value={f.event_type} onChange={set("event_type")} disabled={editing}>
             <option value="TOURNAMENT">Tournament</option><option value="SCRIM">Scrim (practice)</option></select><Err k="event_type" /></div>
         <div className="form-group"><label className="form-label">Game</label>
-          <select className="select" value={f.game} onChange={setGame}>{GAMES.map((g) => <option key={g}>{g}</option>)}</select><Err k="game" /></div>
+          <select className="select" value={f.game} onChange={setGame}>{GAMES.map((g) => <option key={g} value={g} disabled={isSoon(g) && g !== f.game}>{isSoon(g) ? `${g} (coming soon)` : g}</option>)}</select><Err k="game" /></div>
       </div>
       {br ? (
         <>

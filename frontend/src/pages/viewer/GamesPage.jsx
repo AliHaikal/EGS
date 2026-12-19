@@ -1,14 +1,14 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { teamsApi, tournamentsApi } from "../../api/coreApi";
-import { GAME_LIST, GameCover, GameMark, gameStyle } from "../../components/GameArt";
+import { ComingSoon, GAME_LIST, GameCover, GameMark, gameStyle } from "../../components/GameArt";
 
 /** All games in one place. Each tile opens a page with only that game's data. */
 export default function GamesPage() {
   const [counts, setCounts] = useState({});
 
   useEffect(() => {
-    GAME_LIST.forEach((g) => {
+    GAME_LIST.filter((g) => !g.soon).forEach((g) => {
       Promise.all([
         tournamentsApi.list({ game: g.name, page_size: 1 }).then((d) => d.count).catch(() => null),
         teamsApi.list({ game: g.name, status: "ACTIVE", page_size: 1 }).then((d) => d.count).catch(() => null),
@@ -26,12 +26,13 @@ export default function GamesPage() {
         {GAME_LIST.map((g, i) => {
           const c = counts[g.slug];
           return (
-            <Link key={g.slug} to={`/games/${g.slug}`} className={`game-tile game-tile-lg art-${i % 4}`} style={gameStyle(g.name)}>
+            <Link key={g.slug} to={`/games/${g.slug}`} className={`game-tile game-tile-lg art-${i % 4}${g.soon ? " is-soon" : ""}`} style={gameStyle(g.name)}>
               <GameCover game={g.name} />
               <GameMark game={g.name} size={84} className="game-glyph" />
               <h3>{g.name}</h3>
               <p>{g.tag}</p>
-              <p className="small">{c ? `${c.tournaments ?? 0} ${c.tournaments === 1 ? "tournament" : "tournaments"} · ${c.teams ?? 0} ${c.teams === 1 ? "team" : "teams"}` : "\u00a0"}</p>
+              {g.soon && <ComingSoon />}
+              <p className="small">{g.soon ? "\u00a0" : c ? `${c.tournaments ?? 0} ${c.tournaments === 1 ? "tournament" : "tournaments"} · ${c.teams ?? 0} ${c.teams === 1 ? "team" : "teams"}` : "\u00a0"}</p>
             </Link>
           );
         })}

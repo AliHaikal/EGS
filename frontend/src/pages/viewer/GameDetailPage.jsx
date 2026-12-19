@@ -5,7 +5,7 @@ import { archiveApi, leaderboardApi, money, teamsApi, tournamentsApi } from "../
 import StandingsTable from "../../components/StandingsTable";
 import StatusBadge from "../../components/StatusBadge";
 import TournamentCard from "../../components/TournamentCard";
-import { GameCover, GameMark, GameName, gameBySlug, gameStyle } from "../../components/GameArt";
+import { ComingSoon, GameCover, GameMark, GameName, gameBySlug, gameStyle } from "../../components/GameArt";
 
 const fmt = (d) => (d ? new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "");
 
@@ -48,6 +48,7 @@ export default function GameDetailPage() {
         <GameCover game={game.name} />
         <GameMark game={game.name} size={132} className="head-mark" />
         <h1>{game.name}</h1>
+        {game.soon && <div><ComingSoon /> <span className="muted small">We are focusing on PUBG Mobile first.</span></div>}
         <p className="muted" style={{ margin: 0 }}>{game.tag}</p>
       </div>
 

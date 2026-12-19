@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Crosshair, Flame, Gamepad2 } from "lucide-react";
+import { Crosshair, Flame, Gamepad2, Swords, Target } from "lucide-react";
 
 /* Game artwork. Logo marks for PUBG and Valorant are CC0 vector paths from the simple-icons project
    (the logos themselves remain trademarks of their owners). Free Fire and COD Mobile use stand-in icons.
@@ -9,12 +9,17 @@ const VALORANT = "M23.792 2.152a.252.252 0 0 0-.098.083c-3.384 4.23-6.769 8.46-1
 
 const GAMES = [
   { slug: "pubg-mobile", name: "PUBG Mobile", tag: "Battle Royale Squads", match: /pubg/i, accent: "#f2a900", rgb: "242,169,0", path: PUBG },
-  { slug: "free-fire", name: "Free Fire", tag: "Mobile Clash", match: /free\s*fire/i, accent: "#ff6a1a", rgb: "255,106,26", Icon: Flame },
-  { slug: "valorant", name: "Valorant", tag: "5v5 Tactical FPS", match: /valorant/i, accent: "#ff4655", rgb: "255,70,85", path: VALORANT },
-  { slug: "cod-mobile", name: "COD Mobile", tag: "Multiplayer & BR", match: /cod|call of duty/i, accent: "#6ee7a0", rgb: "110,231,160", Icon: Crosshair },
+  { slug: "free-fire", name: "Free Fire", tag: "Mobile Clash", match: /free\s*fire/i, accent: "#ff6a1a", rgb: "255,106,26", Icon: Flame, soon: true },
+  { slug: "valorant", name: "Valorant", tag: "5v5 Tactical FPS", match: /valorant/i, accent: "#ff4655", rgb: "255,70,85", path: VALORANT, soon: true },
+  { slug: "cod-mobile", name: "COD Mobile", tag: "Multiplayer & BR", match: /cod|call of duty/i, accent: "#6ee7a0", rgb: "110,231,160", Icon: Crosshair, soon: true },
+  { slug: "cs2", name: "CS2", tag: "5v5 Tactical FPS", match: /^cs\s?2$|counter.?strike/i, accent: "#4ea1ff", rgb: "78,161,255", Icon: Target, soon: true },
+  { slug: "dota-2", name: "Dota 2", tag: "5v5 MOBA", match: /dota/i, accent: "#e0533f", rgb: "224,83,63", Icon: Swords, soon: true },
 ];
 
 export const GAME_LIST = GAMES;
+/** Only PUBG Mobile is open for now. Every other game shows "Coming soon". */
+export const isSoon = (name) => Boolean(gameMeta(name)?.soon);
+export function ComingSoon({ className = "" }) { return <span className={`badge badge-soon ${className}`}>Coming soon</span>; }
 export const gameBySlug = (slug) => GAMES.find((g) => g.slug === slug) || null;
 export const gameMeta = (name) => (name ? GAMES.find((g) => g.match.test(name)) || null : null);
 export const gameStyle = (name) => {

@@ -5,7 +5,7 @@ from apps.accounts.services import validate_password_complexity
 
 from .models import PlayerProfile
 
-SUPPORTED_GAMES = ["PUBG Mobile", "Free Fire", "Valorant", "COD Mobile"]
+SUPPORTED_GAMES = ["PUBG Mobile", "Free Fire", "Valorant", "COD Mobile", "CS2", "Dota 2"]
 
 
 def _validate_games(value):

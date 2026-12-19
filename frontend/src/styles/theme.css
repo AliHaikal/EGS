@@ -653,3 +653,8 @@ body {
 .rail-item:hover .rail-label, .rail-item:focus-visible .rail-label, .rail-top:hover .rail-label, .rail-top:focus-visible .rail-label { opacity: 1; }
 @media (min-width: 901px) { .app-shell { padding-left: 76px; } .gamesmenu { display: none; } }
 @media (max-width: 900px) { .games-rail { display: none; } .gamesmenu { display: block; } }
+
+/* Games that are not open yet */
+.badge-soon { width: fit-content; align-self: flex-start; display: inline-block; font-family: var(--font-head); font-weight: 600; font-size: .85rem; letter-spacing: .02em; padding: 2px 10px; border: 1px dashed var(--line-strong); border-radius: 2px; color: var(--cloud); opacity: .85; }
+.game-tile.is-soon { filter: saturate(.55); }
+.game-tile.is-soon:hover { filter: none; }

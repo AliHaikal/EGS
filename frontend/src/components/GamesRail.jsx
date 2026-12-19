@@ -1,7 +1,7 @@
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Gamepad2 } from "lucide-react";
-import { GAME_LIST, GameMark, gameStyle } from "./GameArt";
+import { ComingSoon, GAME_LIST, GameMark, gameStyle } from "./GameArt";
 
 /** Slim bar fixed to the left edge: the Games logo in the top corner, then one button per game. */
 export default function GamesRail() {
@@ -17,7 +17,7 @@ export default function GamesRail() {
         {GAME_LIST.map((g) => (
           <Link key={g.slug} to={`/games/${g.slug}`} className={`rail-item${pathname === `/games/${g.slug}` ? " active" : ""}`} style={gameStyle(g.name)} aria-label={g.name}>
             <GameMark game={g.name} size={28} />
-            <span className="rail-label"><b>{g.name}</b><small>{g.tag}</small></span>
+            <span className="rail-label"><b>{g.name}</b><small>{g.soon ? "Coming soon" : g.tag}</small></span>
           </Link>
         ))}
       </nav>

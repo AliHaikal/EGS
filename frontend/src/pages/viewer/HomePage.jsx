@@ -5,14 +5,8 @@ import { archiveApi, fmtMoney, leaderboardApi, tournamentsApi } from "../../api/
 import TournamentCard from "../../components/TournamentCard";
 import { useAuth } from "../../context/AuthContext";
 import { CountUp, Magnetic, ShinyText, SplitText, useSpotlight } from "../../components/fx";
-import { GameCover, GameMark, GameName, gameMeta, gameStyle } from "../../components/GameArt";
+import { ComingSoon, GAME_LIST, GameCover, GameMark, GameName, gameMeta, gameStyle } from "../../components/GameArt";
 
-const GAMES = [
-  { name: "PUBG Mobile", tag: "Battle Royale Squads" },
-  { name: "Free Fire", tag: "Mobile Clash" },
-  { name: "Valorant", tag: "5v5 Tactical FPS" },
-  { name: "COD Mobile", tag: "Multiplayer & BR" },
-];
 
 export default function HomePage() {
   const { isAuthenticated, user, dashboardRoute } = useAuth();
@@ -132,15 +126,16 @@ export default function HomePage() {
 
       <section aria-label="Games">
         <div className="row-gap" style={{ justifyContent: "space-between", marginBottom: 12 }}>
-          <h2 style={{ margin: 0 }}>Games we run</h2><Link to="/games">All games →</Link>
+          <h2 style={{ margin: 0 }}>Games</h2><Link to="/games">All games →</Link>
         </div>
         <div className="grid-4">
-          {GAMES.map((g, i) => (
-            <Link key={g.name} to={`/games/${gameMeta(g.name)?.slug || ""}`} className={`game-tile art-${i % 4}`} style={gameStyle(g.name)}>
+          {GAME_LIST.map((g, i) => (
+            <Link key={g.name} to={`/games/${g.slug}`} className={`game-tile art-${i % 4}`} style={gameStyle(g.name)}>
               <GameCover game={g.name} />
               <GameMark game={g.name} size={64} className="game-glyph" />
               <h3>{g.name}</h3>
               <p>{g.tag}</p>
+              {g.soon && <ComingSoon />}
             </Link>
           ))}
         </div>
