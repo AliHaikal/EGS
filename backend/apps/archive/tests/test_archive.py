@@ -102,3 +102,68 @@ class TestArchive:
         call_command("seed_demo", "--reset", "--yes-i-know")
         assert PastEvent.objects.filter(name="FUUAST Open").exists()
         assert Placing.objects.count() == 1 and Award.objects.count() == 0
+
+
+# ---- reading poster pictures ----
+GOOD = """```json
+{"event": {"name": "Instant Showdown", "game": "PUBG Mobile", "event_type": "SCRIM", "organizer_name": "Star Rising",
+           "event_date": "2025-04-10", "prize_pool": 20000},
+ "placings": [
+  {"rank": 1, "team_name": "SI X MINI", "matches": 8, "wwcd": 3, "placement_points": 70, "kill_points": 50, "total_points": 120},
+  {"rank": 2, "team_name": "7SHORE", "matches": 8, "wwcd": 1, "placement_points": 60, "kill_points": 40, "total_points": 99},
+  {"rank": 2, "team_name": "DUPLICATE RANK", "total_points": 5},
+  {"rank": 3, "team_name": "", "total_points": 5}],
+ "awards": [{"title": "MVP", "player_name": "Ace", "team_name": "SI X MINI"}, {"title": "", "player_name": "x"}],
+ "notes": []}
+```"""
+
+
+def test_parse_cleans_the_model_reply():
+    from apps.archive import reader
+    d = reader.parse(GOOD)
+    assert d["event"]["event_type"] == "SCRIM" and d["event"]["prize_pool"] == 20000
+    assert [p["rank"] for p in d["placings"]] == [1, 2]  # duplicate and nameless rows dropped
+    assert d["placings"][0]["total_points"] == 120 and d["placings"][0]["wwcd"] == 3
+    assert len(d["awards"]) == 1
+    assert any("add up" in n for n in d["notes"])  # 60 + 40 != 99
+    assert any("Skipped" in n for n in d["notes"])
+
+
+def test_parse_rejects_garbage():
+    from apps.archive import reader
+    with pytest.raises(reader.ReaderError):
+        reader.parse("sorry, I cannot read that")
+
+
+def test_read_poster_endpoint(settings, monkeypatch, make_user, client_for):
+    from apps.archive import reader
+    org = make_user("rpo", role="ORGANIZER")
+    settings.GEMINI_API_KEY = "x"
+    monkeypatch.setattr(reader, "_call_gemini", lambda images: GOOD)
+    r = client_for(org).post(reverse("archive-read-poster"), {"images": [png((200, 100))]}, format="multipart")
+    assert r.status_code == 200 and r.data["engine"] == "gemini" and len(r.data["placings"]) == 2
+    # no key -> clear message, not a crash
+    settings.GEMINI_API_KEY = ""
+    r = client_for(org).post(reverse("archive-read-poster"), {"images": [png((200, 100))]}, format="multipart")
+    assert r.status_code == 503 and "GEMINI_API_KEY" in r.data["detail"]
+
+
+def test_read_poster_needs_organizer_and_valid_pictures(make_user, client_for):
+    player = make_user("rpp", role="PLAYER")
+    assert client_for(player).post(reverse("archive-read-poster"), {"images": [png((50, 50))]}, format="multipart").status_code == 403
+    org = make_user("rpo2", role="ORGANIZER")
+    assert client_for(org).post(reverse("archive-read-poster"), {}, format="multipart").status_code == 400
+
+
+def test_save_draft_creates_everything_or_nothing(make_user, client_for):
+    import json
+    org = make_user("rpo3", role="ORGANIZER"); c = client_for(org)
+    draft = {"event": {"name": "Cup", "game": "PUBG Mobile", "event_type": "TOURNAMENT"},
+             "placings": [{"rank": 1, "team_name": "A", "total_points": 10, "wwcd": 1}, {"rank": 2, "team_name": "B"}],
+             "awards": [{"title": "MVP", "player_name": "Z", "team_name": "A"}]}
+    r = c.post(reverse("archive-save-draft"), {"data": json.dumps(draft), "image": png((100, 80))}, format="multipart")
+    assert r.status_code == 201 and len(r.data["placings"]) == 2 and r.data["placings"][0]["total_points"] == 10
+    assert r.data["created_by_name"] == "rpo3" and r.data["image"]
+    bad = {**draft, "placings": [{"rank": 1, "team_name": "A"}, {"rank": 1, "team_name": "Dup"}], "event": {**draft["event"], "name": "Broken"}}
+    r = c.post(reverse("archive-save-draft"), {"data": json.dumps(bad)}, format="multipart")
+    assert r.status_code == 400 and not PastEvent.objects.filter(name="Broken").exists()

@@ -111,6 +111,14 @@ export const archiveApi = {
   removePlacing: (id) => apiClient.delete(`/archive/placings/${id}/`),
   addAward: (v) => apiClient.post("/archive/awards/", form(v), mp).then(data),
   removeAward: (id) => apiClient.delete(`/archive/awards/${id}/`),
+  readPosters: (files) => {
+    const fd = new FormData(); files.forEach((f) => fd.append("images", f));
+    return apiClient.post("/archive/read-poster/", fd, { ...mp, timeout: 120000 }).then(data);
+  },
+  saveDraft: (draft, cover) => {
+    const fd = new FormData(); fd.append("data", JSON.stringify(draft)); if (cover) fd.append("image", cover);
+    return apiClient.post("/archive/save-draft/", fd, mp).then(data);
+  },
 };
 export const money = (v) => (v === null || v === undefined || v === "" ? "" : `Rs. ${Number(v).toLocaleString("en-PK")}`);
 

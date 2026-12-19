@@ -30,7 +30,7 @@ export default function PastEventsPage() {
           <h1 className="page-title">Past events</h1>
           <p className="muted" style={{ margin: 0 }}>Results from tournaments held by our partner organizations: champions, final placings and award winners.</p>
         </div>
-        {staff && <Link className="btn btn-primary" to="/past-events/new"><Plus size={16} /> Add past event</Link>}
+        {staff && <span className="row-gap"><Link className="btn btn-primary" to="/past-events/from-poster"><Plus size={16} /> Add from poster</Link><Link className="btn btn-secondary" to="/past-events/new">Type it in</Link></span>}
       </div>
       <div className="chips" style={{ margin: 0 }} role="group" aria-label="Event type">
         {[["", "All"], ["TOURNAMENT", "Tournaments"], ["SCRIM", "Scrims"]].map(([k, l]) => (

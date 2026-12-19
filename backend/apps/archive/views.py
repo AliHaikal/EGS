@@ -1,4 +1,9 @@
-from rest_framework import viewsets
+import json
+
+from django.db import transaction
+from rest_framework import serializers, status, viewsets
+from rest_framework.response import Response
+from rest_framework.views import APIView
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.permissions import BasePermission, SAFE_METHODS
 
@@ -71,3 +76,54 @@ class PlacingViewSet(OwnedChildViewSet):
 class AwardViewSet(OwnedChildViewSet):
     queryset = Award.objects.select_related("event")
     serializer_class = AwardSerializer
+
+
+class ReadPosterView(APIView):
+    """Upload 1-6 poster pictures; get back a draft to review. Nothing is saved."""
+    permission_classes = [PublicReadStaffWrite]
+    parser_classes = [MultiPartParser, FormParser]
+
+    def post(self, request):
+        from . import reader
+        files = request.FILES.getlist("images")
+        if not 1 <= len(files) <= 6:
+            raise serializers.ValidationError({"images": "Upload between 1 and 6 pictures."})
+        images = []
+        for f in files:
+            if f.size > 5 * 1024 * 1024:
+                raise serializers.ValidationError({"images": f"{f.name} is larger than 5 MB."})
+            if f.content_type not in ("image/jpeg", "image/png", "image/webp"):
+                raise serializers.ValidationError({"images": f"{f.name}: use a JPG, PNG or WebP picture."})
+            images.append((f.read(), f.content_type))
+        try:
+            return Response(reader.read_posters(images))
+        except reader.ReaderError as e:
+            return Response({"detail": str(e)}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+        except Exception:  # network problems, timeouts
+            return Response({"detail": "Could not reach the reading service. Check your internet and try again."},
+                            status=status.HTTP_503_SERVICE_UNAVAILABLE)
+
+
+class SaveDraftView(APIView):
+    """Save a reviewed draft (event + placings + awards, optional cover picture) in one step."""
+    permission_classes = [PublicReadStaffWrite]
+    parser_classes = [MultiPartParser, FormParser]
+
+    def post(self, request):
+        try:
+            data = json.loads(request.data.get("data") or "{}")
+        except ValueError:
+            raise serializers.ValidationError({"data": "Invalid draft."})
+        ctx = {"request": request}
+        with transaction.atomic():
+            es = PastEventSerializer(data={**(data.get("event") or {}), **({"image": request.FILES["image"]} if request.FILES.get("image") else {})}, context=ctx)
+            es.is_valid(raise_exception=True)
+            ev = es.save(created_by=request.user)
+            for key, ser in (("placings", PlacingSerializer), ("awards", AwardSerializer)):
+                for i, row in enumerate(data.get(key) or []):
+                    s = ser(data={**row, "event": ev.id}, context=ctx)
+                    if not s.is_valid():
+                        raise serializers.ValidationError({key: f"Row {i + 1}: {s.errors}"})
+                    s.save()
+        ev.refresh_from_db()
+        return Response(PastEventSerializer(ev, context=ctx).data, status=status.HTTP_201_CREATED)

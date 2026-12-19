@@ -226,3 +226,10 @@ STREAMING_ALLOW_MOCK = os.environ.get("STREAMING_ALLOW_MOCK", "True").lower() ==
 CELERY_BEAT_SCHEDULE = {
     "refresh-live-streams": {"task": "apps.streaming.tasks.refresh_streams", "schedule": 60.0},
 }
+
+
+# Poster reading (past events): free Gemini key from aistudio.google.com, or a Claude key
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
+GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-flash-latest")
+ANTHROPIC_API_KEY = os.environ.get("ANTHROPIC_API_KEY", "")
+CLAUDE_MODEL = os.environ.get("CLAUDE_MODEL", "claude-sonnet-5-5")

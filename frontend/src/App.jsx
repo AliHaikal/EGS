@@ -8,6 +8,7 @@ import SplashScreen from "./components/SplashScreen";
 import Footer from "./components/Footer";
 import PastEventsPage from "./pages/viewer/PastEventsPage";
 import PastEventDetailPage from "./pages/viewer/PastEventDetailPage";
+import PastEventPosterPage from "./pages/organizer/PastEventPosterPage";
 import PastEventFormPage from "./pages/organizer/PastEventFormPage";
 import SidebarLayout from "./components/SidebarLayout";
 import { AuthProvider } from "./context/AuthContext";
@@ -55,6 +56,7 @@ export default function App() {
             <Route path="/help" element={<HelpPage />} />
             <Route path="/leaderboard" element={<LeaderboardPage />} />
             <Route path="/past-events" element={<PastEventsPage />} />
+            <Route path="/past-events/from-poster" element={<ProtectedRoute allowedRoles={["ORGANIZER", "ADMIN"]}><PastEventPosterPage /></ProtectedRoute>} />
             <Route path="/past-events/new" element={<ProtectedRoute allowedRoles={["ORGANIZER", "ADMIN"]}><PastEventFormPage /></ProtectedRoute>} />
             <Route path="/past-events/:id" element={<PastEventDetailPage />} />
             <Route path="/past-events/:id/edit" element={<ProtectedRoute allowedRoles={["ORGANIZER", "ADMIN"]}><PastEventFormPage /></ProtectedRoute>} />
