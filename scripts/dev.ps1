@@ -23,6 +23,15 @@ Push-Location $backend
 $firstRun = -not (Test-Path "db.sqlite3")
 & $py manage.py migrate
 if ($Fresh -or $firstRun) { & $py manage.py seed_demo --reset }
+# The real admin account (there is only one). Asked once, the password is hidden and never saved in git.
+$hasAdmin = & $py manage.py shell -c "from django.contrib.auth import get_user_model as g; print(g().objects.filter(role='ADMIN').exists())"
+if ($hasAdmin -notmatch "True") {
+  Write-Host "`nCreate the admin account" -ForegroundColor Yellow
+  $u = Read-Host "Admin username"
+  $e = Read-Host "Admin email"
+  $n = Read-Host "Full name"
+  & $py manage.py create_admin --username $u --email $e --full-name $n
+}
 # Real past events from data\archive\*.md (already-imported events are skipped, so this is safe every time)
 $files = Get-ChildItem (Join-Path $root "data\archive") -Filter *.md | ForEach-Object { $_.FullName }
 if ($files) { & $py manage.py import_archive @files --commit }

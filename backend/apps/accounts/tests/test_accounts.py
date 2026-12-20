@@ -374,3 +374,39 @@ class TestAdminStats:
         api = client_for(admin)
         with django_assert_max_num_queries(25):
             assert api.get("/api/admin/stats/").status_code == 200
+
+
+@pytest.mark.django_db
+class TestOnlyOneAdmin:
+    def test_create_admin_command_replaces_every_other_admin(self, create_user, monkeypatch):
+        from django.core.management import call_command
+        old = create_user(username="demo_admin", email="demo_admin@egs.local", role=User.Role.ADMIN)
+        other = create_user(username="second", email="second@egs.local", role=User.Role.ADMIN)
+        monkeypatch.setenv("EGS_ADMIN_PASSWORD", "Str0ng-Passw0rd-xyz")
+        call_command("create_admin", username="ali", email="Ali@Example.com", full_name="Ali Abdullah")
+        admins = list(User.objects.filter(role="ADMIN").values_list("username", flat=True))
+        assert admins == ["ali"]
+        assert not User.objects.filter(pk=old.pk).exists()          # demo admin deleted
+        other.refresh_from_db(); assert other.role == "VIEWER" and not other.is_staff
+        ali = User.objects.get(username="ali")
+        assert ali.check_password("Str0ng-Passw0rd-xyz") and ali.email == "ali@example.com" and ali.is_staff
+        call_command("create_admin", username="ali", email="ali@example.com")  # safe to run again
+        assert User.objects.filter(role="ADMIN").count() == 1
+
+    def test_weak_password_is_refused(self, monkeypatch):
+        from django.core.management import CommandError, call_command
+        monkeypatch.setenv("EGS_ADMIN_PASSWORD", "12345678")
+        with pytest.raises(CommandError):
+            call_command("create_admin", username="ali", email="ali@example.com")
+
+    def test_admin_role_cannot_be_given_through_the_site(self, create_user):
+        admin = create_user(username="boss1", email="boss1@egs.local", role=User.Role.ADMIN)
+        client, _ = auth_client(admin)
+        res = client.post(reverse("user-list"), {"full_name": "X Y", "username": "xy", "email": "xy@egs.local",
+                                                 "password": "Password123", "role": "ADMIN"}, format="json")
+        assert res.status_code == 400 and "role" in res.data
+        player = create_user(username="pl1", email="pl1@egs.local", role=User.Role.PLAYER)
+        res = client.patch(reverse("user-detail", args=[player.pk]), {"role": "ADMIN"}, format="json")
+        assert res.status_code == 400
+        res = client.patch(reverse("user-detail", args=[player.pk]), {"role": "ORGANIZER"}, format="json")
+        assert res.status_code == 200

@@ -40,7 +40,7 @@ def test_seed_has_points_table_events_and_a_scrim(seeded):
 
 
 def test_seed_accounts_can_log_in(seeded, client):
-    assert User.objects.filter(role="ADMIN", username="demo_admin").exists()
+    assert not User.objects.filter(role="ADMIN").exists()  # the real admin is created with create_admin
     r = client.post("/api/auth/login/", {"identifier": "demo_p01", "password": "Demo@12345"}, content_type="application/json")
     assert r.status_code == 200
 

@@ -138,7 +138,6 @@ class Command(BaseCommand):
 
     # ------------------------------------------------------------------ data
     def build(self):
-        self.admin = self.user("admin", "ADMIN", "Demo Admin")
         self.org = self.user("organizer", "ORGANIZER", "Sara Khan")
         self.org2 = self.user("organizer2", "ORGANIZER", "Bilal Ahmed")
         self.viewer = self.user("viewer", "VIEWER", "Demo Viewer")
@@ -237,7 +236,7 @@ class Command(BaseCommand):
         w = self.stdout.write
         w(self.style.SUCCESS("Demo data ready."))
         w(f"  Password for every account: {self.pw}")
-        w("  Admin     demo_admin")
+        w("  Admin     none (create yours: python manage.py create_admin --username NAME --email EMAIL)")
         w("  Organizer demo_organizer, demo_organizer2")
         w("  Player    demo_p01 .. demo_p24 (demo_p01 is captain of Rawalpindi Raiders)")
         w("  Viewer    demo_viewer")

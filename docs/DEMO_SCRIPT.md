@@ -14,7 +14,7 @@ Use `USE_INMEMORY_CHANNELS=True` in `.env` if Redis is not running. Open two bro
 ## Accounts
 | Role | Username | Notes |
 |---|---|---|
-| Admin | `demo_admin` | stats, users, reports |
+| Admin | the real admin you created with `create_admin` | stats, users, reports |
 | Organizer | `demo_organizer` | owns "FUUAST Open" (finished) and "Islamabad Esports Cup" (ongoing) |
 | Organizer 2 | `demo_organizer2` | Valorant round robin, Free Fire (open), cancelled one |
 | Player | `demo_p01` | captain of Rawalpindi Raiders |

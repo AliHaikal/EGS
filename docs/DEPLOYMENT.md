@@ -26,9 +26,9 @@ What happens: database and Redis start → a one-shot `migrate` job applies migr
 
 Create the first admin:
 ```bash
-docker compose -f docker-compose.prod.yml --env-file .env.prod exec backend python manage.py createsuperuser
+docker compose -f docker-compose.prod.yml --env-file .env.prod exec backend python manage.py create_admin --username <NAME> --email <EMAIL> --full-name "<FULL NAME>"
 ```
-Then open `https://<DOMAIN>`. (A superuser has role ADMIN only if you set it: in `manage.py shell`, `User.objects.filter(username="...").update(role="ADMIN")`.)
+It asks for the password twice (hidden). There is only one admin: running it again replaces any other admin, and the site cannot create or promote another one. Then open `https://<DOMAIN>`.
 
 Check health: `docker compose -f docker-compose.prod.yml --env-file .env.prod ps` (all `healthy`/`running`), `curl https://<DOMAIN>/api/health/`.
 

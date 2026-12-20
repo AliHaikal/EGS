@@ -27,9 +27,15 @@ class UserSerializer(serializers.ModelSerializer):
 
 class AdminCreateUserSerializer(serializers.ModelSerializer):
     """
-    Admin-only serializer for creating users with any role.
+    Admin-only serializer for creating users (Organizer, Player or Viewer; the admin is created once from the command line).
     References: SRS-01..SRS-05, UC-01.
     """
+
+    def validate_role(self, value):
+        # There is one admin, created with `manage.py create_admin`. It cannot be handed out from the site.
+        if value == User.Role.ADMIN and not (self.instance is not None and self.instance.role == User.Role.ADMIN):
+            raise serializers.ValidationError("There is only one admin account. It cannot be given to other users.")
+        return value
 
     password = serializers.CharField(write_only=True, min_length=8)
 
@@ -90,6 +96,12 @@ class AdminUpdateUserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = ["full_name", "role", "contact_number", "email"]
+
+    def validate_role(self, value):
+        # There is one admin, created with `manage.py create_admin`. It cannot be handed out from the site.
+        if value == User.Role.ADMIN and not (self.instance is not None and self.instance.role == User.Role.ADMIN):
+            raise serializers.ValidationError("There is only one admin account. It cannot be given to other users.")
+        return value
 
     def validate_email(self, value: str) -> str:
         cleaned = value.strip().lower()

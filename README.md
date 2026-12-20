@@ -83,7 +83,7 @@ docker compose up --build
 cd backend
 python manage.py seed_demo --reset     # 28 accounts, 6 teams, 6 tournaments in every state
 ```
-All demo accounts use the password `Demo@12345` (`demo_admin`, `demo_organizer`, `demo_p01`, `demo_viewer`, ...). See `docs/DEMO_SCRIPT.md`. The command refuses to run when `DEBUG=False`.
+All demo accounts use the password `Demo@12345` (`demo_organizer`, `demo_p01`, `demo_viewer`, ...). There is no demo admin: create the real one with `python manage.py create_admin --username NAME --email EMAIL` (`scripts/dev.ps1` asks for it on first run). See `docs/DEMO_SCRIPT.md`. The command refuses to run when `DEBUG=False`.
 
 ### Production
 
