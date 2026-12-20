@@ -19,6 +19,12 @@ foreach ($v in "venv", ".venv", "env") {
 $env:USE_SQLITE = "True"
 $env:USE_INMEMORY_CHANNELS = "True"
 
+# Remember it in backend\.env (git-ignored) so a plain "python manage.py ..." works too
+$envFile = Join-Path $backend ".env"
+if (-not (Test-Path $envFile) -or -not (Select-String -Path $envFile -Pattern "^USE_SQLITE" -Quiet)) {
+  Add-Content $envFile "`nUSE_SQLITE=True`nUSE_INMEMORY_CHANNELS=True`nDEBUG=True"
+}
+
 Push-Location $backend
 $firstRun = -not (Test-Path "db.sqlite3")
 & $py manage.py migrate
