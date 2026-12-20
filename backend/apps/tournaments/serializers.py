@@ -3,26 +3,31 @@ from decimal import Decimal
 from django.utils import timezone
 from rest_framework import serializers
 
-from .models import Tournament, TournamentRegistration
+from .models import Tournament, TournamentRegistration, WaitlistEntry
 from .rules import clean_placement_points, is_battle_royale
 
 EDITABLE = [
     "name", "game", "format", "participant_type", "seeding_mode", "max_participants",
     "max_team_size", "prize_pool", "start_date", "end_date", "registration_deadline", "description",
-    "event_type", "placement_points", "kill_points",
+    "event_type", "placement_points", "kill_points", "checkin_required",
 ]
 
 
 class TournamentSerializer(serializers.ModelSerializer):
     organizer_username = serializers.CharField(source="organizer.username", read_only=True)
     registered_count = serializers.SerializerMethodField()
+    waitlist_count = serializers.SerializerMethodField()
 
     class Meta:
         model = Tournament
         fields = ["id", *EDITABLE, "status", "organizer", "organizer_username",
-                  "registered_count", "created_at"]
+                  "registered_count", "waitlist_count", "created_at"]
         read_only_fields = ["id", "status", "organizer", "created_at"]
         extra_kwargs = {"registration_deadline": {"required": False}}
+
+    def get_waitlist_count(self, obj):
+        total = getattr(obj, "waitlist_total", None)
+        return total if total is not None else obj.waitlist.count()
 
     def get_registered_count(self, obj):
         # Annotated by the view; falls back to a query when it is missing.
@@ -114,7 +119,20 @@ class TournamentSerializer(serializers.ModelSerializer):
 class RegistrationSerializer(serializers.ModelSerializer):
     team_name = serializers.CharField(source="team.name", read_only=True, default=None)
     player_username = serializers.CharField(source="player.user.username", read_only=True, default=None)
+    checked_in = serializers.SerializerMethodField()
 
     class Meta:
         model = TournamentRegistration
-        fields = ["id", "team", "team_name", "player", "player_username", "seed_number", "registered_at"]
+        fields = ["id", "team", "team_name", "player", "player_username", "seed_number", "registered_at", "checked_in"]
+
+    def get_checked_in(self, obj):
+        return obj.checked_in_at is not None
+
+
+class WaitlistSerializer(serializers.ModelSerializer):
+    team_name = serializers.CharField(source="team.name", read_only=True, default=None)
+    player_username = serializers.CharField(source="player.user.username", read_only=True, default=None)
+
+    class Meta:
+        model = WaitlistEntry
+        fields = ["id", "team", "team_name", "player", "player_username", "created_at"]

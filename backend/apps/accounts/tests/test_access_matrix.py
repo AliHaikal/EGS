@@ -11,7 +11,7 @@ METHODS = ["get", "post", "put", "patch", "delete"]
 PUBLIC_GET = {
     "tournament-list", "tournament-detail", "tournament-registrations", "team-list", "team-detail",
     "bracket", "match-list", "match-detail", "leaderboard", "tournament-prizes", "stream-list", "stream-detail", "health-check",
-    "archive-event-list", "archive-event-detail", "archive-read-poster", "archive-save-draft", "archive-placing-list", "archive-placing-detail", "archive-award-list", "archive-award-detail",
+    "player-public", "archive-event-list", "archive-event-detail", "archive-read-poster", "archive-save-draft", "archive-placing-list", "archive-placing-detail", "archive-award-list", "archive-award-detail",
 }
 # Anonymous POSTs that are public by design.
 PUBLIC_POST = {"auth-login", "auth-register", "auth-forgot-password", "auth-reset-password", "token-refresh", "health-check"}

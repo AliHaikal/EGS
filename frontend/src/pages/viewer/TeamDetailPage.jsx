@@ -65,7 +65,7 @@ export default function TeamDetailPage() {
           <thead><tr><th>Player</th><th>In-game name</th><th>ID</th><th>Role</th><th /></tr></thead>
           <tbody>{team.members.map((m) => (
             <tr key={m.player_id}>
-              <td>{m.username}</td><td>{m.in_game_name}</td><td>{m.player_code}</td>
+              <td><Link to={`/players/${m.player_id}`}>{m.username}</Link></td><td>{m.in_game_name}</td><td>{m.player_code}</td>
               <td>{m.member_role === "CAPTAIN" ? "👑 Captain" : "Member"}</td>
               <td>{active && m.member_role !== "CAPTAIN" && (canManage || me?.player_id === m.player_id) && (
                 <button className="btn btn-secondary btn-sm"

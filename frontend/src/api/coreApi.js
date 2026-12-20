@@ -11,6 +11,17 @@ export const tournamentsApi = {
   register: (id, teamId) =>
     apiClient.post(`/tournaments/${id}/register/`, teamId ? { team_id: teamId } : {}).then(data),
   registrations: (id) => apiClient.get(`/tournaments/${id}/registrations/`).then(data),
+  waitlist: (id) => apiClient.get(`/tournaments/${id}/waitlist/`).then(data),
+  joinWaitlist: (id, teamId) => apiClient.post(`/tournaments/${id}/waitlist/`, teamId ? { team_id: teamId } : {}).then(data),
+  leaveWaitlist: (id, teamId) => apiClient.delete(`/tournaments/${id}/waitlist/`, { params: teamId ? { team_id: teamId } : {} }).then(data),
+  withdraw: (id, teamId) => apiClient.post(`/tournaments/${id}/withdraw/`, teamId ? { team_id: teamId } : {}).then(data),
+  checkIn: (id, teamId) => apiClient.post(`/tournaments/${id}/check-in/`, teamId ? { team_id: teamId } : {}).then(data),
+  closeCheckin: (id) => apiClient.post(`/tournaments/${id}/close-checkin/`).then(data),
+  duplicate: (id) => apiClient.post(`/tournaments/${id}/duplicate/`).then(data),
+};
+
+export const publicPlayerApi = {
+  get: (id) => apiClient.get(`/players/${id}/public/`).then(data),
 };
 
 export const teamsApi = {

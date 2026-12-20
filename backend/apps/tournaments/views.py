@@ -11,7 +11,7 @@ from apps.players.permissions import HasPlayerProfile
 from . import services
 from .filters import TournamentFilter
 from .models import Tournament
-from .serializers import RegistrationSerializer, TournamentSerializer
+from .serializers import RegistrationSerializer, TournamentSerializer, WaitlistSerializer
 
 
 class TournamentViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins.CreateModelMixin,
@@ -26,21 +26,21 @@ class TournamentViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins
     filterset_class = TournamentFilter
     search_fields = ["name", "game", "description"]
     ordering_fields = ["start_date", "created_at", "prize_pool", "name"]
-    http_method_names = ["get", "post", "patch", "head", "options"]
+    http_method_names = ["get", "post", "patch", "delete", "head", "options"]
 
     def get_queryset(self):
         # Fresh query on every request so lists always reflect the database (SRS-51).
         return (
-            Tournament.objects.select_related("organizer").annotate(registered_total=Count("registrations"))
+            Tournament.objects.select_related("organizer").annotate(registered_total=Count("registrations", distinct=True), waitlist_total=Count("waitlist", distinct=True))
             .order_by("-created_at", "-id")
         )
 
     def get_permissions(self):
-        if self.action in ("list", "retrieve", "registrations"):
+        if self.action in ("list", "retrieve", "registrations") or (self.action == "waitlist" and self.request.method == "GET"):
             return [AllowAny()]
-        if self.action in ("create", "partial_update", "cancel"):
+        if self.action in ("create", "partial_update", "cancel", "close_checkin", "duplicate"):
             return [IsAdminOrOrganizer()]
-        if self.action == "register":
+        if self.action in ("register", "waitlist", "withdraw", "check_in"):
             return [HasPlayerProfile()]
         return [IsAuthenticated()]
 
@@ -77,6 +77,44 @@ class TournamentViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins
         t = self.get_queryset().get(pk=pk)
         return Response({"message": "Registration successful.",
                          "tournament": self.get_serializer(t).data}, status=status.HTTP_201_CREATED)
+
+    def _done(self, pk, message, code=status.HTTP_200_OK):
+        t = self.get_queryset().get(pk=pk)
+        return Response({"message": message, "tournament": self.get_serializer(t).data}, status=code)
+
+    @action(detail=True, methods=["get", "post", "delete"])
+    def waitlist(self, request, pk=None):
+        if request.method == "GET":
+            rows = self.get_object().waitlist.select_related("team", "player__user")
+            return Response(WaitlistSerializer(rows, many=True).data)
+        team_id = request.data.get("team_id") or request.query_params.get("team_id")
+        if request.method == "POST":
+            services.join_waitlist(int(pk), request.user, team_id=team_id)
+            return self._done(pk, "You are on the waitlist.", status.HTTP_201_CREATED)
+        services.leave_waitlist(int(pk), request.user, team_id=team_id)
+        return self._done(pk, "You left the waitlist.")
+
+    @action(detail=True, methods=["post"])
+    def withdraw(self, request, pk=None):
+        services.withdraw(int(pk), request.user, team_id=request.data.get("team_id"))
+        return self._done(pk, "You withdrew from the tournament.")
+
+    @action(detail=True, methods=["post"], url_path="check-in")
+    def check_in(self, request, pk=None):
+        services.check_in(int(pk), request.user, team_id=request.data.get("team_id"))
+        return self._done(pk, "You are checked in.")
+
+    @action(detail=True, methods=["post"], url_path="close-checkin")
+    def close_checkin(self, request, pk=None):
+        removed, promoted = services.close_checkin(int(pk), request.user)
+        return Response({"message": f"Check-in closed. {removed} removed, {promoted} moved up from the waitlist.",
+                         "removed": removed, "promoted": promoted,
+                         "tournament": self.get_serializer(self.get_queryset().get(pk=pk)).data})
+
+    @action(detail=True, methods=["post"])
+    def duplicate(self, request, pk=None):
+        copy = services.duplicate_tournament(self.get_object(), request.user)
+        return Response(self.get_serializer(self.get_queryset().get(pk=copy.pk)).data, status=status.HTTP_201_CREATED)
 
     @action(detail=True, methods=["get"])
     def registrations(self, request, pk=None):

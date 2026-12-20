@@ -42,6 +42,8 @@ def start(tournament_id, user, force=False, rng=None):
     if timezone.now() < t.registration_deadline and not force:
         raise ValidationError({"detail": "Registration is still open. Wait for the deadline or confirm closing registration now.",
                                "code": "registration_open"})
+    from apps.tournaments.services import require_checkin_done
+    require_checkin_done(t)
     regs = order_registrations(t, rng)
     if len(regs) < 2:
         raise ValidationError({"detail": "At least 2 registered entries are needed."})

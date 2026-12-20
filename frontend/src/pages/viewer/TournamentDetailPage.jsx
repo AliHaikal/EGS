@@ -1,6 +1,6 @@
 import Loader from "../../components/Loader";
 import React, { useCallback, useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { extractApiErrors } from "../../api/authApi";
 import { fmtDate, fmtMoney, formatLabel, leaderboardApi, matchesApi, prizesApi, royaleApi, streamsApi, teamsApi, tournamentsApi } from "../../api/coreApi";
 import RoyaleBoard from "../../components/RoyaleBoard";
@@ -25,6 +25,8 @@ export default function TournamentDetailPage() {
   const { user } = useAuth();
   const [t, setT] = useState(null);
   const [regs, setRegs] = useState([]);
+  const [wait, setWait] = useState([]);
+  const navigate = useNavigate();
   const [myTeams, setMyTeams] = useState([]);
   const [teamId, setTeamId] = useState("");
   const [banner, setBanner] = useState({ error: "", success: "" });
@@ -47,9 +49,10 @@ export default function TournamentDetailPage() {
 
   const load = useCallback(async () => {
     try {
-      const [tour, r] = await Promise.all([tournamentsApi.get(id), tournamentsApi.registrations(id)]);
+      const [tour, r, w] = await Promise.all([tournamentsApi.get(id), tournamentsApi.registrations(id), tournamentsApi.waitlist(id)]);
       setT(tour);
       setRegs(r);
+      setWait(w);
       if (user?.role === "PLAYER" && tour.participant_type === "TEAM") {
         const teams = await teamsApi.list({ game: tour.game, status: "ACTIVE", page_size: 100 });
         const mine = (teams.results || []).filter((x) => x.captain_username === user.username);
@@ -131,6 +134,20 @@ export default function TournamentDetailPage() {
   const full = t.registered_count >= t.max_participants;
   const alreadyIn = regs.some((r) => (r.player_username && r.player_username === user?.username)
     || (r.team && myTeams.some((x) => x.id === r.team)));
+
+  const myTeamIds = myTeams.map((x) => x.id);
+  const myReg = regs.find((r) => (r.player_username && r.player_username === user?.username) || (r.team && myTeamIds.includes(r.team)));
+  const onWait = wait.some((r) => (r.player_username && r.player_username === user?.username) || (r.team && myTeamIds.includes(r.team)));
+  const entryTeam = t.participant_type === "TEAM" ? Number(myReg?.team || teamId) : null;
+  const act = async (fn, ...args) => {
+    setBanner({ error: "", success: "" });
+    try { const res = await fn(id, ...args); setBanner({ error: "", success: res.message }); load(); return res; }
+    catch (e) { const pe = extractApiErrors(e); setBanner({ error: pe.fields.team_id || pe.general, success: "" }); }
+  };
+  const doDuplicate = async () => {
+    try { const c = await tournamentsApi.duplicate(id); navigate(`/tournaments/${c.id}`); }
+    catch (e) { setBanner({ error: extractApiErrors(e).general, success: "" }); }
+  };
 
   const register = async () => {
     setBanner({ error: "", success: "" });
@@ -325,8 +342,26 @@ export default function TournamentDetailPage() {
       {user?.role === "PLAYER" && isUpcoming && (
         <div className="card">
           <h3 style={{ marginTop: 0 }}>Register</h3>
-          {alreadyIn ? <p className="muted" style={{ margin: 0 }}>You are already registered for this tournament. ✓</p>
-            : full ? <p className="muted" style={{ margin: 0 }}>This tournament is full.</p>
+          {alreadyIn ? (
+            <div className="row-gap">
+              <span className="muted">You are registered{t.checkin_required ? (myReg?.checked_in ? " and checked in" : " but have not checked in yet") : ""}. ✓</span>
+              {t.checkin_required && myReg && !myReg.checked_in && <button className="btn btn-primary" onClick={() => act(tournamentsApi.checkIn, entryTeam)}>Check in</button>}
+              <button className="btn btn-secondary" onClick={() => act(tournamentsApi.withdraw, entryTeam)}>Withdraw</button>
+            </div>)
+            : full ? (
+              <div className="row-gap">
+                <span className="muted">This tournament is full.{wait.length > 0 ? ` ${wait.length} on the waitlist.` : ""}</span>
+                {onWait
+                  ? <button className="btn btn-secondary" onClick={() => act(tournamentsApi.leaveWaitlist, entryTeam)}>Leave waitlist</button>
+                  : (t.participant_type === "SOLO" || myTeams.length > 0) && (
+                    <>
+                      {t.participant_type === "TEAM" && (
+                        <select className="select" style={{ maxWidth: 260 }} value={teamId} onChange={(e) => setTeamId(e.target.value)}>
+                          {myTeams.map((x) => <option key={x.id} value={x.id}>{x.name} ({x.member_count} players)</option>)}
+                        </select>)}
+                      <button className="btn btn-primary" onClick={() => act(tournamentsApi.joinWaitlist, t.participant_type === "TEAM" ? Number(teamId) : null)}>Join waitlist</button>
+                    </>)}
+              </div>)
             : t.participant_type === "SOLO" ? <button className="btn btn-primary" onClick={register}>Register as solo player</button>
             : myTeams.length === 0 ? <p className="muted" style={{ margin: 0 }}>You need to be the captain of an active {t.game} team. <Link to="/player/dashboard">Create one</Link>.</p>
             : (
@@ -343,6 +378,8 @@ export default function TournamentDetailPage() {
       {isOwner && (
         <div className="card row-gap">
           {isUpcoming && <Link to={`/organizer/tournaments/${t.id}/edit`} className="btn btn-secondary">Edit tournament</Link>}
+          {isUpcoming && t.checkin_required && <button className="btn btn-secondary" onClick={() => act(async (i) => { const r = await tournamentsApi.closeCheckin(i); return r; })}>Close check-in</button>}
+          <button className="btn btn-secondary" onClick={doDuplicate}>Duplicate</button>
           {(isUpcoming || t.status === "ONGOING") && <button className="btn btn-danger" onClick={() => setConfirmCancel(true)}>Cancel tournament</button>}
         </div>
       )}
@@ -352,13 +389,14 @@ export default function TournamentDetailPage() {
         {regs.length === 0 ? <p className="muted" style={{ margin: 0 }}>No one has registered yet.</p> : (
           <div className="table-wrap">
             <table className="table">
-              <thead><tr><th>#</th><th>Entry</th><th>Registered</th></tr></thead>
+              <thead><tr><th>#</th><th>Entry</th><th>Registered</th>{t.checkin_required && <th>Check-in</th>}</tr></thead>
               <tbody>
                 {regs.map((r, i) => (
                   <tr key={r.id}>
                     <td>{i + 1}</td>
-                    <td>{r.team ? <Link to={`/teams/${r.team}`}>{r.team_name}</Link> : r.player_username}</td>
+                    <td>{r.team ? <Link to={`/teams/${r.team}`}>{r.team_name}</Link> : <Link to={`/players/${r.player}`}>{r.player_username}</Link>}</td>
                     <td>{fmtDate(r.registered_at)}</td>
+                    {t.checkin_required && <td>{r.checked_in ? "Checked in" : "Waiting"}</td>}
                   </tr>
                 ))}
               </tbody>
@@ -367,6 +405,13 @@ export default function TournamentDetailPage() {
         )}
       </div>
         </>
+      )}
+
+      {wait.length > 0 && (
+        <div className="card">
+          <h3 style={{ marginTop: 0 }}>Waitlist ({wait.length})</h3>
+          <ol style={{ margin: 0, paddingLeft: 20 }}>{wait.map((w) => <li key={w.id}>{w.team_name || w.player_username}</li>)}</ol>
+        </div>
       )}
 
       {confirmForce && (

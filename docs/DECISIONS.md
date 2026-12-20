@@ -174,3 +174,15 @@ This document records conflicts between the Project Proposal (`EGS_FYP_Proposal.
 81. **Scrims have no prizes, and points always decide the order:** a scrim's prize pool is forced to zero (tournaments and past events) and prize columns are hidden for scrims. Every points table is sorted by total points first (tie-breaks: WWCD, place pts, kill pts, last game); past results and poster drafts with totals are re-ranked by points so a team with more points can never sit below a team with fewer.
 82. **Any organizer can correct a past event:** imported events (made from the `.md` files) and other organizers' events can be edited by every organizer and admin: event details, adding rows, and editing a row in place (team, games, WWCD, place pts, kill pts, total, prize). Only the creator or an admin can delete a whole event.
 83. **Importing points into events that already exist:** `import_archive` now fills missing points (Games, WWCD, Place pts, Kill pts, Total) into events that were imported earlier, matched by place and team name, and never overwrites a value already there. The data files carry the points for 6 of the 8 events (PMPS D3, Tier 1-3, Weekend Clash, Battle for Glory); Instant Showdown and Underdog League still need theirs.
+
+## 84. Waitlist and withdraw (branch registration-features)
+A full tournament lets players or team captains join a waitlist (first come, first served). Withdrawing before the event starts frees the slot and the head of the waitlist is registered automatically and notified. The waitlist is its own table, so brackets and points tables keep reading only real registrations.
+
+## 85. Check-in
+Organizers can require check-in. Starting the event is blocked until the organizer closes check-in, which removes entries that did not check in and fills those slots from the waitlist. Promoted entries count as checked in.
+
+## 86. Duplicate tournament
+One click copies the settings (name gets "(2)", dates move one week later, nobody registered). Only the organizer or an admin can do it.
+
+## 87. Public player profile
+`/players/<id>` is public and shows only results (teams, tournaments played, wins, podiums, prize money, recent events). No email, phone or contact details. There is still no global player ranking.

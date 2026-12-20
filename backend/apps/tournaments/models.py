@@ -59,6 +59,8 @@ class Tournament(models.Model):
         settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="organized_tournaments"
     )
     description = models.TextField(blank=True, default="")
+    # When on, entries must confirm they are coming; no-shows lose their slot to the waitlist.
+    checkin_required = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -78,6 +80,7 @@ class TournamentRegistration(models.Model):
     )
     seed_number = models.PositiveIntegerField(null=True, blank=True)
     registered_at = models.DateTimeField(auto_now_add=True)
+    checked_in_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         ordering = ["registered_at"]
@@ -87,5 +90,25 @@ class TournamentRegistration(models.Model):
             models.CheckConstraint(
                 condition=(Q(team__isnull=False, player__isnull=True) | Q(team__isnull=True, player__isnull=False)),
                 name="registration_team_xor_player",
+            ),
+        ]
+
+
+class WaitlistEntry(models.Model):
+    """Someone waiting for a free slot in a full tournament. First come, first served."""
+
+    tournament = models.ForeignKey(Tournament, on_delete=models.CASCADE, related_name="waitlist")
+    team = models.ForeignKey(Team, null=True, blank=True, on_delete=models.CASCADE, related_name="waitlist_entries")
+    player = models.ForeignKey(PlayerProfile, null=True, blank=True, on_delete=models.CASCADE, related_name="waitlist_entries")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["created_at", "id"]
+        constraints = [
+            models.UniqueConstraint(fields=["tournament", "team"], name="uniq_waitlist_team"),
+            models.UniqueConstraint(fields=["tournament", "player"], name="uniq_waitlist_player"),
+            models.CheckConstraint(
+                condition=(Q(team__isnull=False, player__isnull=True) | Q(team__isnull=True, player__isnull=False)),
+                name="waitlist_team_xor_player",
             ),
         ]

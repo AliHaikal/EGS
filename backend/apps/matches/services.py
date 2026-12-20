@@ -72,6 +72,8 @@ def generate_bracket(tournament_id, user, force=False, rng=None):
             "code": "registration_open",
         })
 
+    from apps.tournaments.services import require_checkin_done
+    require_checkin_done(tournament)
     regs = order_registrations(tournament, rng)
     minimum = bracketing.MIN_PARTICIPANTS[tournament.format]
     if len(regs) < minimum:

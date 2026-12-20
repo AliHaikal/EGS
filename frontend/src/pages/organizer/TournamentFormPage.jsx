@@ -17,7 +17,7 @@ const toIso = (local) => (local ? new Date(local).toISOString() : null);
 
 const EMPTY = {
   name: "", game: GAMES[0], format: "BATTLE_ROYALE", event_type: "TOURNAMENT", placement_points: DEFAULT_PLACEMENT_POINTS, kill_points: 1, participant_type: "TEAM", seeding_mode: "RANDOM",
-  max_participants: 8, max_team_size: 5, prize_pool: 0, start_date: "", end_date: "", registration_deadline: "", description: "",
+  max_participants: 8, max_team_size: 5, checkin_required: false, prize_pool: 0, start_date: "", end_date: "", registration_deadline: "", description: "",
 };
 
 /** Create (SRS-36..40) or edit (SRS-43..45) a tournament. */
@@ -56,7 +56,7 @@ export default function TournamentFormPage() {
       max_team_size: Number(f.max_team_size), prize_pool: String(f.prize_pool || 0),
       start_date: toIso(f.start_date), end_date: toIso(f.end_date),
       registration_deadline: toIso(f.registration_deadline), description: f.description,
-      event_type: f.event_type,
+      event_type: f.event_type, checkin_required: !!f.checkin_required,
       ...(scrim && { prize_pool: 0 }),
     };
     if (br) {
@@ -118,6 +118,10 @@ export default function TournamentFormPage() {
         <div className="form-group"><label className="form-label">Max players per team (1–10) <HelpTooltip text="Teams larger than this cannot register." /></label>
           <input className="input" type="number" min="1" max="10" value={f.max_team_size} onChange={set("max_team_size")} /><Err k="max_team_size" /></div>
       </div>
+      <label className="row-gap" style={{ alignItems: "center" }}>
+        <input type="checkbox" checked={!!f.checkin_required} onChange={(e) => setF({ ...f, checkin_required: e.target.checked })} />
+        <span>Require check-in <HelpTooltip text="Registered entries must confirm before the event. When you close check-in, no-shows lose their slot to the waitlist." /></span>
+      </label>
       {scrim
         ? <p className="muted small" style={{ margin: 0 }}>Scrims are practice matches, so they have no prize pool.</p>
         : <div className="form-group"><label className="form-label">Total prize pool (Rs.)</label>
