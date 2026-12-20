@@ -25,6 +25,9 @@ if (-not (Test-Path $envFile) -or -not (Select-String -Path $envFile -Pattern "^
   Add-Content $envFile "`nUSE_SQLITE=True`nUSE_INMEMORY_CHANNELS=True`nDEBUG=True"
 }
 
+# Quick safety copy of your data each time you start (see scripts\backup.ps1 to choose where it goes)
+if (Test-Path (Join-Path $backend "db.sqlite3")) { & (Join-Path $PSScriptRoot "backup.ps1") | Out-Null }
+
 Push-Location $backend
 $firstRun = -not (Test-Path "db.sqlite3")
 & $py manage.py migrate
