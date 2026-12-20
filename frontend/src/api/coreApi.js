@@ -108,6 +108,7 @@ export const archiveApi = {
   update: (id, v) => apiClient.patch(`/archive/events/${id}/`, form(v), mp).then(data),
   remove: (id) => apiClient.delete(`/archive/events/${id}/`),
   addPlacing: (v) => apiClient.post("/archive/placings/", form(v), mp).then(data),
+  updatePlacing: (id, v) => apiClient.patch(`/archive/placings/${id}/`, v).then(data),
   removePlacing: (id) => apiClient.delete(`/archive/placings/${id}/`),
   addAward: (v) => apiClient.post("/archive/awards/", form(v), mp).then(data),
   removeAward: (id) => apiClient.delete(`/archive/awards/${id}/`),

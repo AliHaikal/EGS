@@ -12,7 +12,8 @@ from .serializers import AwardSerializer, PastEventListSerializer, PastEventSeri
 
 
 class PublicReadStaffWrite(BasePermission):
-    """Anyone can read. Admins and organizers can add; only the creator or an admin can change or delete."""
+    """Anyone can read. Admins and organizers can add and edit any past event (so imported ones can be corrected);
+    only the creator or an admin can delete a whole event."""
 
     def has_permission(self, request, view):
         if request.method in SAFE_METHODS:
@@ -23,8 +24,9 @@ class PublicReadStaffWrite(BasePermission):
     def has_object_permission(self, request, view, obj):
         if request.method in SAFE_METHODS:
             return True
-        event = obj if isinstance(obj, PastEvent) else obj.event
-        return request.user.role == "ADMIN" or event.created_by_id == request.user.id
+        if request.method == "DELETE" and isinstance(obj, PastEvent):
+            return request.user.role == "ADMIN" or obj.created_by_id == request.user.id
+        return True  # has_permission already limited writes to admins and organizers
 
 
 class ArchiveBase(viewsets.ModelViewSet):
@@ -61,11 +63,7 @@ class OwnedChildViewSet(ArchiveBase):
         return qs
 
     def perform_create(self, serializer):
-        from rest_framework.exceptions import PermissionDenied
-        event = serializer.validated_data["event"]
-        if self.request.user.role != "ADMIN" and event.created_by_id != self.request.user.id:
-            raise PermissionDenied("You can only add to events you created.")
-        serializer.save()
+        serializer.save()  # any organizer or admin may add rows to any past event (has_permission checks the role)
 
 
 class PlacingViewSet(OwnedChildViewSet):

@@ -44,13 +44,15 @@ export default function PastEventDetailPage() {
   const navigate = useNavigate();
   const [e, setE] = useState(null);
   const [error, setError] = useState("");
+  const [editing, setEditing] = useState(null);
   const load = useCallback(() => archiveApi.get(id).then(setE).catch(() => setError("This event was not found.")), [id]);
   useEffect(() => { load(); }, [load]);
 
   if (error) return <div className="alert alert-error">{error} <Link to="/past-events">Back to past events</Link></div>;
   if (!e) return <div className="skeleton t-skel" style={{ height: 240 }} />;
-  const canEdit = user && (user.role === "ADMIN" || e.created_by === user.id);
-  const showStats = e.placings.some((p) => p.total_points != null || p.wwcd != null);
+  const canEdit = user && (user.role === "ADMIN" || user.role === "ORGANIZER");  // any organizer can correct a past event
+  const canDelete = user && (user.role === "ADMIN" || e.created_by === user.id);
+  const showStats = e.placings.some((p) => p.total_points != null || p.wwcd != null) || (canEdit && e.game && /pubg|free fire/i.test(e.game));
   const stat = (v) => (v == null ? <span className="muted">-</span> : v);
   const isScrim = e.event_type === "SCRIM";
   const showPrize = !isScrim && (e.placings.some((p) => p.prize_amount) || canEdit);
@@ -72,7 +74,7 @@ export default function PastEventDetailPage() {
           {e.summary && <p style={{ maxWidth: "60ch" }}>{e.summary}</p>}
           {canEdit && <div className="row-gap">
             <Link className="btn btn-ghost btn-sm" to={`/past-events/${e.id}/edit`}><Pencil size={14} /> Edit event</Link>
-            <button className="btn btn-ghost btn-sm" onClick={async () => { if (window.confirm("Delete this event and all its results?")) { await archiveApi.remove(e.id); navigate("/past-events"); } }}><Trash2 size={14} /> Delete event</button>
+            {canDelete && <button className="btn btn-ghost btn-sm" onClick={async () => { if (window.confirm("Delete this event and all its results?")) { await archiveApi.remove(e.id); navigate("/past-events"); } }}><Trash2 size={14} /> Delete event</button>}
           </div>}
         </div>
       </section>
@@ -82,13 +84,16 @@ export default function PastEventDetailPage() {
         {e.placings.length === 0 ? <p className="muted">No placings added yet.</p> : (
           <div className="table-wrap"><table className="table">
             <thead><tr><th>Place</th><th>Team</th>{showStats && <><th title="Games played">Games</th><th title="Chicken dinners (1st place in a game)">WWCD</th><th>Place pts</th><th>Kill pts</th><th>Total</th></>}{showPrize && <th>Prize</th>}<th /></tr></thead>
-            <tbody>{e.placings.map((p) => (
+            <tbody>{e.placings.map((p) => editing === p.id ? (
+              <EditRow key={p.id} p={p} showStats={showStats || canEdit} showPrize={showPrize} onCancel={() => setEditing(null)}
+                onSave={async (v) => { await archiveApi.updatePlacing(p.id, v); setEditing(null); load(); }} />
+            ) : (
               <tr key={p.id}>
                 <td><b className="pixel">#{p.rank}</b></td>
                 <td><span className="row-gap" style={{ gap: 10 }}>{p.image && <img className="thumb" src={p.image} alt="" loading="lazy" />}{p.team_name}</span></td>
                 {showStats && <><td>{stat(p.matches)}</td><td>{stat(p.wwcd)}</td><td>{stat(p.placement_points)}</td><td>{stat(p.kill_points)}</td><td><b>{stat(p.total_points)}</b></td></>}
                 {showPrize && <td>{money(p.prize_amount) || <span className="muted">Not announced</span>}</td>}
-                <td>{canEdit && <button className="btn btn-ghost btn-sm" aria-label={`Remove place ${p.rank}`} onClick={del(() => archiveApi.removePlacing(p.id), `Remove place ${p.rank}?`)}><Trash2 size={14} /></button>}</td>
+                <td>{canEdit && <span className="row-gap" style={{ gap: 4 }}><button className="btn btn-ghost btn-sm" aria-label={`Edit place ${p.rank}`} onClick={() => setEditing(p.id)}><Pencil size={14} /></button><button className="btn btn-ghost btn-sm" aria-label={`Remove place ${p.rank}`} onClick={del(() => archiveApi.removePlacing(p.id), `Remove place ${p.rank}?`)}><Trash2 size={14} /></button></span>}</td>
               </tr>))}</tbody>
           </table></div>
         )}
@@ -115,5 +120,28 @@ export default function PastEventDetailPage() {
         </>}
       </section>
     </div>
+  );
+}
+
+const EDIT_COLS = ["matches", "wwcd", "placement_points", "kill_points", "total_points"];
+
+/** One placing turned into inputs, so an organizer can correct a name, the points or the prize in place. */
+function EditRow({ p, showStats, showPrize, onSave, onCancel }) {
+  const [v, setV] = useState({ team_name: p.team_name, ...Object.fromEntries(EDIT_COLS.map((k) => [k, p[k] ?? ""])), prize_amount: p.prize_amount ?? "" });
+  const [err, setErr] = useState("");
+  const set = (k) => (ev) => setV({ ...v, [k]: ev.target.value });
+  const save = async () => {
+    try {
+      await onSave({ team_name: v.team_name, ...Object.fromEntries(EDIT_COLS.map((k) => [k, v[k] === "" ? null : Number(v[k])])), ...(showPrize && { prize_amount: v.prize_amount === "" ? null : Number(v.prize_amount) }) });
+    } catch (er) { setErr(Object.values(er.response?.data || {}).flat().join(" ") || "Could not save."); }
+  };
+  return (
+    <tr>
+      <td><b className="pixel">#{p.rank}</b></td>
+      <td><input className="input" aria-label="Team name" value={v.team_name} onChange={set("team_name")} />{err && <span className="field-error">{err}</span>}</td>
+      {showStats && EDIT_COLS.map((k) => <td key={k}><input className="input" type="number" min="0" style={{ width: 78 }} aria-label={k.replace("_", " ")} value={v[k]} onChange={set(k)} /></td>)}
+      {showPrize && <td><input className="input" type="number" min="0" style={{ width: 96 }} aria-label="Prize" value={v.prize_amount} onChange={set("prize_amount")} /></td>}
+      <td><span className="row-gap" style={{ gap: 4 }}><button className="btn btn-primary btn-sm" onClick={save}>Save</button><button className="btn btn-ghost btn-sm" onClick={onCancel}>Cancel</button></span></td>
+    </tr>
   );
 }

@@ -67,12 +67,17 @@ class TestArchive:
         res = c.post(reverse("archive-placing-list"), {**body, "team_name": "B"}, format="multipart")
         assert res.status_code == 400 and "already filled" in str(res.data)
 
-    def test_only_owner_or_admin_can_change(self, make_user, client_for):
+    def test_any_organizer_can_edit_but_only_owner_or_admin_can_delete(self, make_user, client_for):
         a, b, adm = make_user("a", role="ORGANIZER"), make_user("b", role="ORGANIZER"), make_user("adm", role="ADMIN")
         ev = make_event(client_for(a)).data
         url = reverse("archive-event-detail", args=[ev["id"]])
-        assert client_for(b).patch(url, {"name": "Hijack"}, format="json").status_code == 403
-        assert client_for(b).post(reverse("archive-placing-list"), {"event": ev["id"], "rank": 2, "team_name": "X"}, format="multipart").status_code == 403
+        player = make_user("pl", role="PLAYER")
+        assert client_for(player).patch(url, {"name": "Hijack"}, format="json").status_code == 403
+        assert client_for(b).patch(url, {"name": "Corrected"}, format="json").status_code == 200   # another organizer may fix it
+        pr = client_for(b).post(reverse("archive-placing-list"), {"event": ev["id"], "rank": 2, "team_name": "X"}, format="multipart")
+        assert pr.status_code == 201
+        assert client_for(b).patch(reverse("archive-placing-detail", args=[pr.data["id"]]), {"total_points": 77}, format="json").status_code == 200
+        assert client_for(b).delete(url).status_code == 403                                         # deleting stays with owner/admin
         assert client_for(a).patch(url, {"name": "Renamed"}, format="json").status_code == 200
         assert client_for(adm).delete(url).status_code == 204
 
