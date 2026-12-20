@@ -59,6 +59,7 @@ export default function RegisterPage() {
             </label>
             <input
               id="reg-name"
+              autoComplete="name"
               className="input"
               value={form.full_name}
               onChange={(e) => setForm({ ...form, full_name: e.target.value })}
@@ -75,6 +76,7 @@ export default function RegisterPage() {
             </label>
             <input
               id="reg-user"
+              autoComplete="off"
               className="input"
               value={form.username}
               onChange={(e) => setForm({ ...form, username: e.target.value })}
@@ -91,6 +93,7 @@ export default function RegisterPage() {
             </label>
             <input
               id="reg-email"
+              autoComplete="off"
               type="email"
               className="input"
               value={form.email}
@@ -139,6 +142,7 @@ export default function RegisterPage() {
             <input
               id="reg-pw"
               type="password"
+              autoComplete="new-password"
               className="input"
               value={form.password}
               onChange={(e) => setForm({ ...form, password: e.target.value })}
