@@ -52,7 +52,8 @@ export default function PastEventDetailPage() {
   const canEdit = user && (user.role === "ADMIN" || e.created_by === user.id);
   const showStats = e.placings.some((p) => p.total_points != null || p.wwcd != null);
   const stat = (v) => (v == null ? <span className="muted">-</span> : v);
-  const showPrize = e.placings.some((p) => p.prize_amount) || canEdit;
+  const isScrim = e.event_type === "SCRIM";
+  const showPrize = !isScrim && (e.placings.some((p) => p.prize_amount) || canEdit);
   const nextRank = (e.placings.at(-1)?.rank || 0) + 1;
   const del = (fn, text) => async () => { if (window.confirm(text)) { await fn(); load(); } };
 
@@ -67,7 +68,7 @@ export default function PastEventDetailPage() {
           <p className="muted" style={{ margin: "6px 0 0" }}>
             <GameName game={e.game} />{e.event_date ? ` · ${new Date(e.event_date).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}` : ""}
             {e.organizer_name ? ` · by ${e.organizer_name}` : ""}</p>
-          {e.prize_pool && <b className="pixel">{money(e.prize_pool)} prize pool</b>}
+          {!isScrim && e.prize_pool && <b className="pixel">{money(e.prize_pool)} prize pool</b>}
           {e.summary && <p style={{ maxWidth: "60ch" }}>{e.summary}</p>}
           {canEdit && <div className="row-gap">
             <Link className="btn btn-ghost btn-sm" to={`/past-events/${e.id}/edit`}><Pencil size={14} /> Edit event</Link>
@@ -92,7 +93,7 @@ export default function PastEventDetailPage() {
           </table></div>
         )}
         {canEdit && <AddRow label="Add placing" resetKey={nextRank} onSubmit={(v) => archiveApi.addPlacing({ ...v, event: e.id }).then(load)}
-          fields={[{ k: "rank", p: "Place (1, 2, 3…)", t: "number", req: true, init: nextRank }, { k: "team_name", p: "Team name", req: true }, { k: "wwcd", p: "WWCD", t: "number" }, { k: "placement_points", p: "Place pts", t: "number" }, { k: "kill_points", p: "Kill pts", t: "number" }, { k: "total_points", p: "Total pts", t: "number" }, { k: "prize_amount", p: "Prize (Rs.)", t: "number" }]} />}
+          fields={[{ k: "rank", p: "Place (1, 2, 3…)", t: "number", req: true, init: nextRank }, { k: "team_name", p: "Team name", req: true }, { k: "wwcd", p: "WWCD", t: "number" }, { k: "placement_points", p: "Place pts", t: "number" }, { k: "kill_points", p: "Kill pts", t: "number" }, { k: "total_points", p: "Total pts", t: "number" }, ...(isScrim ? [] : [{ k: "prize_amount", p: "Prize (Rs.)", t: "number" }])]} />}
       </section>
 
       <section aria-label="Awards">

@@ -262,3 +262,18 @@ class TestFinalTable:
         c.delete(reverse("royale-game", args=[t.pk, 1]))
         assert final(c, t, ok).status_code == 201
         assert game(c, t, [(a.pk, 1, 2), (b.pk, 2, 0), (cc.pk, 3, 0), (d.pk, 4, 0)]).status_code == 400
+
+
+def test_more_points_always_rank_higher_whatever_the_input():
+    """Random tables: the ranking is never out of order by total points."""
+    import random
+    from apps.royale import scoring
+    rng = random.Random(7)
+    for _ in range(300):
+        rows = [{"registration": i, "seed": rng.choice([None, 1, 2, 3]), "total": rng.randint(0, 30), "wwcd": rng.randint(0, 3),
+                 "placement_points": rng.randint(0, 20), "kill_points": rng.randint(0, 20),
+                 "last_placement": rng.choice([None, 1, 2, 3, 4])} for i in range(rng.randint(2, 16))]
+        ranked = scoring.rank_rows(rows)
+        totals = [r["total"] for r in ranked]
+        assert totals == sorted(totals, reverse=True)
+        assert [r["rank"] for r in ranked] == list(range(1, len(ranked) + 1))

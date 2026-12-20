@@ -196,3 +196,14 @@ class TestRegistration:
         t = create(client_for(make_user("org", role="ORGANIZER")))
         with pytest.raises(IntegrityError), transaction.atomic():
             TournamentRegistration.objects.create(tournament_id=t["id"])
+
+
+@pytest.mark.django_db
+def test_scrim_prize_pool_is_forced_to_zero(make_user, client_for):
+    org = make_user("scrimorg", role="ORGANIZER")
+    start = (timezone.now() + timedelta(days=3)).isoformat()
+    r = client_for(org).post(reverse("tournament-list"), {
+        "name": "Practice", "game": "PUBG Mobile", "format": "BATTLE_ROYALE", "participant_type": "TEAM", "max_participants": 8,
+        "max_team_size": 5, "prize_pool": 9000, "start_date": start, "event_type": "SCRIM"}, format="json")
+    assert r.status_code == 201, r.data
+    assert float(r.data["tournament"]["prize_pool"]) == 0

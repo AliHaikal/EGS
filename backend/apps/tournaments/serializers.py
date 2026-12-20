@@ -67,6 +67,9 @@ class TournamentSerializer(serializers.ModelSerializer):
 
     def validate(self, attrs):
         inst = self.instance
+        # Scrims are practice: no prize pool, whatever was sent.
+        if attrs.get("event_type", inst.event_type if inst else None) == Tournament.EventType.SCRIM:
+            attrs["prize_pool"] = Decimal("0")
         game = attrs.get("game", inst.game if inst else "")
         fmt = attrs.get("format", inst.format if inst else None)
         br_game, br_format = is_battle_royale(game), fmt == Tournament.Format.BATTLE_ROYALE

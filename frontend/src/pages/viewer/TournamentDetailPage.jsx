@@ -311,7 +311,7 @@ export default function TournamentDetailPage() {
         </div>
       )}
       <div className="card kv">
-        <div><span>Prize pool</span><b>{fmtMoney(t.prize_pool)}</b></div>
+        {t.event_type !== "SCRIM" && <div><span>Prize pool</span><b>{fmtMoney(t.prize_pool)}</b></div>}
         <div><span>Entries</span><b>{t.registered_count} / {t.max_participants}</b></div>
         <div><span>Entry type</span><b>{t.participant_type === "TEAM" ? `Teams (max ${t.max_team_size} players)` : "Solo players"}</b></div>
         <div><span>Seeding</span><b>{t.seeding_mode}</b></div>

@@ -57,6 +57,7 @@ export default function TournamentFormPage() {
       start_date: toIso(f.start_date), end_date: toIso(f.end_date),
       registration_deadline: toIso(f.registration_deadline), description: f.description,
       event_type: f.event_type,
+      ...(scrim && { prize_pool: 0 }),
     };
     if (br) {
       body.format = "BATTLE_ROYALE";
@@ -117,8 +118,10 @@ export default function TournamentFormPage() {
         <div className="form-group"><label className="form-label">Max players per team (1–10) <HelpTooltip text="Teams larger than this cannot register." /></label>
           <input className="input" type="number" min="1" max="10" value={f.max_team_size} onChange={set("max_team_size")} /><Err k="max_team_size" /></div>
       </div>
-      <div className="form-group"><label className="form-label">Total prize pool (Rs.)</label>
-        <input className="input" type="number" min="0" value={f.prize_pool} onChange={set("prize_pool")} /><Err k="prize_pool" /></div>
+      {scrim
+        ? <p className="muted small" style={{ margin: 0 }}>Scrims are practice matches, so they have no prize pool.</p>
+        : <div className="form-group"><label className="form-label">Total prize pool (Rs.)</label>
+          <input className="input" type="number" min="0" value={f.prize_pool} onChange={set("prize_pool")} /><Err k="prize_pool" /></div>}
       <div className="two-col">
         <div className="form-group"><label className="form-label">Starts</label>
           <input className="input" type="datetime-local" required value={f.start_date} onChange={set("start_date")} /><Err k="start_date" /></div>

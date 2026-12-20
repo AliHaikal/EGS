@@ -121,7 +121,7 @@ GOOD = """```json
 def test_parse_cleans_the_model_reply():
     from apps.archive import reader
     d = reader.parse(GOOD)
-    assert d["event"]["event_type"] == "SCRIM" and d["event"]["prize_pool"] == 20000
+    assert d["event"]["event_type"] == "SCRIM" and d["event"]["prize_pool"] is None  # scrims have no prizes
     assert [p["rank"] for p in d["placings"]] == [1, 2]  # duplicate and nameless rows dropped
     assert d["placings"][0]["total_points"] == 120 and d["placings"][0]["wwcd"] == 3
     assert len(d["awards"]) == 1
@@ -167,3 +167,36 @@ def test_save_draft_creates_everything_or_nothing(make_user, client_for):
     bad = {**draft, "placings": [{"rank": 1, "team_name": "A"}, {"rank": 1, "team_name": "Dup"}], "event": {**draft["event"], "name": "Broken"}}
     r = c.post(reverse("archive-save-draft"), {"data": json.dumps(bad)}, format="multipart")
     assert r.status_code == 400 and not PastEvent.objects.filter(name="Broken").exists()
+
+
+# ---- order by points, and scrims without prizes ----
+def test_past_event_table_is_always_in_points_order(make_user, client_for):
+    import json
+    org = make_user("ordr", role="ORGANIZER"); c = client_for(org)
+    draft = {"event": {"name": "Order Cup", "game": "PUBG Mobile", "event_type": "TOURNAMENT"},
+             "placings": [{"rank": 1, "team_name": "LOW", "total_points": 40},
+                          {"rank": 2, "team_name": "HIGH", "total_points": 90},
+                          {"rank": 3, "team_name": "MID", "total_points": 60}]}
+    r = c.post(reverse("archive-save-draft"), {"data": json.dumps(draft)}, format="multipart")
+    assert [(p["rank"], p["team_name"]) for p in r.data["placings"]] == [(1, "HIGH"), (2, "MID"), (3, "LOW")]
+    lst = c.get(reverse("archive-event-list")).data
+    assert (lst["results"] if isinstance(lst, dict) else lst)[0]["champion"] == "HIGH"
+
+
+def test_draft_from_poster_is_reranked_by_points():
+    from apps.archive import reader
+    d = reader.parse('{"event":{"name":"X","game":"PUBG Mobile"},"placings":['
+                     '{"rank":1,"team_name":"A","total_points":50},{"rank":2,"team_name":"B","total_points":80}]}')
+    assert [p["team_name"] for p in d["placings"]] == ["B", "A"] and d["placings"][0]["rank"] == 1
+    assert any("re-ordered" in n for n in d["notes"])
+
+
+def test_scrims_have_no_prize_pool(make_user, client_for):
+    import json
+    org = make_user("scr", role="ORGANIZER"); c = client_for(org)
+    from apps.archive import reader
+    d = reader.parse('{"event":{"name":"S","game":"PUBG Mobile","event_type":"SCRIM","prize_pool":5000},'
+                     '"placings":[{"rank":1,"team_name":"A","prize_amount":1000}]}')
+    assert d["event"]["prize_pool"] is None and d["placings"][0]["prize_amount"] is None
+    r = c.post(reverse("archive-save-draft"), {"data": json.dumps({"event": {"name": "S2", "game": "PUBG Mobile", "event_type": "SCRIM", "prize_pool": 5000}, "placings": []})}, format="multipart")
+    assert r.status_code == 201 and r.data["prize_pool"] is None

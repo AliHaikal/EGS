@@ -22,7 +22,7 @@ export default function TournamentCard({ t }) {
         {t.event_type === "SCRIM" && <span className="badge badge-scrim">Scrim</span>}
         <p className="muted"><GameName game={t.game} /> · {formatLabel(t.format)}</p>
         <div className="t-meta">
-          <span><Coins size={14} /> {fmtMoney(t.prize_pool)}</span>
+          {t.event_type !== "SCRIM" && <span><Coins size={14} /> {fmtMoney(t.prize_pool)}</span>}
           <span><Users size={14} /> {t.registered_count}/{t.max_participants}</span>
         </div>
         <p className="muted small">Starts {fmtDate(t.start_date)}</p>

@@ -117,8 +117,16 @@ def parse(text):
         placings.append(row)
     placings.sort(key=lambda r: r["rank"])
     totals = [p["total_points"] for p in placings]
-    if all(t is not None for t in totals) and totals != sorted(totals, reverse=True):
-        notes.append("The totals are not in falling order. A number may have been misread.")
+    if placings and all(t is not None for t in totals) and totals != sorted(totals, reverse=True):
+        # Higher points must rank higher: re-rank by total and say so (a number may also have been misread).
+        placings.sort(key=lambda r: (-r["total_points"], -(r["wwcd"] or 0), -(r["placement_points"] or 0), -(r["kill_points"] or 0), r["rank"]))
+        for i, r in enumerate(placings, start=1):
+            r["rank"] = i
+        notes.append("The places did not match the points, so the teams were re-ordered by total points. Check the numbers.")
+    if event["event_type"] == "SCRIM":  # practice: no prizes
+        event["prize_pool"] = None
+        for r in placings:
+            r["prize_amount"] = None
     awards = [{"title": str(a.get("title") or "")[:80], "player_name": str(a.get("player_name") or "")[:120],
                "team_name": str(a.get("team_name") or "")[:120]}
               for a in raw.get("awards") or [] if a.get("title") and a.get("player_name")]
