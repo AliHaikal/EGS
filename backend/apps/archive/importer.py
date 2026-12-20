@@ -127,9 +127,11 @@ def _placing(cols, prefer, warnings, where):
     stats = {}
     rest = []
     for c in cols[2:]:
-        m = re.fullmatch(r"\s*([a-z_]+)\s*=\s*(\d+)\s*", c.lower()) if "=" in c else None
-        if m and m.group(1) in STAT_KEYS:
-            stats[STAT_KEYS[m.group(1)]] = int(m.group(2))
+        tokens = c.split()
+        pairs = [re.fullmatch(r"([a-z_]+)=(\d+)", t.lower()) for t in tokens]
+        if tokens and all(pairs) and all(m.group(1) in STAT_KEYS for m in pairs):  # "total=120 wwcd=3 ..." in one or several columns
+            for m in pairs:
+                stats[STAT_KEYS[m.group(1)]] = int(m.group(2))
         else:
             rest.append(c)
     prize, _image = _split_money_image(rest)  # the image column is only the source screenshot

@@ -53,26 +53,26 @@ Date: 2024-12-06
 Prize pool: Rs. 20,000
 
 Placings:
-1 | CRONICLES ESPORTS (table) / CHRONICLES (poster) | Screenshot_20261217-184358.jpg / Screenshot_20261217-184344.jpg
-2 | DEATH WISH | Screenshot_20261217-184358.jpg / Screenshot_20261217-184344.jpg
-3 | DEMON ESPORTS (table) / DEMON (poster) | Screenshot_20261217-184358.jpg / Screenshot_20261217-184344.jpg
-4 | DISTRICT 9 | Screenshot_20261217-184358.jpg
-5 | 2EZ4 ESPORTS | Screenshot_20261217-184358.jpg
-6 | GLORY ESPORTS | Screenshot_20261217-184358.jpg
-7 | B1 ESPORTS | Screenshot_20261217-184358.jpg
-8 | TEAM RPG ESPORTS | Screenshot_20261217-184358.jpg
-9 | RV PGS ESPORTS | Screenshot_20261217-184358.jpg
-10 | TEAM PABLO | Screenshot_20261217-184358.jpg
-11 | CODEX ESPORTS | Screenshot_20261217-184358.jpg
-12 | WIN ESPORTS | Screenshot_20261217-184358.jpg
-13 | TEAM PABLO | Screenshot_20261217-184358.jpg
-14 | SLAY ICON | Screenshot_20261217-184358.jpg
-15 | MEGATRON | Screenshot_20261217-184358.jpg
-16 | RCP ESPORTS | Screenshot_20261217-184358.jpg
-17 | NOTHING TO LOSE | Screenshot_20261217-184358.jpg
-18 | HX ESPORTS | Screenshot_20261217-184358.jpg
-19 | 4 MAX ESPORTS | Screenshot_20261217-184358.jpg
-20 | NT ESPORTS | Screenshot_20261217-184358.jpg
+1 | CRONICLES ESPORTS | Screenshot_20261217-184358.jpg / Screenshot_20261217-184344.jpg | total=119 wwcd=4 place=53 kills=66
+2 | DEATH WISH | Screenshot_20261217-184358.jpg / Screenshot_20261217-184344.jpg | total=91 wwcd=1 place=52 kills=39
+3 | DEMON ESPORTS | Screenshot_20261217-184358.jpg / Screenshot_20261217-184344.jpg | total=91 wwcd=1 place=50 kills=41
+4 | DISTRICT 9 | Screenshot_20261217-184358.jpg | total=70 wwcd=2 place=36 kills=34
+5 | 2EZ4 ESPORTS | Screenshot_20261217-184358.jpg | total=63 wwcd=0 place=14 kills=49
+6 | GLORY ESPORTS | Screenshot_20261217-184358.jpg | total=61 wwcd=0 place=38 kills=23
+7 | B1 ESPORTS | Screenshot_20261217-184358.jpg | total=54 wwcd=0 place=25 kills=29
+8 | TEAM RPG ESPORTS | Screenshot_20261217-184358.jpg | total=48 wwcd=0 place=4 kills=42
+9 | RV PGS ESPORTS | Screenshot_20261217-184358.jpg | total=44 wwcd=0 place=20 kills=24
+10 | TEAM PABLO | Screenshot_20261217-184358.jpg | total=39 wwcd=0 place=8 kills=31
+11 | CODEX ESPORTS | Screenshot_20261217-184358.jpg | total=33 wwcd=0 place=14 kills=19
+12 | WIN ESPORTS | Screenshot_20261217-184358.jpg | total=31 wwcd=0 place=8 kills=23
+13 | TEAM PABLO | Screenshot_20261217-184358.jpg | total=31 wwcd=0 place=8 kills=23
+14 | SLAY ICON | Screenshot_20261217-184358.jpg | total=27 wwcd=0 place=6 kills=21
+15 | MEGATRON | Screenshot_20261217-184358.jpg | total=24 wwcd=0 place=1 kills=23
+16 | RCP ESPORTS | Screenshot_20261217-184358.jpg | total=15 wwcd=0 place=2 kills=10
+17 | NOTHING TO LOSE | Screenshot_20261217-184358.jpg | total=14 wwcd=0 place=1 kills=13
+18 | HX ESPORTS | Screenshot_20261217-184358.jpg | total=7 wwcd=0 place=2 kills=5
+19 | 4 MAX ESPORTS | Screenshot_20261217-184358.jpg | total=7 wwcd=0 place=0 kills=7
+20 | NT ESPORTS | Screenshot_20261217-184358.jpg | total=3 wwcd=0 place=0 kills=3
 
 Awards:
 none shown

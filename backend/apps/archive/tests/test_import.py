@@ -96,7 +96,7 @@ class TestCommand:
         assert PastEvent.objects.count() == 2 and Placing.objects.count() == 40
         self.run(f, "--commit", "--replace", "--prefer", "poster")
         assert PastEvent.objects.count() == 2
-        assert Placing.objects.get(event__name="Battle for Glory", rank=1).team_name == "CHRONICLES"
+        assert Placing.objects.get(event__name="Battle for Glory", rank=1).team_name == "CRONICLES ESPORTS"
 
     def test_cover_picture_attached_from_images_dir(self, tmp_path, settings):
         settings.MEDIA_ROOT = tmp_path / "media"
@@ -127,3 +127,21 @@ def test_placing_stats_columns_are_read():
     assert row["kill_points"] == 50 and row["matches"] == 8 and row["prize_amount"] is None
     plain = _placing(["2", "Team B", "shot.jpg"], "table", [], "x")
     assert "total_points" not in plain
+
+
+@pytest.mark.django_db
+def test_import_fills_points_into_an_existing_event_without_overwriting(tmp_path):
+    from django.core.management import call_command
+    from apps.archive.models import PastEvent
+    f = tmp_path / "a.md"
+    f.write_text("## Event: Cup\nOrganizer: Org\nGame: PUBG Mobile\n\nPlacings:\n1 | Alpha | s.jpg\n2 | Beta | s.jpg\n", encoding="utf-8")
+    call_command("import_archive", str(f), "--commit")
+    ev = PastEvent.objects.get(name="Cup")
+    ev.placings.filter(rank=2).update(total_points=5)           # a value a person typed in
+    f.write_text("## Event: Cup\nOrganizer: Org\nGame: PUBG Mobile\n\nPlacings:\n1 | Alpha | s.jpg | total=90 wwcd=2 place=40 kills=50\n"
+                 "2 | Beta | s.jpg | total=70\n3 | Gamma | s.jpg | total=1\n", encoding="utf-8")
+    call_command("import_archive", str(f), "--commit")
+    p1, p2 = ev.placings.get(rank=1), ev.placings.get(rank=2)
+    assert (p1.total_points, p1.wwcd, p1.placement_points, p1.kill_points) == (90, 2, 40, 50)
+    assert p2.total_points == 5                                  # kept, not overwritten
+    assert ev.placings.count() == 2 and PastEvent.objects.count() == 1

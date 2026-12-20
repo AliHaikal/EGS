@@ -60,7 +60,8 @@ class Command(BaseCommand):
                 exists = PastEvent.objects.filter(name=e["name"], organizer_name=e["organizer_name"], game=e["game"])
                 tag = f"{e['name']} ({e['event_type'].lower()}) [{e['organizer_name']}] {len(e['placings'])} placings, {len(e['awards'])} awards"
                 if exists.exists() and not o["replace"]:
-                    self.stdout.write(f"  skip   {tag} (already imported; use --replace to redo)")
+                    filled = self._fill_points(exists.first(), e) if o["commit"] else 0
+                    self.stdout.write(f"  skip   {tag} (already imported{f'; filled points for {filled} teams' if filled else ''})")
                     skipped += 1
                     continue
                 self.stdout.write(f"  {'create' if o['commit'] else 'would create'} {tag}")
@@ -73,6 +74,24 @@ class Command(BaseCommand):
         for w in warnings:
             self.stdout.write(self.style.WARNING("  ! " + w))
         self.stdout.write(self.style.SUCCESS(f"{'Imported' if o['commit'] else 'Would import'} {created}, skipped {skipped}."))
+
+    @staticmethod
+    def _fill_points(event, e):
+        """Existing event: add points the file has and the site does not. Never overwrites what is already there."""
+        by_rank = {p.rank: p for p in event.placings.all()}
+        fields = ("matches", "wwcd", "placement_points", "kill_points", "total_points")
+        n = 0
+        for row in e["placings"]:
+            cur = by_rank.get(row["rank"])
+            if cur is None or cur.team_name.strip().lower() != row["team_name"].strip().lower():
+                continue  # a different team at that place: leave it for a person to check
+            changed = [f for f in fields if getattr(cur, f) is None and row.get(f) is not None]
+            for f in changed:
+                setattr(cur, f, row[f])
+            if changed:
+                cur.save(update_fields=changed)
+                n += 1
+        return n
 
     def _picture(self, name, images, warnings, where):
         if not name:
