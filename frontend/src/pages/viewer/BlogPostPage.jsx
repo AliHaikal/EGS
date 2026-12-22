@@ -4,7 +4,7 @@ import { ArrowLeft, Clock } from "lucide-react";
 import { archiveApi, money, tournamentsApi } from "../../api/coreApi";
 import { GameMark, GameName, gameStyle } from "../../components/GameArt";
 import { bySlug } from "../../content/blog";
-import { PostCard, loadPosts } from "./BlogPage";
+import { PostCard, PostCover, loadPosts } from "./BlogPage";
 
 const day = (iso) => (iso ? new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) : "");
 const ord = (n) => `${n}${["th", "st", "nd", "rd"][(n % 100 > 10 && n % 100 < 14) ? 0 : Math.min(n % 10, 4) % 4] || "th"}`;
@@ -43,7 +43,8 @@ function recapPost(e) {
   body.push({ t: "cta", v: { to: `/past-events/${e.id}`, label: "See the full standings" } });
   if (e.organizer_name) body.push({ t: "note", v: `Results provided by ${e.organizer_name}. See all contributing organizers on the Credits page.` });
   return {
-    slug: `recap-${e.id}`, kind: "Recap", game: e.game, image: e.image, date: e.event_date, read: 2, author: "EGS recap (written from the official results)",
+    slug: `recap-${e.id}`, kind: "Recap", game: e.game, image: e.image, date: e.event_date, read: 2, big: a?.team_name, sub: "Champion", foot: e.organizer_name,
+    facts: [["Champion", a?.team_name], ["Runner-up", b?.team_name], ["Points", a?.total_points], ["MVP", (e.awards || []).find((x) => /mvp/i.test(x.title))?.player_name], ["Prize pool", e.event_type === "SCRIM" ? "Scrim, none" : e.prize_pool && money(e.prize_pool)]], author: "EGS recap (written from the official results)",
     title: a ? `${a.team_name} win ${e.name}` : `${e.name}: final results`,
     excerpt: "", body,
   };
@@ -64,7 +65,9 @@ function eventPost(t) {
   body.push({ t: "h", v: "Key dates" });
   body.push({ t: "ul", v: [`Registration closes: ${day(t.registration_deadline)}`, `Starts: ${day(t.start_date)}`, ...(t.end_date ? [`Ends: ${day(t.end_date)}`] : [])] });
   body.push({ t: "cta", v: { to: `/tournaments/${t.id}`, label: t.status === "UPCOMING" ? "Open the event and register" : "Open the event page" } });
-  return { slug: `event-${t.id}`, kind: t.status === "COMPLETED" ? "Report" : t.status === "ONGOING" ? "Live" : "Preview", game: t.game, date: t.start_date, read: 2, author: `${t.organizer_username || "Organizer"} on EGS`, title: t.name, excerpt: "", body };
+  return { slug: `event-${t.id}`, kind: t.status === "COMPLETED" ? "Report" : t.status === "ONGOING" ? "Live" : "Preview", game: t.game, date: t.start_date, read: 2,
+    big: t.event_type === "SCRIM" ? "Scrim" : money(t.prize_pool), sub: t.status === "UPCOMING" ? `${Math.max(t.max_participants - t.registered_count, 0)} slots open` : t.status === "ONGOING" ? "Live now" : "Final report", foot: t.name,
+    facts: [["Game", t.game], ["Format", br ? "Points table" : fmt], ["Entries", `${t.registered_count}/${t.max_participants}`], ["Prize pool", t.event_type === "SCRIM" ? "None (scrim)" : money(t.prize_pool)], ["Starts", day(t.start_date)]], author: `${t.organizer_username || "Organizer"} on EGS`, title: t.name, excerpt: "", body };
 }
 
 function Body({ blocks }) {
@@ -108,19 +111,20 @@ export default function BlogPostPage() {
     <div className="article-layout">
       <article className="article" style={gameStyle(post.game)}>
         <Link to="/blog" className="muted"><ArrowLeft size={14} style={{ verticalAlign: "-2px" }} /> All posts</Link>
-        <div className="article-cover">
-          {post.image ? <img src={post.image} alt="" /> : <GameMark game={post.game} size={96} className="post-mark" />}
-          <span className={`kind kind-${post.kind.toLowerCase()}`}>{post.kind}</span>
-        </div>
         <h1>{post.title}</h1>
         <p className="byline">
           {post.game && <GameName game={post.game} size={14} />}<span>{post.author}</span>{post.date && <span>{day(post.date)}</span>}{post.read && <span><Clock size={13} /> {post.read} min read</span>}
         </p>
+        <PostCover p={post} size="lg" />
+        {post.facts && <dl className="facts">{post.facts.filter(([, v]) => v).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
         <div className="prose"><Body blocks={post.body} /></div>
+        <div className="article-end"><button type="button" className="btn btn-secondary btn-sm" onClick={() => navigator.clipboard?.writeText(window.location.href)}>Copy link</button><Link to="/blog" className="btn btn-secondary btn-sm">More posts</Link></div>
       </article>
       <aside className="article-side" aria-label="More posts">
         <h3>More to read</h3>
-        {more.map((p) => <PostCard key={p.slug} p={p} />)}
+        <div className="card side-card" style={{ padding: 8 }}>
+        {more.map((p) => <PostCard key={p.slug} p={p} compact />)}
+        </div>
       </aside>
     </div>
   );
