@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Activity, Archive, BookOpen, Coins, Medal, Radio, ShieldCheck, Swords, Table2, Users } from "lucide-react";
+import { Activity, Archive, BookOpen, Coins, Medal, Table2, Users } from "lucide-react";
 import { archiveApi, fmtDate, fmtMoney, tournamentsApi } from "../../api/coreApi";
 import StatusBadge from "../../components/StatusBadge";
 import { useAuth } from "../../context/AuthContext";
@@ -10,17 +10,13 @@ import { GOALS } from "../../content/blog";
 import { PostCard, loadPosts } from "./BlogPage";
 
 const FEATURES = [
-  [Table2, "Points tables for battle royale", "PUBG Mobile and Free Fire are scored the way they are really played: placement plus kills across many games, with tie-breakers."],
-  [Swords, "Brackets that build themselves", "Single and double elimination or round robin. Seed, generate, enter results, and winners advance automatically."],
-  [Activity, "Live results and notifications", "Standings update for everyone the moment a result is entered, and teams are notified of every change."],
-  [Archive, "A permanent record", "Past events keep full standings, awards and prizes, with credit to the organizers who shared them."],
-  [Radio, "Streams on the event page", "Embed YouTube and Twitch streams next to the standings so fans watch and follow in one place."],
-  [ShieldCheck, "Roles and audit trail", "Players, organizers and admins each see only what they need, and results are recorded, not overwritten."],
+  [Table2, "Points tables and brackets", "Battle royale games are scored by placement and kills; match games get brackets that build themselves."],
+  [Activity, "Live results", "Standings update for everyone the moment a result is entered."],
+  [Archive, "A permanent record", "Past events keep full standings and awards, with credit to the organizers who shared them."],
 ];
 
 const SHOTS = [
   ["points", "Points table", "Live standings with WWCD, placement and kill points, ranked automatically."],
-  ["games", "Games", "Add each game as it finishes, or type the final table afterwards for offline events."],
   ["archive", "Past results", "Champions, full placings and awards from real partner events."],
   ["tournaments", "Tournaments", "Browse, filter and register for events by game and status."],
 ];
@@ -69,8 +65,6 @@ export default function HomePage() {
   const upcoming = rows.filter((t) => t.status === "UPCOMING").slice(0, 4);
   const live = rows.filter((t) => t.status === "ONGOING");
   const orgs = useMemo(() => [...new Set(past.map((e) => e.organizer_name).filter(Boolean))], [past]);
-  const prize = rows.reduce((a, t) => a + Number(t.prize_pool || 0), 0);
-  const recent = past.filter((e) => e.id !== lead?.id).slice(0, 4);
 
   return (
     <div className="home">
@@ -85,9 +79,6 @@ export default function HomePage() {
               : <><Magnetic><Link to="/register" className="btn btn-primary btn-lg">Create free account</Link></Magnetic>
                   <Link to="/tournaments" className="btn btn-secondary btn-lg">Browse tournaments</Link></>}
           </div>
-          <div className="hero2-games" aria-label="Supported games">
-            {GAME_LIST.map((g) => <Link key={g.slug} to={`/games/${g.slug}`} className={g.soon ? "gchip soon" : "gchip"} style={gameStyle(g.name)} title={g.soon ? `${g.name} (coming soon)` : g.name}><GameMark game={g.name} size={18} />{g.name}</Link>)}
-          </div>
         </div>
         <Scoreboard event={lead} />
       </section>
@@ -96,12 +87,10 @@ export default function HomePage() {
         <div><b><CountUp to={all?.count || 0} /></b><span>Tournaments on EGS</span></div>
         <div><b><CountUp to={past.length} /></b><span>Past events archived</span></div>
         <div><b><CountUp to={orgs.length} /></b><span>Partner organizers credited</span></div>
-        <div><b><CountUp to={prize} prefix="Rs. " /></b><span>In prize pools</span></div>
-        <div><b><CountUp to={340} suffix="+" /></b><span>Automated tests</span></div>
       </section>
 
       <section className="block" aria-labelledby="what">
-        <div className="sec-head"><div><span className="kicker">What it does</span><h2 id="what">Everything an organizer needs, and everything a fan wants to see</h2></div></div>
+        <div className="sec-head"><div><span className="kicker">What it does</span><h2 id="what">Built for organizers and fans</h2></div></div>
         <div className="feature-grid">
           {FEATURES.map(([Icon, title, text]) => <div key={title} className="card feature"><span className="feature-icon"><Icon size={22} /></span><h3>{title}</h3><p>{text}</p></div>)}
         </div>
@@ -122,7 +111,7 @@ export default function HomePage() {
 
       {posts.length > 0 && (
         <section className="block" aria-labelledby="blog">
-          <div className="sec-head"><div><span className="kicker">From the blog</span><h2 id="blog">Guides, recaps and previews</h2></div><Link to="/blog">All posts →</Link></div>
+          <div className="sec-head"><div><span className="kicker">From the blog</span><h2 id="blog">Latest posts</h2></div><Link to="/blog">All posts →</Link></div>
           <div className="post-grid">{posts.map((p) => <PostCard key={p.slug} p={p} />)}</div>
         </section>
       )}
@@ -136,9 +125,8 @@ export default function HomePage() {
             <li><Medal size={18} /> Automate brackets, schedules, points tables and rankings.</li>
             <li><Table2 size={18} /> Fit how battle royale games are really scored and played offline.</li>
             <li><Archive size={18} /> Keep a permanent, public record of every event.</li>
-            <li><ShieldCheck size={18} /> Make results transparent and prizes traceable.</li>
           </ul>
-          <Link to={`/blog/${GOALS.slug}`} className="btn btn-secondary"><BookOpen size={16} /> Read the full story</Link>
+          <div className="row-gap"><Link to={`/blog/${GOALS.slug}`} className="btn btn-secondary"><BookOpen size={16} /> Read the full story</Link><Link to="/credits" className="muted">Thanks to our {orgs.length} partner organizers →</Link></div>
         </div>
         <div className="story-side">
           <b>Built by</b><span>Ali Abdullah and Tasbeeha Talat</span>
@@ -149,9 +137,9 @@ export default function HomePage() {
 
       {(upcoming.length > 0 || live.length > 0) && (
         <section className="block" aria-labelledby="now">
-          <div className="sec-head"><div><span className="kicker">Happening now</span><h2 id="now">Live and upcoming events</h2></div><Link to="/tournaments">All tournaments →</Link></div>
+          <div className="sec-head"><div><span className="kicker">Happening now</span><h2 id="now">Live and upcoming</h2></div><Link to="/tournaments">All tournaments →</Link></div>
           <div className="feed">
-            {[...live, ...upcoming].slice(0, 5).map((t) => (
+            {[...live, ...upcoming].slice(0, 3).map((t) => (
               <Link key={t.id} to={`/tournaments/${t.id}`} className="card post" style={gameStyle(t.game)}>
                 <div className="post-img"><GameMark game={t.game} size={46} /></div>
                 <div className="post-body">
@@ -168,34 +156,6 @@ export default function HomePage() {
         </section>
       )}
 
-      {recent.length > 0 && (
-        <section className="block" aria-labelledby="res">
-          <div className="sec-head"><div><span className="kicker">Past events</span><h2 id="res">Recent results</h2></div><Link to="/past-events">All past events →</Link></div>
-          <div className="recent-grid">
-            {recent.map((e) => (
-              <Link key={e.id} to={`/past-events/${e.id}`} className="card recent" style={gameStyle(e.game)}>
-                <GameName game={e.game} size={14} />
-                <b>{e.name}</b>
-                <span className="muted small">{e.champion ? <>Champion <b>{e.champion}</b></> : "Results inside"}</span>
-                {e.organizer_name && <span className="muted small">by {e.organizer_name}</span>}
-              </Link>))}
-          </div>
-        </section>
-      )}
-
-      {orgs.length > 0 && (
-        <section className="block credits-strip card" aria-labelledby="cred">
-          <div><span className="kicker">Credits</span><h2 id="cred">With thanks to the organizers who shared their results</h2></div>
-          <div className="tag-row">{orgs.map((o) => <span key={o} className="tag">{o}</span>)}</div>
-          <Link to="/credits">Meet the contributors →</Link>
-        </section>
-      )}
-
-      <section className="cta2">
-        <h2>{isAuthenticated ? "Ready for your next match?" : "Ready to run or join your first event?"}</h2>
-        <p>{isAuthenticated ? "Find an open tournament and register in a minute." : "Create a free account. Players join events and build teams, organizers host their own."}</p>
-        <Link to={isAuthenticated ? "/tournaments" : "/register"} className="btn btn-primary btn-lg">{isAuthenticated ? "Find a tournament" : "Create free account"}</Link>
-      </section>
     </div>
   );
 }
