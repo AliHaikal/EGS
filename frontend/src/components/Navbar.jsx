@@ -30,6 +30,8 @@ export default function Navbar() {
           <GamesMenu />
           <NavLink to="/tournaments" className="nav-link">Tournaments</NavLink>
           <NavLink to="/teams" className="nav-link">Teams</NavLink>
+          <NavLink to="/past-events" className="nav-link">Past events</NavLink>
+          <NavLink to="/blog" className="nav-link">Blog</NavLink>
           <NavLink to="/help" className="nav-link nav-help-m">Help</NavLink>
         </nav>
 

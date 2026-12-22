@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { Plus, Trophy } from "lucide-react";
 import { GAMES, archiveApi, money } from "../../api/coreApi";
 import { useAuth } from "../../context/AuthContext";
-import { GameName } from "../../components/GameArt";
+import { GameMark, GameName, gameStyle } from "../../components/GameArt";
 
 /** Public archive of real results from events run outside EGS. */
 export default function PastEventsPage() {
@@ -13,6 +13,9 @@ export default function PastEventsPage() {
   const [kind, setKind] = useState("");
   const [search, setSearch] = useState("");
   const [rows, setRows] = useState(null);
+  const [org, setOrg] = useState("");
+  const [orgs, setOrgs] = useState([]);
+  useEffect(() => { archiveApi.list({ page_size: 100 }).then((d) => setOrgs([...new Set((d.results || []).map((e) => e.organizer_name).filter(Boolean))])).catch(() => {}); }, []);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -26,10 +29,11 @@ export default function PastEventsPage() {
   return (
     <div className="form-stack" style={{ gap: 16 }}>
       <div className="row-gap" style={{ justifyContent: "space-between" }}>
-        <div>
+        <header className="page-head">
+          <span className="kicker">The archive</span>
           <h1 className="page-title">Past events</h1>
-          <p className="muted" style={{ margin: 0 }}>Results from tournaments held by our partner organizations: champions, final placings and award winners.</p>
-        </div>
+          <p className="muted" style={{ margin: 0, maxWidth: 640 }}>Official results from tournaments and scrims held by our partner organizations: champions, final placings and award winners. <Link to="/credits">See who contributed</Link>.</p>
+        </header>
         {staff && <span className="row-gap"><Link className="btn btn-primary" to="/past-events/from-poster"><Plus size={16} /> Add from poster</Link><Link className="btn btn-secondary" to="/past-events/new">Type it in</Link></span>}
       </div>
       <div className="chips" style={{ margin: 0 }} role="group" aria-label="Event type">
@@ -42,6 +46,9 @@ export default function PastEventsPage() {
         <select className="select" value={game} onChange={(e) => setGame(e.target.value)} aria-label="Game">
           <option value="">All games</option>{GAMES.map((g) => <option key={g}>{g}</option>)}
         </select>
+        <select className="select" value={org} onChange={(e) => setOrg(e.target.value)} aria-label="Organizer">
+          <option value="">All organizers</option>{orgs.map((o) => <option key={o}>{o}</option>)}
+        </select>
       </div>
       {error && <div className="alert alert-error">{error}</div>}
       {rows === null && !error && <div className="grid-4">{[0, 1, 2].map((i) => <div key={i} className="skeleton t-skel" />)}</div>}
@@ -51,9 +58,9 @@ export default function PastEventsPage() {
       )}
       {rows && rows.length > 0 && (
         <div className="event-grid">
-          {rows.map((e) => (
-            <Link key={e.id} to={`/past-events/${e.id}`} className="card event-card">
-              <div className="event-img">{e.image ? <img src={e.image} alt="" loading="lazy" /> : <Trophy size={34} />}</div>
+          {rows.filter((e) => !org || e.organizer_name === org).map((e) => (
+            <Link key={e.id} to={`/past-events/${e.id}`} className="card event-card" style={gameStyle(e.game)}>
+              <div className="event-img">{e.image ? <img src={e.image} alt="" loading="lazy" /> : <GameMark game={e.game} size={56} />}{e.champion && <span className="crown"><Trophy size={13} /> {e.champion}</span>}</div>
               <div className="event-body">
                 <b>{e.name}</b>
                 {e.event_type === "SCRIM" && <span className="badge badge-scrim">Scrim</span>}

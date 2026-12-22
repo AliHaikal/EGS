@@ -28,6 +28,9 @@ import NotificationsPage from "./pages/viewer/NotificationsPage";
 import LoginPage from "./pages/viewer/LoginPage";
 import RegisterPage from "./pages/viewer/RegisterPage";
 import TeamDetailPage from "./pages/viewer/TeamDetailPage";
+import BlogPage from "./pages/viewer/BlogPage";
+import BlogPostPage from "./pages/viewer/BlogPostPage";
+import CreditsPage from "./pages/viewer/CreditsPage";
 import TeamsPage from "./pages/viewer/TeamsPage";
 import TournamentDetailPage from "./pages/viewer/TournamentDetailPage";
 import TournamentsPage from "./pages/viewer/TournamentsPage";
@@ -60,6 +63,9 @@ export default function App() {
             <Route path="/past-events/new" element={<ProtectedRoute allowedRoles={["ORGANIZER", "ADMIN"]}><PastEventFormPage /></ProtectedRoute>} />
             <Route path="/past-events/:id" element={<PastEventDetailPage />} />
             <Route path="/past-events/:id/edit" element={<ProtectedRoute allowedRoles={["ORGANIZER", "ADMIN"]}><PastEventFormPage /></ProtectedRoute>} />
+            <Route path="/blog" element={<BlogPage />} />
+            <Route path="/blog/:slug" element={<BlogPostPage />} />
+            <Route path="/credits" element={<CreditsPage />} />
             <Route path="/teams" element={<TeamsPage />} />
             <Route path="/teams/:id" element={<TeamDetailPage />} />
 
