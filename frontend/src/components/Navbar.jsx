@@ -6,6 +6,7 @@ import NotificationBell from "./NotificationBell";
 import GamesMenu from "./GamesMenu";
 import SearchBar from "./SearchBar";
 import UserMenu from "./UserMenu";
+import ThemeToggle from "./ThemeToggle";
 
 export default function Navbar() {
   const { user, isAuthenticated, logout, dashboardRoute } = useAuth();
@@ -34,6 +35,7 @@ export default function Navbar() {
 
         <div className="nav-tools">
           <SearchBar />
+          <ThemeToggle />
           <NavLink to="/help" className="icon-link" aria-label="Help" title="Help"><CircleHelp size={20} /></NavLink>
           {isAuthenticated ? (
             <>
