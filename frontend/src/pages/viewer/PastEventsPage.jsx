@@ -51,7 +51,7 @@ export default function PastEventsPage() {
         </select>
       </div>
       {error && <div className="alert alert-error">{error}</div>}
-      {rows === null && !error && <div className="grid-4">{[0, 1, 2].map((i) => <div key={i} className="skeleton t-skel" />)}</div>}
+      {rows === null && !error && <div className="event-grid" aria-busy="true">{[0, 1, 2, 3, 4, 5].map((i) => <div key={i} className="card event-card"><div className="event-img skeleton" /><div className="event-body"><div className="skeleton" style={{ height: 18, width: "70%" }} /><div className="skeleton" style={{ height: 14, width: "50%" }} /></div></div>)}</div>}
       {rows && rows.length === 0 && (
         <div className="card empty"><Trophy size={28} /><h3>No past events yet</h3>
           <p className="muted">{staff ? "Add the first one to start the archive." : "Check back soon. Organizers are adding results."}</p></div>

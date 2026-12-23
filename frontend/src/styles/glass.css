@@ -439,3 +439,9 @@ kbd { font-size: .78rem; }
 .urgency { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: .82rem; width: fit-content; background: rgba(255,123,46,.14); color: var(--link); border: 1px solid rgba(255,123,46,.4); }
 .urgency-now { background: var(--lime); color: var(--on-lime); border-color: transparent; font-weight: 700; }
 .urgency-full, .urgency-closed { background: rgba(var(--wash), .1); color: var(--mist); border-color: transparent; }
+.article-layout > *, .blog-top > *, .mag > *, .hero2 > * { min-width: 0; }
+.article h1, .article .byline, .prose { overflow-wrap: anywhere; }
+
+/* Reserve room so the footer does not jump when the event list loads */
+.event-grid { min-height: 70vh; align-content: start; }
+.event-body { min-height: 96px; }
