@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Activity, Archive, BookOpen, Coins, Medal, Table2, Users } from "lucide-react";
+import { Activity, Archive, BookOpen, Coins, Medal, Table2, UserPlus, Users, Swords, IdCard } from "lucide-react";
 import { archiveApi, fmtDate, fmtMoney, tournamentsApi } from "../../api/coreApi";
 import StatusBadge from "../../components/StatusBadge";
 import Urgency from "../../components/Urgency";
@@ -14,6 +14,12 @@ const FEATURES = [
   [Table2, "Points tables and brackets", "Battle royale games are scored by placement and kills; match games get brackets that build themselves."],
   [Activity, "Live results", "Standings update for everyone the moment a result is entered."],
   [Archive, "A permanent record", "Past events keep full standings and awards, with credit to the organizers who shared them."],
+];
+
+const PLAYER_STEPS = [
+  [IdCard, "Make your player profile", "Pick your in-game name and games. You get a player ID and a public profile page."],
+  [Users, "Create or join a team", "Be captain of your squad or accept an invite from another captain."],
+  [Swords, "Register and play", "Join open tournaments before the deadline and follow your results and prizes."],
 ];
 
 const SHOTS = [
@@ -94,6 +100,20 @@ export default function HomePage() {
         <div className="sec-head"><div><span className="kicker">What it does</span><h2 id="what">Built for organizers and fans</h2></div></div>
         <div className="feature-grid">
           {FEATURES.map(([Icon, title, text]) => <div key={title} className="card feature"><span className="feature-icon"><Icon size={22} /></span><h3>{title}</h3><p>{text}</p></div>)}
+        </div>
+      </section>
+
+      <section className="block" aria-labelledby="players">
+        <div className="sec-head"><div><span className="kicker">For players</span><h2 id="players">Compete, build a team, track your record</h2></div></div>
+        <div className="feature-grid">
+          {PLAYER_STEPS.map(([Icon, title, text]) => <div key={title} className="card feature"><span className="feature-icon"><Icon size={22} /></span><h3>{title}</h3><p>{text}</p></div>)}
+        </div>
+        <div className="row-gap" style={{ marginTop: 16 }}>
+          {user?.role === "PLAYER"
+            ? <Link className="btn btn-primary" to="/player/dashboard">Open my dashboard</Link>
+            : user ? null
+            : <><Link className="btn btn-primary" to="/register"><UserPlus size={16} /> Create a player account</Link><Link className="btn btn-secondary" to="/login">Sign in</Link></>}
+          <Link className="btn btn-secondary" to="/tournaments">Browse tournaments</Link>
         </div>
       </section>
 
