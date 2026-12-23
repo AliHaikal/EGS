@@ -15,6 +15,7 @@ import StandingsTable from "../../components/StandingsTable";
 import HelpTooltip from "../../components/HelpTooltip";
 import StreamsPanel from "../../components/StreamsPanel";
 import useSocket from "../../hooks/useSocket";
+import Urgency from "../../components/Urgency";
 import StatusBadge from "../../components/StatusBadge";
 import { useAuth } from "../../context/AuthContext";
 import { GameMark, GameName, gameStyle } from "../../components/GameArt";
@@ -175,7 +176,7 @@ export default function TournamentDetailPage() {
       <div className="detail-head card" style={gameStyle(t.game)}>
         <GameMark game={t.game} size={132} className="head-mark" />
         <div className="row-gap" style={{ gap: 8 }}>
-          <StatusBadge status={t.status} />
+          <StatusBadge status={t.status} /> <Urgency t={t} />
           {t.event_type === "SCRIM" && <span className="badge badge-scrim">Scrim (practice)</span>}
         </div>
         <h1>{t.name}</h1>

@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Activity, Archive, BookOpen, Coins, Medal, Table2, Users } from "lucide-react";
 import { archiveApi, fmtDate, fmtMoney, tournamentsApi } from "../../api/coreApi";
 import StatusBadge from "../../components/StatusBadge";
+import Urgency from "../../components/Urgency";
 import { useAuth } from "../../context/AuthContext";
 import { CountUp, Magnetic } from "../../components/fx";
 import { GAME_LIST, GameMark, GameName, gameStyle } from "../../components/GameArt";
@@ -149,6 +150,7 @@ export default function HomePage() {
                     {t.event_type !== "SCRIM" && <span><Coins size={14} style={{ verticalAlign: "-2px" }} /> <b>{fmtMoney(t.prize_pool)}</b></span>}
                     <span><Users size={14} style={{ verticalAlign: "-2px" }} /> <b>{t.registered_count}/{t.max_participants}</b> entries</span>
                     {t.event_type === "SCRIM" && <span className="badge badge-scrim">Scrim</span>}
+                    <Urgency t={t} />
                   </div>
                 </div>
               </Link>))}

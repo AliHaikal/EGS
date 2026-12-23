@@ -4,6 +4,7 @@ import { Coins, Users } from "lucide-react";
 import { fmtDate, fmtMoney, formatLabel } from "../api/coreApi";
 import StatusBadge from "./StatusBadge";
 import { useTilt } from "./fx";
+import Urgency from "./Urgency";
 import { GameCover, GameMark, GameName, gameStyle } from "./GameArt";
 
 const THEME = { "PUBG Mobile": "purple", "Free Fire": "orange", Valorant: "red", "COD Mobile": "green" };
@@ -25,6 +26,7 @@ export default function TournamentCard({ t }) {
           {t.event_type !== "SCRIM" && <span><Coins size={14} /> {fmtMoney(t.prize_pool)}</span>}
           <span><Users size={14} /> {t.registered_count}/{t.max_participants}</span>
         </div>
+        <Urgency t={t} />
         <p className="muted small">Starts {fmtDate(t.start_date)}</p>
       </div>
     </Link>

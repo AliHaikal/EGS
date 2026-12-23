@@ -5,6 +5,7 @@ import { archiveApi, money, tournamentsApi } from "../../api/coreApi";
 import { GameMark, GameName, gameStyle } from "../../components/GameArt";
 import { bySlug } from "../../content/blog";
 import { PostCard, PostCover, loadPosts } from "./BlogPage";
+import { usePageMeta } from "../../components/PageMeta";
 
 const day = (iso) => (iso ? new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) : "");
 const ord = (n) => `${n}${["th", "st", "nd", "rd"][(n % 100 > 10 && n % 100 < 14) ? 0 : Math.min(n % 10, 4) % 4] || "th"}`;
@@ -104,6 +105,8 @@ export default function BlogPostPage() {
     } else setPost(null);
   }, [slug]);
   useEffect(() => { loadPosts().then((all) => setMore(all.filter((p) => p.slug !== slug).slice(0, 4))); }, [slug]);
+
+  usePageMeta(post ? post.title : null, post ? (post.excerpt || post.body.find((b) => b.t === "p")?.v || "").slice(0, 160) : null);
 
   if (post === null) return <div className="card">That article was not found. <Link to="/blog">Back to the blog</Link></div>;
   if (!post) return <div className="skeleton t-skel" style={{ height: 320 }} />;

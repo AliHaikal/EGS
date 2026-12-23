@@ -28,6 +28,7 @@ import NotificationsPage from "./pages/viewer/NotificationsPage";
 import LoginPage from "./pages/viewer/LoginPage";
 import RegisterPage from "./pages/viewer/RegisterPage";
 import TeamDetailPage from "./pages/viewer/TeamDetailPage";
+import RouteTitles from "./components/PageMeta";
 import BlogPage from "./pages/viewer/BlogPage";
 import BlogPostPage from "./pages/viewer/BlogPostPage";
 import CreditsPage from "./pages/viewer/CreditsPage";
@@ -44,6 +45,7 @@ export default function App() {
         <Navbar />
         <OnboardingTour />
         <main className="main-container">
+          <RouteTitles />
           <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/login" element={<LoginPage />} />
