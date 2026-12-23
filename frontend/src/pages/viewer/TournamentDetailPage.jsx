@@ -1,4 +1,5 @@
 import Loader from "../../components/Loader";
+import BackLink from "../../components/BackLink";
 import React, { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { extractApiErrors } from "../../api/authApi";
@@ -172,7 +173,7 @@ export default function TournamentDetailPage() {
 
   return (
     <div className="form-stack" style={{ gap: 18 }}>
-      <Link to="/tournaments" className="muted">← All tournaments</Link>
+      <BackLink to="/tournaments">All tournaments</BackLink>
       <div className="detail-head card" style={gameStyle(t.game)}>
         <GameMark game={t.game} size={132} className="head-mark" />
         <div className="row-gap" style={{ gap: 8 }}>

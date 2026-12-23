@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
+import BackLink from "../../components/BackLink";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { Pencil, Trash2, Trophy } from "lucide-react";
 import { extractApiErrors } from "../../api/authApi";
@@ -61,7 +62,7 @@ export default function PastEventDetailPage() {
 
   return (
     <div className="form-stack" style={{ gap: 18 }}>
-      <Link to="/past-events" className="muted small">← Past events</Link>
+      <BackLink to="/past-events">Past events</BackLink>
       <section className="event-hero">
         {e.image && <img src={e.image} alt={`${e.name} cover`} />}
         <div className="event-hero-text">

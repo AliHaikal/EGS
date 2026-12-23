@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
+import BackLink from "../../components/BackLink";
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, Clock } from "lucide-react";
+import { Clock } from "lucide-react";
 import { archiveApi, money, tournamentsApi } from "../../api/coreApi";
 import { GameMark, GameName, gameStyle } from "../../components/GameArt";
 import { bySlug } from "../../content/blog";
@@ -113,7 +114,7 @@ export default function BlogPostPage() {
   return (
     <div className="article-layout">
       <article className="article" style={gameStyle(post.game)}>
-        <Link to="/blog" className="muted"><ArrowLeft size={14} style={{ verticalAlign: "-2px" }} /> All posts</Link>
+        <BackLink to="/blog">All posts</BackLink>
         <h1>{post.title}</h1>
         <p className="byline">
           {post.game && <GameName game={post.game} size={14} />}<span>{post.author}</span>{post.date && <span>{day(post.date)}</span>}{post.read && <span><Clock size={13} /> {post.read} min read</span>}

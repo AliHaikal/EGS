@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import BackLink from "../../components/BackLink";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { Shield, Trophy } from "lucide-react";
 import { archiveApi, leaderboardApi, money, teamsApi, tournamentsApi } from "../../api/coreApi";
@@ -42,7 +43,7 @@ export default function GameDetailPage() {
 
   return (
     <div className="form-stack" style={{ gap: 22 }}>
-      <Link to="/games" className="muted">← All games</Link>
+      <BackLink to="/games">All games</BackLink>
 
       <div className="detail-head card game-head" style={gameStyle(game.name)}>
         <GameCover game={game.name} />

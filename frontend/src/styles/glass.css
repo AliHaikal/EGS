@@ -445,3 +445,10 @@ kbd { font-size: .78rem; }
 /* Reserve room so the footer does not jump when the event list loads */
 .event-grid { min-height: 70vh; align-content: start; }
 .event-body { min-height: 96px; }
+
+/* Back button */
+.back-btn { display: inline-flex; align-items: center; gap: 8px; width: fit-content; padding: 8px 16px 8px 12px; border-radius: 999px; font-weight: 600; font-size: .9rem; white-space: nowrap; color: var(--text, inherit); text-decoration: none; background: var(--glass); border: 1px solid var(--line); box-shadow: var(--glass-edge), 0 6px 16px -8px var(--shadow-c, rgba(4,7,14,.5)); transition: transform .18s, border-color .18s, box-shadow .18s; }
+.back-btn svg { transition: transform .18s; }
+.back-btn:hover { border-color: var(--lime); box-shadow: var(--glass-edge), 0 8px 20px -8px var(--accent-shadow, rgba(255,123,46,.4)); }
+.back-btn:hover svg { transform: translateX(-3px); }
+@media (prefers-reduced-motion: reduce) { .back-btn, .back-btn svg { transition: none; } .back-btn:hover svg { transform: none; } }

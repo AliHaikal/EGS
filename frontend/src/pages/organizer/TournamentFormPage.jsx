@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import BackLink from "../../components/BackLink";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { extractApiErrors } from "../../api/authApi";
 import { BRACKET_FORMATS, DEFAULT_PLACEMENT_POINTS, GAMES, isBattleRoyale, tournamentsApi } from "../../api/coreApi";
@@ -78,7 +79,7 @@ export default function TournamentFormPage() {
 
   return (
     <form className="card form-stack" style={{ maxWidth: 720, margin: "0 auto" }} onSubmit={submit}>
-      <Link to={editing ? `/tournaments/${id}` : "/tournaments"} className="muted">← Back</Link>
+      <BackLink to={editing ? `/tournaments/${id}` : "/tournaments"}>Back</BackLink>
       <h1 className="page-title">{editing ? "Edit tournament" : "Create tournament"}</h1>
       {general && <div className="alert alert-error">{general}</div>}
 

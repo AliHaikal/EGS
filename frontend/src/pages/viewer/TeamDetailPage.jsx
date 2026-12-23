@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
+import BackLink from "../../components/BackLink";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { extractApiErrors } from "../../api/authApi";
 import { fmtDate, teamsApi } from "../../api/coreApi";
@@ -49,7 +50,7 @@ export default function TeamDetailPage() {
 
   return (
     <div className="form-stack" style={{ gap: 18 }}>
-      <Link to="/teams" className="muted">← All teams</Link>
+      <BackLink to="/teams">All teams</BackLink>
       <div className="card">
         <StatusBadge status={team.status} />
         <h1 className="page-title" style={{ marginTop: 10 }}>{team.name}</h1>
